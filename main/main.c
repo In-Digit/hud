@@ -48,6 +48,7 @@
 #include "hud_proto.h"
 #include "data_source.h"
 #include "hud_view.h"
+#include "esp_lvgl_port_disp.h"
 
 /* Учётные данные Wi-Fi: secrets.h в .gitignore, образец — secrets.h.example */
 #include "secrets.h"
@@ -94,7 +95,22 @@ ESP_SYSTEM_INIT_FN(hud_preflight, CORE, BIT(0), 110)
     return ESP_OK;
 }
 
-#define HUD_VERSION "0.4.0-stage4-gui"
+#define HUD_VERSION "0.5.0-stage5-mirror"
+
+/* ---- Зеркало для отражения в лобовом стекле (ПРОВЕРЕНО НА УСТРОЙСТВЕ) ----
+ *
+ * Ось подобрана экспериментально. Терминология коварная:
+ *   mirror_x — отражение по ГОРИЗОНТАЛЬНОЙ оси: меняет верх <-> низ;
+ *   mirror_y — отражение по ВЕРТИКАЛЬНОЙ оси:  меняет лево <-> право.
+ *
+ * Рабочий вариант — mirror_y (лево<->право). Проверено: отражение
+ * читается в стекле, FPS достаточный (PPA справляется).
+ *
+ * FPS не просел заметно: PPA гонит кадр 1024x600 RGB565 через SRM
+ * на аппаратуре, CPU почти не участвует.
+ */
+#define HUD_MIRROR_X   false
+#define HUD_MIRROR_Y   true
 
 /* Цвета: тёмный фон, чтобы не слепить на столе. */
 #define COL_BG      0x000000
@@ -442,7 +458,9 @@ void app_main(void)
         .flags = {
             .buff_dma    = false,
             .buff_spiram = true,
-            .sw_rotate   = false,
+            /* sw_rotate=true нужен, чтобы создался PPA-контекст.
+             * Сам поворот остаётся 0 — мы используем только зеркало. */
+            .sw_rotate   = true,
         },
     };
 
@@ -460,6 +478,10 @@ void app_main(void)
              (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM));
 
     bsp_display_backlight_on();
+
+    /* ---- Зеркало (HUD-режим) ---- */
+    ESP_LOGI(TAG, "зеркало: x=%d y=%d", (int)HUD_MIRROR_X, (int)HUD_MIRROR_Y);
+    lvgl_port_disp_set_mirror(disp, HUD_MIRROR_X, HUD_MIRROR_Y);
 
     /* ---- STAGE 5: приборка ---- */
     ESP_LOGI(TAG, "[5/8] приборка...");

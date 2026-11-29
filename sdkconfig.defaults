@@ -198,3 +198,11 @@ CONFIG_ESP32P4_REV_MIN_100=y
 # PREFER_SPIRAM берёт буферы из PSRAM (на P4 GDMA достаёт до неё).
 # БЕЗ ЭТОГО Wi-Fi НЕ ПОДНИМАЕТСЯ ВООБЩЕ.
 CONFIG_ESP_HOSTED_MEMPOOL_PREFER_SPIRAM=y
+
+# ============================================================================
+# PPA — аппаратный акселератор для зеркала (HUD-режим)
+# ============================================================================
+# Без этого флага esp_lvgl_port не создаёт PPA-контекст, и зеркало
+# молча игнорируется ("PPA not available, mirror ignored").
+# PPA умеет scale/rotate/mirror; мы используем только mirror.
+CONFIG_LVGL_PORT_ENABLE_PPA=y
