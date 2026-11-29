@@ -25,6 +25,9 @@
 #include <netdb.h>
 #include <unistd.h>
 #include <errno.h>
+#include <stdlib.h>
+#include <time.h>
+#include <sys/time.h>
 
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -48,6 +51,8 @@
 #include "hud_proto.h"
 #include "data_source.h"
 #include "hud_view.h"
+#include "rtc_driver.h"
+#include "ntp_sync.h"
 #include "esp_lvgl_port_disp.h"
 
 /* Учётные данные Wi-Fi: secrets.h в .gitignore, образец — secrets.h.example */
@@ -95,22 +100,30 @@ ESP_SYSTEM_INIT_FN(hud_preflight, CORE, BIT(0), 110)
     return ESP_OK;
 }
 
-#define HUD_VERSION "0.5.0-stage5-mirror"
+#define HUD_VERSION "0.7.0-stage7-clock"
 
-/* ---- Зеркало для отражения в лобовом стекле (ПРОВЕРЕНО НА УСТРОЙСТВЕ) ----
+/* ============================================================================
+ * РЕЖИМ ОТОБРАЖЕНИЯ: обычный / зеркальный (HUD под лобовое)
+ * ============================================================================
  *
- * Ось подобрана экспериментально. Терминология коварная:
+ * СЕЙЧАС ВКЛЮЧЁН ОБЫЧНЫЙ РЕЖИМ. Зеркало отлажено и проверено, но для
+ * ежедневной работы неудобно — мешает монтаж и установка. Включим позже,
+ * когда дойдёт до реальной установки под стекло.
+ *
+ * Чтобы включить зеркало — поменять на HUD_MIRROR_Y true и пересобрать.
+ *
+ * Терминология коварная, не перепутать:
  *   mirror_x — отражение по ГОРИЗОНТАЛЬНОЙ оси: меняет верх <-> низ;
  *   mirror_y — отражение по ВЕРТИКАЛЬНОЙ оси:  меняет лево <-> право.
  *
- * Рабочий вариант — mirror_y (лево<->право). Проверено: отражение
- * читается в стекле, FPS достаточный (PPA справляется).
+ * Для лобового стекла проверен mirror_y (лево<->право): отражение
+ * читается, FPS достаточный.
  *
- * FPS не просел заметно: PPA гонит кадр 1024x600 RGB565 через SRM
- * на аппаратуре, CPU почти не участвует.
+ * Стоимость: PPA гонит кадр 1024x600 RGB565 через SRM на аппаратуре,
+ * CPU почти не участвует — просадки FPS нет.
  */
 #define HUD_MIRROR_X   false
-#define HUD_MIRROR_Y   true
+#define HUD_MIRROR_Y   false
 
 /* Цвета: тёмный фон, чтобы не слепить на столе. */
 #define COL_BG      0x000000
@@ -143,6 +156,9 @@ static lv_obj_t *s_lbl_odo     = NULL;
 static lv_obj_t *s_lbl_mode    = NULL;
 static lv_obj_t *s_lbl_mem     = NULL;
 static lv_obj_t *s_lbl_uptime  = NULL;
+
+/* Достоверность системного времени (RTC или NTP). */
+static bool g_time_valid = false;
 
 static lv_obj_t *make_row(lv_obj_t *parent, const char *name)
 {
@@ -238,12 +254,24 @@ static void view_timer_cb(lv_timer_t *t)
 
     /* Данные устарели — честно говорим об этом на экране. */
     uint32_t age = data_source_get_age_ms();
-    if (age > 2000) {
-        hud_view_set_status("связь потеряна", 0xFF3344);
+    uint32_t pkts = data_source_get_packet_count();
+    uint32_t errs = data_source_get_parse_errors();
+    char status[64];
+
+    if (age > 3000) {
+        snprintf(status, sizeof(status), "нет пакетов %lus  (всего %lu)",
+                 (unsigned long)(age / 1000), (unsigned long)pkts);
+        hud_view_set_status(status, 0xFF3344);
+    } else if (errs > 0 && errs * 10 > pkts) {
+        /* Больше 10% пакетов не разобралось — подозрительно. */
+        snprintf(status, sizeof(status), "ошибки %lu/%lu", (unsigned long)errs, (unsigned long)pkts);
+        hud_view_set_status(status, 0xFFAA00);
     } else {
-        hud_view_set_status("Fiona-net", 0x00FF66);
+        snprintf(status, sizeof(status), "Fiona-net  %lu пакетов", (unsigned long)pkts);
+        hud_view_set_status(status, 0x00FF66);
     }
 
+    hud_view_set_time_valid(g_time_valid);
     hud_view_update(&tel);
 }
 
@@ -383,6 +411,103 @@ static void tick_timer_cb(lv_timer_t *t)
 }
 
 /* ------------------------------------------------------------------------- */
+/*  Время: RTC как хозяин, NTP только при недостоверности                    */
+/* ------------------------------------------------------------------------- */
+
+/**
+ * Прочитать RTC и, если время достоверно, поставить системные часы.
+ * Возвращает true, если системное время установлено.
+ */
+static bool clock_init_from_rtc(void)
+{
+    /* Часовой пояс выставляем ДО любых localtime(). Москва UTC+3. */
+    setenv("TZ", "MSK-3", 1);
+    tzset();
+
+    esp_err_t err = rtc_init();
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "RTC недоступен: %s", esp_err_to_name(err));
+        return false;
+    }
+
+    rtc_time_t rt;
+    err = rtc_read(&rt);
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "RTC не читается: %s", esp_err_to_name(err));
+        return false;
+    }
+
+    if (!rt.valid) {
+        ESP_LOGW(TAG, "RTC недостоверен (OSF или поля вне диапазона)");
+        return false;
+    }
+
+    struct tm tm_set = {0};
+    tm_set.tm_year = rt.year - 1900;
+    tm_set.tm_mon  = rt.mon - 1;
+    tm_set.tm_mday = rt.day;
+    tm_set.tm_hour = rt.hour;
+    tm_set.tm_min  = rt.min;
+    tm_set.tm_sec  = rt.sec;
+
+    time_t t = mktime(&tm_set);
+    if (t <= 0) {
+        ESP_LOGW(TAG, "mktime вернул %ld — время не установлено", (long)t);
+        return false;
+    }
+
+    struct timeval tv = { .tv_sec = t, .tv_usec = 0 };
+    settimeofday(&tv, NULL);
+
+    ESP_LOGI(TAG, "системное время от RTC: %04d-%02d-%02d %02d:%02d:%02d",
+             rt.year, rt.mon, rt.day, rt.hour, rt.min, rt.sec);
+    return true;
+}
+
+/**
+ * Найти сеть с интернетом и синхронизировать время.
+ * Порядок: домашняя сеть, затем хотспот в машине.
+ * Время пишется в RTC, чтобы следующий старт был мгновенным.
+ */
+static bool clock_sync_from_internet(void)
+{
+    for (int i = 0; i < HUD_TIME_NET_COUNT; i++) {
+        const char *ssid = HUD_TIME_NETS[i][0];
+        const char *pass = HUD_TIME_NETS[i][1];
+
+        ESP_LOGI(TAG, "NTP: пробую сеть \"%s\"...", ssid);
+        if (bsp_display_lock(pdMS_TO_TICKS(1000))) {
+            set_row(s_lbl_wifi, ssid, COL_WARN);
+            bsp_display_unlock();
+        }
+
+        esp_err_t err = wifi_manager_connect(ssid, pass, 20000);
+        if (err != ESP_OK) {
+            ESP_LOGW(TAG, "NTP: \"%s\" не найдена (%s)", ssid, esp_err_to_name(err));
+            wifi_manager_disconnect();
+            continue;
+        }
+
+        char ip[16];
+        wifi_manager_get_ip(ip, sizeof(ip));
+        ESP_LOGI(TAG, "NTP: \"%s\" подключена, ip=%s", ssid, ip);
+
+        if (ntp_sync_now(20000) == ESP_OK) {
+            ESP_LOGI(TAG, "NTP: время синхронизировано и записано в RTC");
+            wifi_manager_disconnect();
+            g_time_valid = true;
+            return true;
+        }
+
+        ESP_LOGW(TAG, "NTP: синхронизация не удалась в \"%s\"", ssid);
+        wifi_manager_disconnect();
+    }
+
+    ESP_LOGW(TAG, "NTP: ни одна сеть не дала времени — часы будут без времени");
+    return false;
+}
+
+/* ------------------------------------------------------------------------- */
 /*  Точка входа                                                              */
 /* ------------------------------------------------------------------------- */
 
@@ -398,25 +523,25 @@ void app_main(void)
     ESP_LOGI(TAG, "############################################");
 
     /* ---- STAGE 0: кто мы и с чем пришли ---- */
-    ESP_LOGI(TAG, "[0/8] heap: int=%u psram=%u total_psram=%u",
+    ESP_LOGI(TAG, "[0/9] heap: int=%u psram=%u total_psram=%u",
              (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
              (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM),
              (unsigned)heap_caps_get_total_size(MALLOC_CAP_SPIRAM));
 
     if (heap_caps_get_total_size(MALLOC_CAP_SPIRAM) == 0) {
-        ESP_LOGE(TAG, "[0/8] PSRAM НЕ ИНИЦИАЛИЗИРОВАН — это и есть причина");
+        ESP_LOGE(TAG, "[0/9] PSRAM НЕ ИНИЦИАЛИЗИРОВАН — это и есть причина");
     }
 
     /* ---- STAGE 1: NVS ---- */
-    ESP_LOGI(TAG, "[1/8] NVS init...");
+    ESP_LOGI(TAG, "[1/9] NVS init...");
     esp_err_t ret = nvs_flash_init();
     if (ret == ESP_ERR_NVS_NO_FREE_PAGES || ret == ESP_ERR_NVS_NEW_VERSION_FOUND) {
-        ESP_LOGW(TAG, "[1/8] NVS needs erase");
+        ESP_LOGW(TAG, "[1/9] NVS needs erase");
         ESP_ERROR_CHECK(nvs_flash_erase());
         ret = nvs_flash_init();
     }
     ESP_ERROR_CHECK(ret);
-    ESP_LOGI(TAG, "[1/8] NVS ok");
+    ESP_LOGI(TAG, "[1/9] NVS ok");
 
     /* ---- STAGE 2: подсветка ДО дисплея ----
      * Намеренно рано: если после этого экран засветится белым/серым,
@@ -427,26 +552,26 @@ void app_main(void)
      * bsp_display_new() — LEDC-таймер настраивается внутри него.
      * Поэтому сначала bsp_display_brightness_init() явно.
      */
-    ESP_LOGI(TAG, "[2/8] backlight early-on (диагностика)...");
+    ESP_LOGI(TAG, "[2/9] backlight early-on (диагностика)...");
     esp_err_t bl_init = bsp_display_brightness_init();
-    ESP_LOGI(TAG, "[2/8] brightness_init: %s", esp_err_to_name(bl_init));
+    ESP_LOGI(TAG, "[2/9] brightness_init: %s", esp_err_to_name(bl_init));
     esp_err_t bl = bsp_display_brightness_set(100);
-    ESP_LOGI(TAG, "[2/8] brightness_set(100): %s", esp_err_to_name(bl));
+    ESP_LOGI(TAG, "[2/9] brightness_set(100): %s", esp_err_to_name(bl));
     if (bl != ESP_OK) {
-        ESP_LOGE(TAG, "[2/8] ПОДСВЕТКА НЕ ВКЛЮЧИЛАСЬ");
+        ESP_LOGE(TAG, "[2/9] ПОДСВЕТКА НЕ ВКЛЮЧИЛАСЬ");
     }
 
     /* ---- STAGE 3: аудиокодек (не критичен) ---- */
-    ESP_LOGI(TAG, "[3/8] audio codec init...");
+    ESP_LOGI(TAG, "[3/9] audio codec init...");
     esp_err_t codec_ret = bsp_extra_codec_init();
     if (codec_ret != ESP_OK) {
-        ESP_LOGW(TAG, "[3/8] codec failed: %s (не критично)", esp_err_to_name(codec_ret));
+        ESP_LOGW(TAG, "[3/9] codec failed: %s (не критично)", esp_err_to_name(codec_ret));
     } else {
-        ESP_LOGI(TAG, "[3/8] codec ok");
+        ESP_LOGI(TAG, "[3/9] codec ok");
     }
 
     /* ---- STAGE 4: дисплей + LVGL ---- */
-    ESP_LOGI(TAG, "[4/8] display start...");
+    ESP_LOGI(TAG, "[4/9] display start...");
 
     lvgl_port_cfg_t lvgl_cfg = ESP_LVGL_PORT_INIT_CONFIG();
     lvgl_cfg.task_stack = 10240;
@@ -466,13 +591,13 @@ void app_main(void)
 
     lv_display_t *disp = bsp_display_start_with_config(&disp_cfg);
     if (disp == NULL) {
-        ESP_LOGE(TAG, "[4/8] display init FAILED — дальше идти некуда");
+        ESP_LOGE(TAG, "[4/9] display init FAILED — дальше идти некуда");
         while (1) {
             vTaskDelay(pdMS_TO_TICKS(5000));
-            ESP_LOGE(TAG, "[4/8] display dead, spinning");
+            ESP_LOGE(TAG, "[4/9] display dead, spinning");
         }
     }
-    ESP_LOGI(TAG, "[4/8] display ok: %dx%d, heap int=%u psram=%u",
+    ESP_LOGI(TAG, "[4/9] display ok: %dx%d, heap int=%u psram=%u",
              BSP_LCD_H_RES, BSP_LCD_V_RES,
              (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
              (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM));
@@ -484,14 +609,14 @@ void app_main(void)
     lvgl_port_disp_set_mirror(disp, HUD_MIRROR_X, HUD_MIRROR_Y);
 
     /* ---- STAGE 5: приборка ---- */
-    ESP_LOGI(TAG, "[5/8] приборка...");
+    ESP_LOGI(TAG, "[5/9] приборка...");
     if (bsp_display_lock(pdMS_TO_TICKS(5000))) {
         hud_view_init();
         hud_view_set_status("запуск...", 0x00C8FF);
         bsp_display_unlock();
-        ESP_LOGI(TAG, "[5/8] приборка создана");
+        ESP_LOGI(TAG, "[5/9] приборка создана");
     } else {
-        ESP_LOGE(TAG, "[5/8] display lock TIMEOUT");
+        ESP_LOGE(TAG, "[5/9] display lock TIMEOUT");
     }
 
     /* ---- STAGE 6: тач ----
@@ -499,22 +624,26 @@ void app_main(void)
      * и зарегистрировал его как устройство ввода LVGL. Второй раз
      * bsp_touch_new() звать нельзя — это второй I2C-девайс на тот же адрес.
      */
-    ESP_LOGI(TAG, "[6/8] touch check...");
+    ESP_LOGI(TAG, "[6/9] touch check...");
     lv_indev_t *indev = bsp_display_get_input_dev();
     if (bsp_display_lock(pdMS_TO_TICKS(2000))) {
         if (indev != NULL) {
             set_row(s_lbl_touch, "GT911 ok", COL_OK);
-            ESP_LOGI(TAG, "[6/8] touch ok (indev=%p)", indev);
+            ESP_LOGI(TAG, "[6/9] touch ok (indev=%p)", indev);
         } else {
             set_row(s_lbl_touch, "no input dev", COL_WARN);
-            ESP_LOGW(TAG, "[6/8] no input device");
+            ESP_LOGW(TAG, "[6/9] no input device");
         }
         bsp_display_unlock();
     }
 
-    /* ---- STAGE 7: Wi-Fi через C6 ---- */
-    ESP_LOGI(TAG, "[7/8] wifi init (esp_hosted через SDIO)...");
-    ESP_LOGI(TAG, "[7/8] heap ДО wifi: int=%u",
+    /* ---- STAGE 7: время (RTC -> при необходимости NTP) ---- */
+    ESP_LOGI(TAG, "[7/9] время: RTC...");
+    g_time_valid = clock_init_from_rtc();
+
+    /* ---- STAGE 8: сеть ---- */
+    ESP_LOGI(TAG, "[8/9] wifi init (esp_hosted через SDIO)...");
+    ESP_LOGI(TAG, "[8/9] heap ДО wifi: int=%u",
              (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL));
 
     if (bsp_display_lock(pdMS_TO_TICKS(2000))) {
@@ -524,36 +653,46 @@ void app_main(void)
 
     esp_err_t werr = wifi_manager_init();
     if (werr != ESP_OK) {
-        ESP_LOGE(TAG, "[7/8] wifi_manager_init FAILED: %s", esp_err_to_name(werr));
+        ESP_LOGE(TAG, "[8/9] wifi_manager_init FAILED: %s", esp_err_to_name(werr));
         if (bsp_display_lock(pdMS_TO_TICKS(2000))) {
             set_row(s_lbl_wifi, "init failed", COL_ERR);
             bsp_display_unlock();
         }
     } else {
-        ESP_LOGI(TAG, "[7/8] heap ПОСЛЕ wifi: int=%u",
+        ESP_LOGI(TAG, "[8/9] heap ПОСЛЕ wifi: int=%u",
                  (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL));
 
-        ESP_LOGI(TAG, "[7/8] connecting to \"%s\"...", HUD_WIFI_SSID);
-        esp_err_t cerr = wifi_manager_connect(HUD_WIFI_SSID, HUD_WIFI_PASS, 30000);
+        /* ---- Если время недостоверно: ищем сеть с интернетом ----
+         * Порядок: домашняя, затем хотспот в машине.
+         * В норме (RTC жив) сюда не заходим вовсе — старт быстрый.
+         */
+        if (!g_time_valid) {
+            ESP_LOGW(TAG, "[8/9] RTC недостоверен — ищу интернет для NTP");
+            clock_sync_from_internet();
+        } else {
+            ESP_LOGI(TAG, "[8/9] RTC валиден, NTP не нужен");
+        }
+
+        /* ---- Подключение к сети ДАННЫХ (шлюз машины) ---- */
+        ESP_LOGI(TAG, "[8/9] подключаюсь к \"%s\" (данные)...", HUD_DATA_SSID);
+        esp_err_t cerr = wifi_manager_connect(HUD_DATA_SSID, HUD_DATA_PASS, 30000);
         if (cerr == ESP_OK) {
             char ip[16];
             wifi_manager_get_ip(ip, sizeof(ip));
-            ESP_LOGI(TAG, "[7/8] wifi CONNECTED, ip=%s, rssi=%d dBm",
+            ESP_LOGI(TAG, "[8/9] шлюз найден: ip=%s, rssi=%d dBm",
                      ip, wifi_manager_get_rssi());
         } else {
-            ESP_LOGE(TAG, "[7/8] wifi connect failed: %s", esp_err_to_name(cerr));
+            ESP_LOGW(TAG, "[8/9] шлюз не найден: %s", esp_err_to_name(cerr));
+            ESP_LOGW(TAG, "[8/9] продолжаю попытки в фоне (до 10 минут)");
         }
 
-        /* ---- Источник телеметрии ----
-         * Пока шлюза в сети нет — внутренний генератор.
-         * Он формирует НАСТОЯЩИЕ 52-байт пакеты и гонит их через тот же
-         * парсер, что и UDP. Переключение режима ничего не меняет
-         * в потребителях данных.
-         */
-        ESP_LOGI(TAG, "[7/8] data_source: SYNTH (эмулятор пакетов шлюза)");
-        esp_err_t derr = data_source_start(DATA_SOURCE_SYNTH);
+        /* Сокет поднимаем ВСЕГДА: он слушает INADDR_ANY:5000 и примет
+         * пакеты, как только сеть появится. Иначе модуль, включённый
+         * раньше шлюза, остался бы без данных до перезагрузки. */
+        ESP_LOGI(TAG, "[8/9] data_source: UDP :5000 (реальный шлюз)");
+        esp_err_t derr = data_source_start(DATA_SOURCE_UDP);
         if (derr != ESP_OK) {
-            ESP_LOGE(TAG, "[7/8] data_source_start failed: %s", esp_err_to_name(derr));
+            ESP_LOGE(TAG, "[8/9] data_source_start failed: %s", esp_err_to_name(derr));
         }
     }
 
@@ -567,7 +706,7 @@ void app_main(void)
         bsp_display_unlock();
     }
 
-    ESP_LOGI(TAG, "[8/8] ### Fiona-HUD %s READY ###", HUD_VERSION);
+    ESP_LOGI(TAG, "[9/9] ### Fiona-HUD %s READY ###", HUD_VERSION);
 
     /* Дальше живём: этап 3 добавит приём потока шлюза. */
     while (1) {

@@ -26,6 +26,7 @@
 static const char *TAG = "VIEW";
 
 static bool s_inited = false;
+static bool s_time_valid = false;
 
 /* Цвета из ui_mainScreen.h */
 #define COL_CYAN   0x00FFFF
@@ -52,6 +53,11 @@ void hud_view_init(void)
 
     s_inited = true;
     ESP_LOGI(TAG, "приборка создана");
+}
+
+void hud_view_set_time_valid(bool valid)
+{
+    s_time_valid = valid;
 }
 
 void hud_view_set_status(const char *text, uint32_t color)
@@ -109,12 +115,18 @@ void hud_view_update(const hud_telemetry_t *tel)
         fiona_set_odo_text(buf);
     }
 
-    /* ---- Время: своё, от системных часов ---- */
-    time_t now = time(NULL);
-    struct tm tm_now;
-    localtime_r(&now, &tm_now);
-    snprintf(buf, sizeof(buf), "%02d:%02d:%02d",
-             tm_now.tm_hour, tm_now.tm_min, tm_now.tm_sec);
+    /* ---- Время: от системных часов (поставлены из RTC/NTP) ----
+     * Если время недостоверно — честный прочерк, а не правдоподобная ложь.
+     */
+    if (s_time_valid) {
+        time_t now = time(NULL);
+        struct tm tm_now;
+        localtime_r(&now, &tm_now);
+        snprintf(buf, sizeof(buf), "%02d:%02d:%02d",
+                 tm_now.tm_hour, tm_now.tm_min, tm_now.tm_sec);
+    } else {
+        snprintf(buf, sizeof(buf), "--:--:--");
+    }
     fiona_set_time_digit(buf);
 
     /* ---- Индикаторы связи ---- */

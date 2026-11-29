@@ -34,8 +34,11 @@ static const char *TAG = "WIFI";
 #define WIFI_CONNECTED_BIT  BIT0
 #define WIFI_FAIL_BIT       BIT1
 
-/* Сколько подряд неудач считаем «сдались». */
-#define MAX_CONNECT_RETRIES 10
+/* Сколько подряд неудач считаем «сдались».
+ * 300 попыток по 2 сек = 10 минут. Важно: шлюз машины может подниматься
+ * ПОЗЖЕ модуля (питание подаётся одновременно), и сдаваться через 20 сек
+ * означало бы «никогда не подключиться, если включился первым». */
+#define MAX_CONNECT_RETRIES 300
 /* Задержка перед переподключением (простая, без экспоненты — пока хватает). */
 #define RECONNECT_DELAY_MS  2000
 
@@ -339,6 +342,41 @@ int8_t wifi_manager_get_rssi(void)
         return ap.rssi;
     }
     return 0;
+}
+
+esp_err_t wifi_manager_disconnect(void)
+{
+    if (!s_initialized) {
+        return ESP_OK;
+    }
+
+    /* Не переподключаться после ручного отключения. */
+    lock();
+    s_reconnect_want = false;
+    unlock();
+
+    if (s_reconnect_timer) {
+        esp_timer_stop(s_reconnect_timer);
+    }
+
+    esp_err_t err = esp_wifi_disconnect();
+    if (err != ESP_OK && err != ESP_ERR_WIFI_NOT_CONNECT) {
+        ESP_LOGW(TAG, "disconnect: %s", esp_err_to_name(err));
+    }
+
+    lock();
+    strcpy(s_ip, "0.0.0.0");
+    s_rssi = 0;
+    unlock();
+    xEventGroupClearBits(s_events, WIFI_CONNECTED_BIT);
+
+    /* Дать стеку время реально отвалиться, иначе следующий connect
+     * может упасть с ESP_ERR_WIFI_STATE. */
+    vTaskDelay(pdMS_TO_TICKS(300));
+
+    set_state(WIFI_STATE_DISCONNECTED, "manual");
+    ESP_LOGI(TAG, "отключено вручную");
+    return ESP_OK;
 }
 
 uint32_t wifi_manager_get_disconnect_count(void)

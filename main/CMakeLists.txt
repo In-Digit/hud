@@ -10,6 +10,8 @@ idf_component_register(
         hud_proto
         gui
         hud_view
+        rtc_driver
+        ntp_sync
         data_source
         lvgl__lvgl
         espressif__esp_lvgl_port

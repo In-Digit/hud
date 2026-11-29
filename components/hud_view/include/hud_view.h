@@ -31,6 +31,9 @@ void hud_view_update(const hud_telemetry_t *tel);
 /** Служебное состояние: связь, источник, время. */
 void hud_view_set_status(const char *text, uint32_t color);
 
+/** Достоверность времени: false -> на экране прочерк --:--:--. */
+void hud_view_set_time_valid(bool valid);
+
 #ifdef __cplusplus
 }
 #endif

@@ -38,6 +38,9 @@ esp_err_t wifi_manager_init(void);
 /** Подключиться к сети. Блокирующая, с таймаутом. */
 esp_err_t wifi_manager_connect(const char *ssid, const char *password, uint32_t timeout_ms);
 
+/** Отключиться от текущей сети и не переподключаться. */
+esp_err_t wifi_manager_disconnect(void);
+
 /** Текущее состояние. */
 wifi_state_t wifi_manager_get_state(void);
 
