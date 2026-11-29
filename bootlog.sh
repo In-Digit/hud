@@ -23,7 +23,8 @@ fi
 PORT="${1:-/dev/ttyACM0}"
 DURATION="${2:-30}"
 
-. /home/mrak/.espressif/v5.4/esp-idf/export.sh > "$HUD_DIR/.build-logs/export.log" 2>&1
+export IDF_TOOLS_PATH="$HUD_DIR/.toolchain/esp-tools"
+. "$HUD_DIR/.toolchain/esp-idf-5.5/export.sh" > "$HUD_DIR/.build-logs/export.log" 2>&1
 export IDF_COMPONENT_CACHE_PATH="$HUD_DIR/.cache/component_manager"
 
 if [ "$FLASH" = "1" ]; then

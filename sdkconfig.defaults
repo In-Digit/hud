@@ -179,3 +179,22 @@ CONFIG_WIFI_RMT_TX_HETB_QUEUE_NUM=3
 CONFIG_WIFI_RMT_ENTERPRISE_SUPPORT=y
 CONFIG_ESP_WIFI_REMOTE_LIBRARY_HOSTED=y
 CONFIG_ESP_WIFI_REMOTE_EAP_ENABLED=y
+
+# ============================================================================
+# РАБОЧАЯ СВЯЗКА (проверена на устройстве, коммит 6e2c698)
+# ============================================================================
+
+# --- Ревизия чипа: критично для IDF 5.5 ---
+# В 5.5 по умолчанию сборка под v3.x (REV_MIN_301), наш чип — v1.3.
+# Без SELECTS_REV_LESS_V3 прошивка на устройство не встанет.
+# Эталон — soul_of_fiona (запускался на этом экране).
+CONFIG_ESP32P4_SELECTS_REV_LESS_V3=y
+CONFIG_ESP32P4_REV_MIN_100=y
+
+# --- Память под SDIO-пул esp_hosted ---
+# hosted_malloc_align() требует непрерывный блок ~46.5 КБ
+# (31 x 1536 Б) с MALLOC_CAP_INTERNAL|DMA. На старте внутренней
+# DMA-памяти не хватает -> assert в sdio_mempool_create.
+# PREFER_SPIRAM берёт буферы из PSRAM (на P4 GDMA достаёт до неё).
+# БЕЗ ЭТОГО Wi-Fi НЕ ПОДНИМАЕТСЯ ВООБЩЕ.
+CONFIG_ESP_HOSTED_MEMPOOL_PREFER_SPIRAM=y

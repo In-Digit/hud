@@ -45,6 +45,8 @@
 #include "bsp_board_extra.h"
 
 #include "wifi_manager.h"
+#include "hud_proto.h"
+#include "data_source.h"
 
 /* Учётные данные Wi-Fi: secrets.h в .gitignore, образец — secrets.h.example */
 #include "secrets.h"
@@ -91,7 +93,7 @@ ESP_SYSTEM_INIT_FN(hud_preflight, CORE, BIT(0), 110)
     return ESP_OK;
 }
 
-#define HUD_VERSION "0.2.0-stage2-wifi"
+#define HUD_VERSION "0.3.0-stage3-data"
 
 /* Цвета: тёмный фон, чтобы не слепить на столе. */
 #define COL_BG      0x000000
@@ -112,8 +114,12 @@ static lv_obj_t *s_lbl_touch   = NULL;
 static lv_obj_t *s_lbl_wifi    = NULL;
 static lv_obj_t *s_lbl_ip      = NULL;
 static lv_obj_t *s_lbl_rssi    = NULL;
-static lv_obj_t *s_lbl_dns     = NULL;
-static lv_obj_t *s_lbl_tcp     = NULL;
+static lv_obj_t *s_lbl_source  = NULL;
+static lv_obj_t *s_lbl_speed   = NULL;
+static lv_obj_t *s_lbl_rpm     = NULL;
+static lv_obj_t *s_lbl_coolant = NULL;
+static lv_obj_t *s_lbl_voltage = NULL;
+static lv_obj_t *s_lbl_fuel    = NULL;
 static lv_obj_t *s_lbl_mem     = NULL;
 static lv_obj_t *s_lbl_uptime  = NULL;
 
@@ -168,7 +174,7 @@ static void build_status_screen(void)
     lv_obj_set_style_text_letter_space(s_lbl_title, 6, LV_PART_MAIN);
 
     s_lbl_sub = lv_label_create(col);
-    lv_label_set_text(s_lbl_sub, "stage 2 — wifi stack");
+    lv_label_set_text(s_lbl_sub, "stage 3 — data path");
     lv_obj_set_style_text_color(s_lbl_sub, lv_color_hex(COL_TEXT), LV_PART_MAIN);
     lv_obj_set_style_text_font(s_lbl_sub, &lv_font_montserrat_16, LV_PART_MAIN);
     lv_obj_set_style_pad_bottom(s_lbl_sub, 18, LV_PART_MAIN);
@@ -178,8 +184,12 @@ static void build_status_screen(void)
     s_lbl_wifi    = make_row(col, "wifi");
     s_lbl_ip      = make_row(col, "ip");
     s_lbl_rssi    = make_row(col, "rssi");
-    s_lbl_dns     = make_row(col, "dns");
-    s_lbl_tcp     = make_row(col, "tcp");
+    s_lbl_source  = make_row(col, "source");
+    s_lbl_speed   = make_row(col, "speed");
+    s_lbl_rpm     = make_row(col, "rpm");
+    s_lbl_coolant = make_row(col, "coolant");
+    s_lbl_voltage = make_row(col, "voltage");
+    s_lbl_fuel    = make_row(col, "fuel rate");
     s_lbl_mem     = make_row(col, "memory");
     s_lbl_uptime  = make_row(col, "uptime");
 }
@@ -187,98 +197,6 @@ static void build_status_screen(void)
 /* ------------------------------------------------------------------------- */
 /*  Проверка сетевого стека (DNS + TCP)                                      */
 /* ------------------------------------------------------------------------- */
-/*
- * Дома шлюза Fiona-net нет, поэтому поток 0xAA проверить нельзя.
- * Зато можно проверить, что стек живой целиком:
- *   DNS  — резолв имени (проверяет DNS-клиент, маршрут, DHCP-настройки);
- *   TCP  — реальное соединение наружу (проверяет маршрутизацию и NAT).
- * Обе проверки — с замером времени, чтобы видеть, что сеть не «еле дышит».
- */
-
-#define TEST_HOST      "pool.ntp.org"
-#define TEST_TCP_IP    "1.1.1.1"
-#define TEST_TCP_PORT  53
-
-static volatile int      s_dns_err  = -1;   /* -1 не проверяли, 0 ок */
-static volatile uint32_t s_dns_ms   = 0;
-static volatile int      s_tcp_err  = -1;
-static volatile uint32_t s_tcp_ms   = 0;
-static volatile bool     s_net_tested = false;
-
-static void net_test_task(void *arg)
-{
-    (void)arg;
-
-    /* Ждём подключения, максимум 60 сек. */
-    for (int i = 0; i < 120; i++) {
-        if (wifi_manager_get_state() == WIFI_STATE_CONNECTED) {
-            break;
-        }
-        vTaskDelay(pdMS_TO_TICKS(500));
-    }
-    if (wifi_manager_get_state() != WIFI_STATE_CONNECTED) {
-        ESP_LOGW(TAG, "[net] нет подключения — проверки пропущены");
-        s_net_tested = true;
-        vTaskDelete(NULL);
-        return;
-    }
-
-    /* ---- DNS ---- */
-    ESP_LOGI(TAG, "[net] DNS resolve %s ...", TEST_HOST);
-    int64_t t0 = esp_timer_get_time();
-
-    struct addrinfo hints = {0};
-    hints.ai_family   = AF_INET;
-    hints.ai_socktype = SOCK_STREAM;
-    struct addrinfo *res = NULL;
-
-    int rc = getaddrinfo(TEST_HOST, NULL, &hints, &res);
-    s_dns_ms = (uint32_t)((esp_timer_get_time() - t0) / 1000);
-    s_dns_err = rc;
-
-    if (rc == 0 && res != NULL) {
-        char ipbuf[32] = "?";
-        struct sockaddr_in *sa = (struct sockaddr_in *)res->ai_addr;
-        inet_ntoa_r(sa->sin_addr, ipbuf, sizeof(ipbuf));
-        ESP_LOGI(TAG, "[net] DNS ok: %s -> %s (%lu ms)",
-                 TEST_HOST, ipbuf, (unsigned long)s_dns_ms);
-        freeaddrinfo(res);
-    } else {
-        ESP_LOGE(TAG, "[net] DNS FAILED: rc=%d (%lu ms)", rc, (unsigned long)s_dns_ms);
-    }
-
-    /* ---- TCP ---- */
-    ESP_LOGI(TAG, "[net] TCP connect %s:%d ...", TEST_TCP_IP, TEST_TCP_PORT);
-    t0 = esp_timer_get_time();
-
-    int sock = socket(AF_INET, SOCK_STREAM, IPPROTO_IP);
-    if (sock < 0) {
-        s_tcp_err = errno;
-        ESP_LOGE(TAG, "[net] socket() failed: errno %d", errno);
-    } else {
-        struct sockaddr_in dst = {0};
-        dst.sin_family = AF_INET;
-        dst.sin_port   = htons(TEST_TCP_PORT);
-        inet_pton(AF_INET, TEST_TCP_IP, &dst.sin_addr);
-
-        int cr = connect(sock, (struct sockaddr *)&dst, sizeof(dst));
-        s_tcp_ms = (uint32_t)((esp_timer_get_time() - t0) / 1000);
-        s_tcp_err = (cr == 0) ? 0 : errno;
-
-        if (cr == 0) {
-            ESP_LOGI(TAG, "[net] TCP ok (%lu ms)", (unsigned long)s_tcp_ms);
-        } else {
-            ESP_LOGE(TAG, "[net] TCP FAILED: errno %d (%lu ms)",
-                     errno, (unsigned long)s_tcp_ms);
-        }
-        close(sock);
-    }
-
-    s_net_tested = true;
-    ESP_LOGI(TAG, "[net] проверки завершены");
-    vTaskDelete(NULL);
-}
-
 /* ------------------------------------------------------------------------- */
 /*  Периодическое обновление                                                 */
 /* ------------------------------------------------------------------------- */
@@ -314,25 +232,56 @@ static void tick_timer_cb(lv_timer_t *t)
         set_row(s_lbl_rssi, "—", COL_TEXT);
     }
 
-    /* ---- DNS / TCP ---- */
-    if (s_dns_err == -1) {
-        set_row(s_lbl_dns, "…", COL_TEXT);
-    } else if (s_dns_err == 0) {
-        snprintf(buf, sizeof(buf), "ok %lu ms", (unsigned long)s_dns_ms);
-        set_row(s_lbl_dns, buf, COL_OK);
-    } else {
-        snprintf(buf, sizeof(buf), "fail %d", s_dns_err);
-        set_row(s_lbl_dns, buf, COL_ERR);
-    }
+    /* ---- Источник данных ---- */
+    hud_telemetry_t tel;
+    if (data_source_get(&tel)) {
+        uint32_t pkts = data_source_get_packet_count();
+        uint32_t errs = data_source_get_parse_errors();
+        uint32_t age  = data_source_get_age_ms();
 
-    if (s_tcp_err == -1) {
-        set_row(s_lbl_tcp, "…", COL_TEXT);
-    } else if (s_tcp_err == 0) {
-        snprintf(buf, sizeof(buf), "ok %lu ms", (unsigned long)s_tcp_ms);
-        set_row(s_lbl_tcp, buf, COL_OK);
+        const char *src = (data_source_get_mode() == DATA_SOURCE_UDP) ? "udp" : "synth";
+        snprintf(buf, sizeof(buf), "%s #%lu e%lu %lums",
+                 src, (unsigned long)pkts, (unsigned long)errs, (unsigned long)age);
+        set_row(s_lbl_source, buf, (age < 1000) ? COL_OK : COL_WARN);
+
+        if (tel.valid_speed) {
+            snprintf(buf, sizeof(buf), "%u km/h", (unsigned)tel.speed_kmh);
+            set_row(s_lbl_speed, buf, COL_TITLE);
+        } else {
+            set_row(s_lbl_speed, "—", COL_TEXT);
+        }
+
+        if (tel.valid_rpm) {
+            snprintf(buf, sizeof(buf), "%u", (unsigned)tel.rpm);
+            set_row(s_lbl_rpm, buf, COL_TITLE);
+        } else {
+            set_row(s_lbl_rpm, "—", COL_TEXT);
+        }
+
+        if (tel.valid_coolant) {
+            snprintf(buf, sizeof(buf), "%d °C", (int)tel.coolant_c);
+            set_row(s_lbl_coolant, buf,
+                    (tel.coolant_c > 105) ? COL_ERR : COL_OK);
+        } else {
+            set_row(s_lbl_coolant, "—", COL_TEXT);
+        }
+
+        if (tel.valid_voltage) {
+            snprintf(buf, sizeof(buf), "%.1f V", tel.voltage_v);
+            set_row(s_lbl_voltage, buf,
+                    (tel.voltage_v < 11.0f) ? COL_ERR : COL_OK);
+        } else {
+            set_row(s_lbl_voltage, "—", COL_TEXT);
+        }
+
+        if (tel.valid_fuel_rate) {
+            snprintf(buf, sizeof(buf), "%.1f l/h", tel.fuel_rate_lph);
+            set_row(s_lbl_fuel, buf, COL_TEXT);
+        } else {
+            set_row(s_lbl_fuel, "—", COL_TEXT);
+        }
     } else {
-        snprintf(buf, sizeof(buf), "fail %d", s_tcp_err);
-        set_row(s_lbl_tcp, buf, COL_ERR);
+        set_row(s_lbl_source, "нет данных", COL_WARN);
     }
 
     /* Аптайм */
@@ -506,8 +455,17 @@ void app_main(void)
             ESP_LOGE(TAG, "[7/8] wifi connect failed: %s", esp_err_to_name(cerr));
         }
 
-        /* Проверка стека — отдельной задачей, чтобы не держать boot. */
-        xTaskCreate(net_test_task, "net_test", 6144, NULL, 3, NULL);
+        /* ---- Источник телеметрии ----
+         * Пока шлюза в сети нет — внутренний генератор.
+         * Он формирует НАСТОЯЩИЕ 52-байт пакеты и гонит их через тот же
+         * парсер, что и UDP. Переключение режима ничего не меняет
+         * в потребителях данных.
+         */
+        ESP_LOGI(TAG, "[7/8] data_source: SYNTH (эмулятор пакетов шлюза)");
+        esp_err_t derr = data_source_start(DATA_SOURCE_SYNTH);
+        if (derr != ESP_OK) {
+            ESP_LOGE(TAG, "[7/8] data_source_start failed: %s", esp_err_to_name(derr));
+        }
     }
 
     /* ---- STAGE 8: финализация ---- */
@@ -515,7 +473,7 @@ void app_main(void)
         char buf[64];
         snprintf(buf, sizeof(buf), "%dx%d JD9165", BSP_LCD_H_RES, BSP_LCD_V_RES);
         set_row(s_lbl_display, buf, COL_OK);
-        lv_timer_create(tick_timer_cb, 1000, NULL);
+        lv_timer_create(tick_timer_cb, 250, NULL);
         bsp_display_unlock();
     }
 
@@ -523,12 +481,22 @@ void app_main(void)
 
     /* Дальше живём: этап 3 добавит приём потока шлюза. */
     while (1) {
-        vTaskDelay(pdMS_TO_TICKS(10000));
-        ESP_LOGI(TAG, "alive: uptime %lus, wifi=%s, int=%u psram=%u, dc=%lu",
-                 (unsigned long)(esp_timer_get_time() / 1000000ULL),
-                 wifi_manager_state_name(),
-                 (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
-                 (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM),
-                 (unsigned long)wifi_manager_get_disconnect_count());
+        vTaskDelay(pdMS_TO_TICKS(5000));
+
+        hud_telemetry_t tel;
+        if (data_source_get(&tel)) {
+            ESP_LOGI(TAG, "data: %s #%lu age=%lums | spd=%u rpm=%u cool=%d batt=%.1f lph=%.1f | int=%uK",
+                     (data_source_get_mode() == DATA_SOURCE_UDP) ? "udp" : "synth",
+                     (unsigned long)data_source_get_packet_count(),
+                     (unsigned long)data_source_get_age_ms(),
+                     tel.valid_speed ? (unsigned)tel.speed_kmh : 0,
+                     tel.valid_rpm ? (unsigned)tel.rpm : 0,
+                     tel.valid_coolant ? (int)tel.coolant_c : 0,
+                     tel.valid_voltage ? tel.voltage_v : 0.0f,
+                     tel.valid_fuel_rate ? tel.fuel_rate_lph : 0.0f,
+                     (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024);
+        } else {
+            ESP_LOGW(TAG, "data: ещё нет пакетов, wifi=%s", wifi_manager_state_name());
+        }
     }
 }

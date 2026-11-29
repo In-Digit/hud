@@ -7,6 +7,8 @@ idf_component_register(
         esp_netif
         esp_event
         wifi_manager
+        hud_proto
+        data_source
         lvgl__lvgl
         espressif__esp_lvgl_port
         espressif__esp32_p4_function_ev_board
