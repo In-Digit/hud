@@ -4,3 +4,10 @@ dependencies:
   lvgl/lvgl:
     version: "9.2.*"
     public: true
+
+  # Wi-Fi на P4 нет: стек живёт в C6, обмен по SDIO через esp_hosted.
+  # Версии зафиксированы по рабочему dashboard — не поднимать вслепую.
+  espressif/esp_hosted:
+    version: "2.12.12"
+  espressif/esp_wifi_remote:
+    version: "1.6.3"

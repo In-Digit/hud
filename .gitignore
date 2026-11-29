@@ -19,3 +19,10 @@ secrets.h
 .cache/
 .build-logs/
 boot.log
+
+# Тулчейн и зонды (не в git: 360 МБ IDF + инструменты)
+.toolchain/
+probe/*/build*/
+probe/*/sdkconfig
+probe/*/dependencies.lock
+probe/*/managed_components/

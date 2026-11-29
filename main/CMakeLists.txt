@@ -3,6 +3,10 @@ idf_component_register(
     INCLUDE_DIRS "."
     REQUIRES
         nvs_flash
+        esp_wifi
+        esp_netif
+        esp_event
+        wifi_manager
         lvgl__lvgl
         espressif__esp_lvgl_port
         espressif__esp32_p4_function_ev_board

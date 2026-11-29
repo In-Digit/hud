@@ -1,0 +1,6 @@
+dependencies:
+  # Как в dashboard: IDF 5.4 + hosted 2.12.12.
+  espressif/esp_hosted:
+    version: "2.12.12"
+  espressif/esp_wifi_remote:
+    version: "1.6.3"
