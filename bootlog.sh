@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Fiona-HUD: прошить и снять лог загрузки в boot.log.
+#
+# Зачем нужен: у агента нет доступа к /dev/ttyACM* из песочницы
+# (узел устройства не виден, capabilities обнулены). Он читает boot.log.
+#
+#   ./bootlog.sh                    # /dev/ttyACM0, 30 сек лога
+#   ./bootlog.sh /dev/ttyACM1       # другой порт
+#   ./bootlog.sh /dev/ttyACM0 60    # 60 секунд
+#   ./bootlog.sh --no-flash         # только снять лог, без прошивки
+#
+set -u
+
+HUD_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$HUD_DIR"
+
+FLASH=1
+if [ "${1:-}" = "--no-flash" ]; then
+    FLASH=0
+    shift
+fi
+
+PORT="${1:-/dev/ttyACM0}"
+DURATION="${2:-30}"
+
+. /home/mrak/.espressif/v5.4/esp-idf/export.sh > "$HUD_DIR/.build-logs/export.log" 2>&1
+export IDF_COMPONENT_CACHE_PATH="$HUD_DIR/.cache/component_manager"
+
+if [ "$FLASH" = "1" ]; then
+    echo "=== 1/2: прошивка на $PORT ==="
+    idf.py -p "$PORT" flash || {
+        echo "!!! Прошивка не удалась. Проверь порт: ls /dev/ttyACM*"
+        exit 1
+    }
+else
+    echo "=== 1/2: прошивка пропущена (--no-flash) ==="
+fi
+
+echo "=== 2/2: снятие лога ($DURATION сек) ==="
+exec python "$HUD_DIR/bootlog.py" "$PORT" "$DURATION"

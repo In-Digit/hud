@@ -1,0 +1,6 @@
+## Fiona-HUD: зависимости из реестра.
+## BSP и bsp_extra — вендорные, лежат в components/ и тянут своё сами.
+dependencies:
+  lvgl/lvgl:
+    version: "9.2.*"
+    public: true

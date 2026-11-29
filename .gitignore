@@ -11,3 +11,11 @@ sdkconfig.old
 
 # Local secrets
 secrets.h
+
+# Мои черновые выжимки из PDF
+.docs/
+
+# Кэш менеджера компонентов (перенаправлен из ~/.cache)
+.cache/
+.build-logs/
+boot.log
