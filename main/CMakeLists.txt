@@ -8,6 +8,8 @@ idf_component_register(
         esp_event
         wifi_manager
         hud_proto
+        gui
+        hud_view
         data_source
         lvgl__lvgl
         espressif__esp_lvgl_port

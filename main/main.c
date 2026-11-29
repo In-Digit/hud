@@ -47,6 +47,7 @@
 #include "wifi_manager.h"
 #include "hud_proto.h"
 #include "data_source.h"
+#include "hud_view.h"
 
 /* Учётные данные Wi-Fi: secrets.h в .gitignore, образец — secrets.h.example */
 #include "secrets.h"
@@ -93,7 +94,7 @@ ESP_SYSTEM_INIT_FN(hud_preflight, CORE, BIT(0), 110)
     return ESP_OK;
 }
 
-#define HUD_VERSION "0.3.0-stage3-data"
+#define HUD_VERSION "0.4.0-stage4-gui"
 
 /* Цвета: тёмный фон, чтобы не слепить на столе. */
 #define COL_BG      0x000000
@@ -120,6 +121,10 @@ static lv_obj_t *s_lbl_rpm     = NULL;
 static lv_obj_t *s_lbl_coolant = NULL;
 static lv_obj_t *s_lbl_voltage = NULL;
 static lv_obj_t *s_lbl_fuel    = NULL;
+static lv_obj_t *s_lbl_fuel_lvl= NULL;
+static lv_obj_t *s_lbl_range   = NULL;
+static lv_obj_t *s_lbl_odo     = NULL;
+static lv_obj_t *s_lbl_mode    = NULL;
 static lv_obj_t *s_lbl_mem     = NULL;
 static lv_obj_t *s_lbl_uptime  = NULL;
 
@@ -174,7 +179,7 @@ static void build_status_screen(void)
     lv_obj_set_style_text_letter_space(s_lbl_title, 6, LV_PART_MAIN);
 
     s_lbl_sub = lv_label_create(col);
-    lv_label_set_text(s_lbl_sub, "stage 3 — data path");
+    lv_label_set_text(s_lbl_sub, "stage 4 — dashboard");
     lv_obj_set_style_text_color(s_lbl_sub, lv_color_hex(COL_TEXT), LV_PART_MAIN);
     lv_obj_set_style_text_font(s_lbl_sub, &lv_font_montserrat_16, LV_PART_MAIN);
     lv_obj_set_style_pad_bottom(s_lbl_sub, 18, LV_PART_MAIN);
@@ -190,6 +195,10 @@ static void build_status_screen(void)
     s_lbl_coolant = make_row(col, "coolant");
     s_lbl_voltage = make_row(col, "voltage");
     s_lbl_fuel    = make_row(col, "fuel rate");
+    s_lbl_fuel_lvl= make_row(col, "fuel level");
+    s_lbl_range   = make_row(col, "range");
+    s_lbl_odo     = make_row(col, "odometer");
+    s_lbl_mode    = make_row(col, "drive mode");
     s_lbl_mem     = make_row(col, "memory");
     s_lbl_uptime  = make_row(col, "uptime");
 }
@@ -198,7 +207,32 @@ static void build_status_screen(void)
 /*  Проверка сетевого стека (DNS + TCP)                                      */
 /* ------------------------------------------------------------------------- */
 /* ------------------------------------------------------------------------- */
-/*  Периодическое обновление                                                 */
+/*  Таймер приборки                                                          */
+/* ------------------------------------------------------------------------- */
+
+static void view_timer_cb(lv_timer_t *t)
+{
+    (void)t;
+
+    hud_telemetry_t tel;
+    if (!data_source_get(&tel)) {
+        hud_view_set_status("нет данных", 0xFFAA00);
+        return;
+    }
+
+    /* Данные устарели — честно говорим об этом на экране. */
+    uint32_t age = data_source_get_age_ms();
+    if (age > 2000) {
+        hud_view_set_status("связь потеряна", 0xFF3344);
+    } else {
+        hud_view_set_status("Fiona-net", 0x00FF66);
+    }
+
+    hud_view_update(&tel);
+}
+
+/* ------------------------------------------------------------------------- */
+/*  Периодическое обновление (старый экран статуса, оставлен как запасной)   */
 /* ------------------------------------------------------------------------- */
 
 static void tick_timer_cb(lv_timer_t *t)
@@ -279,6 +313,38 @@ static void tick_timer_cb(lv_timer_t *t)
             set_row(s_lbl_fuel, buf, COL_TEXT);
         } else {
             set_row(s_lbl_fuel, "—", COL_TEXT);
+        }
+
+        /* --- поля потока мозга --- */
+        if (tel.valid_fuel_level) {
+            uint32_t c = (tel.fuel_liters < 7.0f) ? COL_ERR
+                       : (tel.fuel_liters < 15.0f) ? COL_WARN : COL_OK;
+            snprintf(buf, sizeof(buf), "%.0f l", tel.fuel_liters);
+            set_row(s_lbl_fuel_lvl, buf, c);
+        } else {
+            set_row(s_lbl_fuel_lvl, "—", COL_TEXT);
+        }
+
+        if (tel.valid_range_km) {
+            snprintf(buf, sizeof(buf), "%u km", (unsigned)tel.range_km);
+            set_row(s_lbl_range, buf, COL_TEXT);
+        } else {
+            set_row(s_lbl_range, "—", COL_TEXT);
+        }
+
+        if (tel.valid_odo_km) {
+            snprintf(buf, sizeof(buf), "%lu km", (unsigned long)tel.odo_km);
+            set_row(s_lbl_odo, buf, COL_TEXT);
+        } else {
+            set_row(s_lbl_odo, "—", COL_TEXT);
+        }
+
+        if (tel.valid_drive_mode) {
+            snprintf(buf, sizeof(buf), "%u style %u",
+                     (unsigned)tel.drive_mode, (unsigned)tel.driving_style);
+            set_row(s_lbl_mode, buf, COL_TEXT);
+        } else {
+            set_row(s_lbl_mode, "—", COL_TEXT);
         }
     } else {
         set_row(s_lbl_source, "нет данных", COL_WARN);
@@ -395,12 +461,13 @@ void app_main(void)
 
     bsp_display_backlight_on();
 
-    /* ---- STAGE 5: экран статуса ---- */
-    ESP_LOGI(TAG, "[5/8] build screen...");
-    if (bsp_display_lock(pdMS_TO_TICKS(2000))) {
-        build_status_screen();
+    /* ---- STAGE 5: приборка ---- */
+    ESP_LOGI(TAG, "[5/8] приборка...");
+    if (bsp_display_lock(pdMS_TO_TICKS(5000))) {
+        hud_view_init();
+        hud_view_set_status("запуск...", 0x00C8FF);
         bsp_display_unlock();
-        ESP_LOGI(TAG, "[5/8] screen built");
+        ESP_LOGI(TAG, "[5/8] приборка создана");
     } else {
         ESP_LOGE(TAG, "[5/8] display lock TIMEOUT");
     }
@@ -473,7 +540,8 @@ void app_main(void)
         char buf[64];
         snprintf(buf, sizeof(buf), "%dx%d JD9165", BSP_LCD_H_RES, BSP_LCD_V_RES);
         set_row(s_lbl_display, buf, COL_OK);
-        lv_timer_create(tick_timer_cb, 250, NULL);
+        /* Таймер приборки: обновление 4 Гц из снимка данных. */
+        lv_timer_create(view_timer_cb, 250, NULL);
         bsp_display_unlock();
     }
 
@@ -485,16 +553,24 @@ void app_main(void)
 
         hud_telemetry_t tel;
         if (data_source_get(&tel)) {
-            ESP_LOGI(TAG, "data: %s #%lu age=%lums | spd=%u rpm=%u cool=%d batt=%.1f lph=%.1f | int=%uK",
-                     (data_source_get_mode() == DATA_SOURCE_UDP) ? "udp" : "synth",
-                     (unsigned long)data_source_get_packet_count(),
-                     (unsigned long)data_source_get_age_ms(),
+            ESP_LOGI(TAG, "gw: spd=%u rpm=%u cool=%d batt=%.1f lph=%.1f | %s #%lu age=%lums err=%lu",
                      tel.valid_speed ? (unsigned)tel.speed_kmh : 0,
-                     tel.valid_rpm ? (unsigned)tel.rpm : 0,
+                     tel.valid_rpm ? tel.rpm : 0,
                      tel.valid_coolant ? (int)tel.coolant_c : 0,
                      tel.valid_voltage ? tel.voltage_v : 0.0f,
                      tel.valid_fuel_rate ? tel.fuel_rate_lph : 0.0f,
-                     (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024);
+                     (data_source_get_mode() == DATA_SOURCE_UDP) ? "udp" : "synth",
+                     (unsigned long)data_source_get_packet_count(),
+                     (unsigned long)data_source_get_age_ms(),
+                     (unsigned long)data_source_get_parse_errors());
+            ESP_LOGI(TAG, "br: fuel=%.0fL range=%u odo=%lu mode=%u style=%u vol=%u light=%u",
+                     tel.valid_fuel_level ? tel.fuel_liters : -1.0f,
+                     tel.valid_range_km ? (unsigned)tel.range_km : 0,
+                     tel.valid_odo_km ? (unsigned long)tel.odo_km : 0,
+                     tel.valid_drive_mode ? (unsigned)tel.drive_mode : 0,
+                     tel.valid_driving_style ? (unsigned)tel.driving_style : 0,
+                     tel.valid_volume ? (unsigned)tel.volume : 0,
+                     tel.valid_ambient_light ? (unsigned)tel.ambient_light_pct : 0);
         } else {
             ESP_LOGW(TAG, "data: ещё нет пакетов, wifi=%s", wifi_manager_state_name());
         }

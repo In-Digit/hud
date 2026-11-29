@@ -43,7 +43,7 @@ static TaskHandle_t      s_task;
  * header 5 + маска 8 + данные 39. Маска полная, поля по возрастанию битов.
  * "Нет данных" кодируется сентинелами — ровно как у настоящего шлюза.
  */
-static void synth_build_packet(uint8_t *buf, int *out_len, float t)
+static void synth_build_gateway(uint8_t *buf, int *out_len, float t)
 {
     /* Сценарий: разгон-круиз-торможение. */
     float speed_f = 55.0f + 40.0f * sinf(t * 0.25f);
@@ -159,6 +159,93 @@ static void publish_error(void)
 }
 
 /* ------------------------------------------------------------------------- */
+/*  Генератор пакета МОЗГА (src 0x01)                                        */
+/* ------------------------------------------------------------------------- */
+/*
+ * Поток мозга НЕ дублирует сырьё: биты 0,1,2,3,7,10,11,32,33 — территория ESP.
+ * Мозг шлёт интерпретацию: топливо, запас, одометр, режимы, климат, громкость.
+ * Маска ЧАСТИЧНАЯ — только то, что есть (так делает настоящий мозг).
+ */
+static void synth_build_brain(uint8_t *buf, int *out_len, float t)
+{
+    int pos = 0;
+    memset(buf, 0, HUD_PROTO_PKT_MAX);
+
+    buf[pos++] = HUD_PROTO_MAGIC;
+    buf[pos++] = HUD_PROTO_SRC_BRAIN;
+    buf[pos++] = 0xFF;
+    buf[pos++] = (uint8_t)((int)(t * 10) & 0xFF);   /* 10 Гц */
+    buf[pos++] = 8;
+
+    uint8_t *mask = &buf[pos];
+    pos += 8;
+    memset(mask, 0, 8);
+
+    /* Набор полей, которые отдаёт мозг (биты по STREAM_MAP). */
+    const int bits[] = { 4, 5, 6, 7, 8, 9, 11, 28, 29, 30, 31, 32, 33 };
+    for (unsigned i = 0; i < sizeof(bits)/sizeof(bits[0]); i++) {
+        int b = bits[i];
+        mask[b / 8] |= (uint8_t)(1u << (b % 8));
+    }
+
+    /* --- данные по возрастанию битов --- */
+    /* 4: fuel (литры, целые) — медленно убывает */
+    float fuel_l = 42.0f - fmodf(t * 0.02f, 20.0f);
+    if (fuel_l < 3.0f) fuel_l = 3.0f;
+    buf[pos++] = (uint8_t)(fuel_l + 0.5f);
+
+    /* 5: range_km (uint16) */
+    uint16_t range = (uint16_t)(fuel_l * 9.5f);
+    buf[pos++] = (uint8_t)(range & 0xFF);
+    buf[pos++] = (uint8_t)((range >> 8) & 0xFF);
+
+    /* 6: odo_km (uint32) */
+    uint32_t odo = 200175u + (uint32_t)t;
+    buf[pos++] = (uint8_t)(odo & 0xFF);
+    buf[pos++] = (uint8_t)((odo >> 8) & 0xFF);
+    buf[pos++] = (uint8_t)((odo >> 16) & 0xFF);
+    buf[pos++] = (uint8_t)((odo >> 24) & 0xFF);
+
+    /* 7: flags (мозг: engine | fuel_exact) */
+    buf[pos++] = 0x01 | 0x20;
+
+    /* 8: drive_mode (0..3) */
+    buf[pos++] = (uint8_t)((int)(t / 15.0f) % 4);
+
+    /* 9: driving_style */
+    buf[pos++] = (uint8_t)((int)(t / 10.0f) % 3);
+
+    /* 11: timestamp */
+    uint32_t ts = (uint32_t)t;
+    buf[pos++] = (uint8_t)(ts & 0xFF);
+    buf[pos++] = (uint8_t)((ts >> 8) & 0xFF);
+    buf[pos++] = (uint8_t)((ts >> 16) & 0xFF);
+    buf[pos++] = (uint8_t)((ts >> 24) & 0xFF);
+
+    /* 28: volume */
+    buf[pos++] = 65;
+
+    /* 29: display_mode */
+    buf[pos++] = 0;
+
+    /* 30: ambient_light_pct */
+    buf[pos++] = (uint8_t)(60 + (int)(20.0f * sinf(t * 0.3f)));
+
+    /* 31: current_gear */
+    buf[pos++] = 3;
+
+    /* 32: fuel_consumed_ml (uint64) */
+    uint64_t fml = (uint64_t)(t * 900.0f);
+    for (int i = 0; i < 8; i++) buf[pos++] = (uint8_t)((fml >> (i * 8)) & 0xFF);
+
+    /* 33: distance_m (uint64) */
+    uint64_t dm = (uint64_t)(t * 22.0f);
+    for (int i = 0; i < 8; i++) buf[pos++] = (uint8_t)((dm >> (i * 8)) & 0xFF);
+
+    *out_len = pos;
+}
+
+/* ------------------------------------------------------------------------- */
 /*  Задачи                                                                   */
 /* ------------------------------------------------------------------------- */
 
@@ -172,23 +259,45 @@ static void synth_task(void *arg)
     int64_t t0 = esp_timer_get_time();
     TickType_t last = xTaskGetTickCount();
 
-    ESP_LOGI(TAG, "SYNTH: генератор пакетов шлюза, %d мс период", SYNTH_PERIOD_MS);
+    ESP_LOGI(TAG, "SYNTH: генерирую ОБА потока (шлюз 4 Гц + мозг 10 Гц)");
+
+    /* Мозг 10 Гц (100 мс), шлюз 4 Гц (250 мс) — как в жизни. */
+    const int tick_ms = 100;
+    int64_t last_brain_us = 0;
+    int64_t last_gw_us = 0;
 
     while (s_running) {
-        float sec = (float)((esp_timer_get_time() - t0) / 1000000.0);
-
+        int64_t now_us = esp_timer_get_time();
+        float sec = (float)((now_us - t0) / 1000000.0);
         int len = 0;
-        synth_build_packet(pkt, &len, sec);
 
-        hud_parse_result_t r = hud_proto_parse(pkt, len, &t);
-        if (r == HUD_PARSE_OK) {
-            publish(&t);
-        } else {
-            ESP_LOGW(TAG, "SYNTH parse failed: %s", hud_parse_result_name(r));
-            publish_error();
+        /* --- мозг: 10 Гц --- */
+        if (now_us - last_brain_us >= 100000) {
+            last_brain_us = now_us;
+            synth_build_brain(pkt, &len, sec);
+            hud_parse_result_t r = hud_proto_parse(pkt, len, &t);
+            if (r == HUD_PARSE_OK) {
+                publish(&t);
+            } else {
+                ESP_LOGW(TAG, "SYNTH brain parse: %s", hud_parse_result_name(r));
+                publish_error();
+            }
         }
 
-        vTaskDelayUntil(&last, pdMS_TO_TICKS(SYNTH_PERIOD_MS));
+        /* --- шлюз: 4 Гц --- */
+        if (now_us - last_gw_us >= 250000) {
+            last_gw_us = now_us;
+            synth_build_gateway(pkt, &len, sec);
+            hud_parse_result_t r = hud_proto_parse(pkt, len, &t);
+            if (r == HUD_PARSE_OK) {
+                publish(&t);
+            } else {
+                ESP_LOGW(TAG, "SYNTH gateway parse: %s", hud_parse_result_name(r));
+                publish_error();
+            }
+        }
+
+        vTaskDelayUntil(&last, pdMS_TO_TICKS(tick_ms));
     }
     s_task = NULL;
     vTaskDelete(NULL);
