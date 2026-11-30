@@ -71,11 +71,29 @@ void hud_view_set_status(const char *text, uint32_t color)
 
 void hud_view_update(const hud_telemetry_t *tel)
 {
-    if (!s_inited || tel == NULL) {
+    if (!s_inited) {
         return;
     }
 
     char buf[64];
+
+    /* ---- Время: обновляется ВСЕГДА, tel может быть NULL ----
+     * Часы не зависят от данных шлюза.
+     */
+    if (s_time_valid) {
+        time_t now = time(NULL);
+        struct tm tm_now;
+        localtime_r(&now, &tm_now);
+        snprintf(buf, sizeof(buf), "%02d:%02d:%02d",
+                 tm_now.tm_hour, tm_now.tm_min, tm_now.tm_sec);
+    } else {
+        snprintf(buf, sizeof(buf), "--:--:--");
+    }
+    fiona_set_time_digit(buf);
+
+    if (tel == NULL) {
+        return;
+    }
 
     /* ---- Стрелки: только по валидным данным ---- */
     if (tel->valid_speed) {
@@ -114,20 +132,6 @@ void hud_view_update(const hud_telemetry_t *tel)
         snprintf(buf, sizeof(buf), "%lu км", (unsigned long)tel->odo_km);
         fiona_set_odo_text(buf);
     }
-
-    /* ---- Время: от системных часов (поставлены из RTC/NTP) ----
-     * Если время недостоверно — честный прочерк, а не правдоподобная ложь.
-     */
-    if (s_time_valid) {
-        time_t now = time(NULL);
-        struct tm tm_now;
-        localtime_r(&now, &tm_now);
-        snprintf(buf, sizeof(buf), "%02d:%02d:%02d",
-                 tm_now.tm_hour, tm_now.tm_min, tm_now.tm_sec);
-    } else {
-        snprintf(buf, sizeof(buf), "--:--:--");
-    }
-    fiona_set_time_digit(buf);
 
     /* ---- Индикаторы связи ---- */
     bool engine = (tel->flags & HUD_FLAG_ENGINE_RUNNING) != 0;

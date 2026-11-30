@@ -246,9 +246,16 @@ static void view_timer_cb(lv_timer_t *t)
 {
     (void)t;
 
+    /* Часы и статус обновляем ВСЕГДА, даже без данных:
+     * время не зависит от шлюза. Раньше здесь стоял early return,
+     * из-за него часы замирали на 00:00:00 при отсутствии пакетов. */
+    hud_view_set_time_valid(g_time_valid);
+
     hud_telemetry_t tel;
     if (!data_source_get(&tel)) {
         hud_view_set_status("нет данных", 0xFFAA00);
+        /* Часы всё равно тикают. */
+        hud_view_update(NULL);
         return;
     }
 

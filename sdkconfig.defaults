@@ -206,3 +206,15 @@ CONFIG_ESP_HOSTED_MEMPOOL_PREFER_SPIRAM=y
 # молча игнорируется ("PPA not available, mirror ignored").
 # PPA умеет scale/rotate/mirror; мы используем только mirror.
 CONFIG_LVGL_PORT_ENABLE_PPA=y
+
+# ============================================================================
+# SNTP: три сервера и без стартовой задержки
+# ============================================================================
+# По умолчанию MAX_SERVERS=1 — второй и третий серверы игнорируются,
+# хотя esp_sntp_setservername(1/2, ...) не жалуется. Отсюда "резерв"
+# на деле не работал.
+CONFIG_LWIP_SNTP_MAX_SERVERS=3
+
+# STARTUP_DELAY=y заставляет ждать до 5 сек ПЕРЕД первым запросом.
+# Нам не нужно — синхронизируемся сразу после получения IP.
+# CONFIG_LWIP_SNTP_STARTUP_DELAY is not set
