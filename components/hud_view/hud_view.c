@@ -1,12 +1,5 @@
 /*
- * hud_view — адаптер: телеметрия → сеттеры приборки.
- *
- * Единственное место, где данные встречаются с отрисовкой. Приборка
- * (ui_mainScreen.c) не знает, откуда пришли числа, а источник данных
- * не знает, как они выглядят. Здесь они соединяются.
- *
- * Правило: сеттер вызывается ТОЛЬКО если данные валидны. Где данных нет —
- * на экране остаётся то, что нарисовано по умолчанию, а не выдуманный ноль.
+ * hud_view — реализация. См. hud_view.h
  *
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -25,14 +18,14 @@
 
 static const char *TAG = "VIEW";
 
-static bool s_inited = false;
+static bool s_inited    = false;
 static bool s_time_valid = false;
 
-/* Цвета из ui_mainScreen.h */
-#define COL_CYAN   0x00FFFF
-#define COL_RED    0xFF3333
-#define COL_GREEN  0x00FF00
-#define COL_ORANGE 0xFF7800
+/* Мигание индикатора «нет данных»: 1 Гц. */
+#define BLINK_PERIOD_MS  500
+
+static uint32_t s_blink_acc_ms = 0;
+static bool     s_blink_state  = false;
 
 void hud_view_init(void)
 {
@@ -42,8 +35,8 @@ void hud_view_init(void)
     ui_mainScreen_screen_init();
 
     /* ВАЖНО: screen_init() только СОЗДАЁТ объект экрана, но не грузит его.
-     * В дашборде загрузку делал вызывающий код. Без этого виден дефолтный
-     * пустой экран LVGL — белый. */
+     * Без этого виден дефолтный пустой экран LVGL — белый.
+     */
     if (ui_mainScreen != NULL) {
         lv_screen_load(ui_mainScreen);
         ESP_LOGI(TAG, "экран загружен");
@@ -69,7 +62,30 @@ void hud_view_set_status(const char *text, uint32_t color)
     fiona_set_status_down_color(color);
 }
 
-void hud_view_update(const hud_telemetry_t *tel)
+void hud_view_tick_stale(bool data_stale)
+{
+    if (!s_inited) {
+        return;
+    }
+
+    if (!data_stale) {
+        /* Данные есть — индикатор скрыт, счётчик сброшен. */
+        fiona_set_image_esp(false);
+        s_blink_acc_ms = 0;
+        s_blink_state  = false;
+        return;
+    }
+
+    /* Данных нет — мигаем. Видно и днём, и ночью, и боковым зрением. */
+    s_blink_acc_ms += 100;   /* шаг таймера */
+    if (s_blink_acc_ms >= BLINK_PERIOD_MS) {
+        s_blink_acc_ms = 0;
+        s_blink_state = !s_blink_state;
+    }
+    fiona_set_image_esp(s_blink_state);
+}
+
+void hud_view_update(const hud_state_t *st)
 {
     if (!s_inited) {
         return;
@@ -77,7 +93,7 @@ void hud_view_update(const hud_telemetry_t *tel)
 
     char buf[64];
 
-    /* ---- Время: обновляется ВСЕГДА, tel может быть NULL ----
+    /* ---- Время: обновляется ВСЕГДА, состояние может быть NULL ----
      * Часы не зависят от данных шлюза.
      */
     if (s_time_valid) {
@@ -91,65 +107,64 @@ void hud_view_update(const hud_telemetry_t *tel)
     }
     fiona_set_time_digit(buf);
 
-    if (tel == NULL) {
+    if (st == NULL) {
         return;
     }
 
     /* ---- Стрелки: только по валидным данным ---- */
-    if (tel->valid_speed) {
-        fiona_set_speed(tel->speed_kmh);
+    if (st->validSpeed) {
+        fiona_set_speed((uint16_t)st->speedValue);
+        fiona_set_speed_digit_color(hud_color_speed(st));
     }
-    if (tel->valid_rpm) {
-        fiona_set_rpm(tel->rpm);
+    if (st->validRpm) {
+        fiona_set_rpm((uint16_t)st->rpmValue);
+        fiona_set_rpm_digit_color(hud_color_rpm(st));
     }
-    if (tel->valid_coolant) {
-        fiona_set_coolant_temp(tel->coolant_c);
+    if (st->validTemp) {
+        fiona_set_coolant_temp((int16_t)st->tempValue);
+        fiona_set_coolant_temp_digit_color(hud_color_temp(st));
     }
 
     /* ---- Расход ---- */
-    if (tel->valid_fuel_rate) {
-        /* Сеттер ждёт л/ч × 10, ограничено 30 */
-        uint8_t rate = (uint8_t)(tel->fuel_rate_lph * 10.0f);
+    if (st->validLph) {
+        uint8_t rate = (uint8_t)(st->lphValue * 10.0f);
         if (rate > 30) rate = 30;
         fiona_set_instant_fuel(rate);
 
         uint8_t l100 = 0;
-        if (tel->valid_fuel_l100_window) {
-            l100 = (uint8_t)(tel->fuel_l100_window + 0.5f);
+        if (st->validL100) {
+            l100 = (uint8_t)(st->l100kmValue + 0.5f);
             if (l100 > 99) l100 = 99;
         }
-        fiona_set_instant_fuel_text((uint8_t)tel->fuel_rate_lph, l100);
+        fiona_set_instant_fuel_text((uint8_t)st->lphValue, l100);
+        fiona_set_instant_fuel_digit_color(hud_color_lph(st));
     }
 
-    /* ---- Топливо в баке (поток мозга) ---- */
-    if (tel->valid_fuel_level) {
-        uint16_t liters = (uint16_t)(tel->fuel_liters + 0.5f);
-        fiona_set_fuel_level(liters);
+    /* ---- Топливо (поток мозга) ---- */
+    if (st->validFuel) {
+        fiona_set_fuel_level((uint16_t)(st->fuelValue + 0.5f));
     }
 
     /* ---- Одометр (поток мозга) ---- */
-    if (tel->valid_odo_km) {
-        snprintf(buf, sizeof(buf), "%lu км", (unsigned long)tel->odo_km);
+    if (st->validOdo) {
+        snprintf(buf, sizeof(buf), "%lu км", (unsigned long)st->odoKm);
         fiona_set_odo_text(buf);
     }
 
-    /* ---- Индикаторы связи ---- */
-    bool engine = (tel->flags & HUD_FLAG_ENGINE_RUNNING) != 0;
-    fiona_set_image_esp(engine);
-
-    /* Мозг присутствует, если пришли его поля. */
-    bool brain_seen = tel->valid_fuel_level || tel->valid_odo_km;
-    fiona_set_image_wifi(brain_seen);
+    /* ---- Индикаторы связи ----
+     * Иконка ESP управляется hud_view_tick_stale() — она про свежесть данных.
+     * Здесь только «мозг на связи».
+     */
+    fiona_set_image_wifi(st->validFuel || st->validOdo);
 
     /* ---- Инфо-панели ---- */
-    if (tel->valid_range_km) {
-        snprintf(buf, sizeof(buf), "Запас %u км", (unsigned)tel->range_km);
+    if (st->validRange) {
+        snprintf(buf, sizeof(buf), "Запас %d км", st->rangeValue);
         fiona_set_info_left(buf);
     }
-    if (tel->valid_drive_mode) {
+    if (st->validDriveMode) {
         static const char *modes[] = { "Город", "Трасса", "Спорт", "Эконом" };
-        uint8_t m = tel->drive_mode & 3;
-        snprintf(buf, sizeof(buf), "%s", modes[m]);
+        snprintf(buf, sizeof(buf), "%s", modes[st->driveMode & 3]);
         fiona_set_info_right(buf);
     }
 }

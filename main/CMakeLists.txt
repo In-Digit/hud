@@ -12,6 +12,11 @@ idf_component_register(
         hud_view
         rtc_driver
         ntp_sync
+        logger
+        hud_state
+        ui_config
+        fuel_anchor
+        refuel_panel
         data_source
         lvgl__lvgl
         espressif__esp_lvgl_port

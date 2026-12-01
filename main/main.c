@@ -53,6 +53,12 @@
 #include "hud_view.h"
 #include "rtc_driver.h"
 #include "ntp_sync.h"
+#include "logger.h"
+#include "hud_state.h"
+#include "ui_config.h"
+#include "fuel_anchor.h"
+#include "refuel_panel.h"
+#include "gui_assets.h"
 #include "esp_lvgl_port_disp.h"
 
 /* Учётные данные Wi-Fi: secrets.h в .gitignore, образец — secrets.h.example */
@@ -160,6 +166,17 @@ static lv_obj_t *s_lbl_uptime  = NULL;
 /* Достоверность системного времени (RTC или NTP). */
 static bool g_time_valid = false;
 
+/* Единое состояние модуля. Перенесено из CarData целиком. */
+static hud_state_t g_state;
+
+/* Свежесть данных: 3 секунды без пакетов = устарели. */
+#define DATA_STALE_MS 3000
+
+/* Откуда взялось топливо/одометр в текущем цикле.
+ * Мозг главный: если он прислал — якорь не вмешивается. */
+static bool g_fuel_from_brain = false;
+static bool g_odo_from_brain  = false;
+
 static lv_obj_t *make_row(lv_obj_t *parent, const char *name)
 {
     lv_obj_t *row = lv_obj_create(parent);
@@ -238,6 +255,87 @@ static void build_status_screen(void)
 /* ------------------------------------------------------------------------- */
 /*  Проверка сетевого стека (DNS + TCP)                                      */
 /* ------------------------------------------------------------------------- */
+
+/* ------------------------------------------------------------------------- */
+/*  Телеметрия -> состояние                                                  */
+/* ------------------------------------------------------------------------- */
+
+static void apply_telemetry(hud_state_t *st, const hud_telemetry_t *tel)
+{
+    /* От шлюза */
+    if (tel->valid_speed) { st->speedValue = tel->speed_kmh; st->validSpeed = true; st->speedDirty = true; }
+    if (tel->valid_rpm)   { st->rpmValue   = tel->rpm;       st->validRpm   = true; st->rpmDirty   = true; }
+    if (tel->valid_coolant) { st->tempValue = tel->coolant_c; st->validTemp = true; st->tempDirty = true; }
+    if (tel->valid_voltage) { st->batValue = tel->voltage_v; st->validBatt  = true; st->batDirty  = true; }
+    if (tel->valid_maf)   { st->mafValue  = tel->maf_gs;     st->validMaf   = true; st->mafDirty   = true; }
+    if (tel->valid_fuel_rate) { st->lphValue = tel->fuel_rate_lph; st->validLph = true; st->lphDirty = true; }
+    if (tel->valid_fuel_l100_window) { st->l100kmValue = tel->fuel_l100_window; st->validL100 = true; }
+    if (tel->valid_gear)  { st->gearValue = tel->gear; st->gearConfidence = tel->gear_confidence; st->validGear = true; }
+
+    /* От мозга */
+    g_fuel_from_brain = tel->valid_fuel_level;
+    g_odo_from_brain  = tel->valid_odo_km;
+
+    if (tel->valid_fuel_level) { st->fuelValue = tel->fuel_liters; st->validFuel = true; st->fuelDirty = true; }
+    if (tel->valid_range_km)   { st->rangeValue = tel->range_km;   st->validRange = true; st->rangeDirty = true; }
+    if (tel->valid_odo_km)     { st->odoKm = tel->odo_km;          st->validOdo = true;  st->odoDirty = true; }
+    if (tel->valid_drive_mode) { st->driveMode = tel->drive_mode;  st->validDriveMode = true; }
+    if (tel->valid_driving_style) { st->drivingStyle = tel->driving_style; st->validStyle = true; }
+    if (tel->valid_volume)     { st->volume = tel->volume;         st->validVolume = true; }
+    if (tel->valid_ambient_light) { st->ambientLightPct = tel->ambient_light_pct; st->validAmbient = true; }
+
+    /* Счётчики и служебное */
+    st->fuelConsumedMl = tel->fuel_consumed_ml;
+    st->distanceM      = tel->distance_m;
+
+    /* Якорь топлива: пересчёт от монотонных счётчиков шлюза. */
+    fuel_anchor_update(tel->fuel_consumed_ml, tel->distance_m);
+    st->flags          = tel->flags;
+    st->uptimeSec      = tel->timestamp;
+    st->srcId          = tel->src_id;
+}
+
+/* ------------------------------------------------------------------------- */
+/*  Якорь топлива -> состояние                                               */
+/* ------------------------------------------------------------------------- */
+/*
+ * ВАЖНО: вызывается ВСЕГДА, независимо от свежести данных.
+ * Якорь — абсолютная величина, он не зависит от шлюза. Раньше чтение
+ * сидело внутри apply_telemetry(), которая не работает без сети,
+ * поэтому введённые значения не появлялись на экране.
+ *
+ * Приоритет: мозг ГЛАВНЫЙ. Якорь подставляем только если поля мозга нет.
+ */
+static void sync_anchor_to_state(hud_state_t *st)
+{
+    /* Мозг главный. Если он прислал поле в этом цикле — не трогаем.
+     * Иначе берём из якоря. Проверяем именно «в этом цикле»,
+     * иначе после первой установки якоря состояние залипнет и новые
+     * значения из шторки не подхватятся.
+     */
+    if (!g_fuel_from_brain) {
+        float liters = 0.0f;
+        if (fuel_anchor_get_liters(&liters)) {
+            st->fuelValue = liters;
+            st->validFuel = true;
+            st->fuelDirty = true;
+        } else {
+            st->validFuel = false;
+        }
+    }
+
+    if (!g_odo_from_brain) {
+        uint32_t odo = 0;
+        if (fuel_anchor_get_odo(&odo)) {
+            st->odoKm = odo;
+            st->validOdo = true;
+            st->odoDirty = true;
+        } else {
+            st->validOdo = false;
+        }
+    }
+}
+
 /* ------------------------------------------------------------------------- */
 /*  Таймер приборки                                                          */
 /* ------------------------------------------------------------------------- */
@@ -246,40 +344,52 @@ static void view_timer_cb(lv_timer_t *t)
 {
     (void)t;
 
-    /* Часы и статус обновляем ВСЕГДА, даже без данных:
-     * время не зависит от шлюза. Раньше здесь стоял early return,
-     * из-за него часы замирали на 00:00:00 при отсутствии пакетов. */
+    /* Часы обновляются всегда: время не зависит от данных. */
     hud_view_set_time_valid(g_time_valid);
 
-    hud_telemetry_t tel;
-    if (!data_source_get(&tel)) {
-        hud_view_set_status("нет данных", 0xFFAA00);
-        /* Часы всё равно тикают. */
-        hud_view_update(NULL);
-        return;
-    }
-
-    /* Данные устарели — честно говорим об этом на экране. */
-    uint32_t age = data_source_get_age_ms();
+    uint32_t age  = data_source_get_age_ms();
     uint32_t pkts = data_source_get_packet_count();
     uint32_t errs = data_source_get_parse_errors();
-    char status[64];
 
-    if (age > 3000) {
-        snprintf(status, sizeof(status), "нет пакетов %lus  (всего %lu)",
-                 (unsigned long)(age / 1000), (unsigned long)pkts);
-        hud_view_set_status(status, 0xFF3344);
+    bool stale = (age > DATA_STALE_MS);
+    g_state.dataStale = stale;
+
+    /* Мигающий индикатор «нет данных» в левом нижнем углу. */
+    hud_view_tick_stale(stale);
+
+    char status[64];
+    if (stale) {
+        if (pkts == 0) {
+            snprintf(status, sizeof(status), "нет данных");
+        } else {
+            snprintf(status, sizeof(status), "нет пакетов %lus",
+                     (unsigned long)(age / 1000));
+        }
+        hud_view_set_status(status, g_state.colorRed);
     } else if (errs > 0 && errs * 10 > pkts) {
-        /* Больше 10% пакетов не разобралось — подозрительно. */
-        snprintf(status, sizeof(status), "ошибки %lu/%lu", (unsigned long)errs, (unsigned long)pkts);
-        hud_view_set_status(status, 0xFFAA00);
+        snprintf(status, sizeof(status), "ошибки %lu/%lu",
+                 (unsigned long)errs, (unsigned long)pkts);
+        hud_view_set_status(status, g_state.colorYellow);
     } else {
-        snprintf(status, sizeof(status), "Fiona-net  %lu пакетов", (unsigned long)pkts);
-        hud_view_set_status(status, 0x00FF66);
+        snprintf(status, sizeof(status), "Fiona-net  %lu", (unsigned long)pkts);
+        hud_view_set_status(status, g_state.colorGreen);
     }
 
-    hud_view_set_time_valid(g_time_valid);
-    hud_view_update(&tel);
+    /* Свежие данные -> обновляем значения из потока. */
+    g_fuel_from_brain = false;
+    g_odo_from_brain  = false;
+
+    hud_telemetry_t tel;
+    if (!stale && data_source_get(&tel)) {
+        apply_telemetry(&g_state, &tel);
+    }
+
+    /* Якорь применяем ВСЕГДА: топливо и одометр не зависят от сети. */
+    sync_anchor_to_state(&g_state);
+
+    /* Приборка рисуется всегда: часы тикают, цифры либо свежие,
+     * либо серые (цвет решают hud_color_*). */
+    hud_view_update(&g_state);
 }
 
 /* ------------------------------------------------------------------------- */
@@ -550,6 +660,28 @@ void app_main(void)
     ESP_ERROR_CHECK(ret);
     ESP_LOGI(TAG, "[1/9] NVS ok");
 
+    /* ---- STAGE 1b: лог на SD ----
+     * Как можно раньше: если дальше что-то упадёт, запись уже работает.
+     */
+    ESP_LOGI(TAG, "[1b/9] логгер + SD...");
+    if (logger_start() == ESP_OK) {
+        ESP_LOGI(TAG, "[1b/9] логгер готов, файл: %s",
+                 logger_file_path() ? logger_file_path() : "нет карты");
+    }
+
+    /* ---- Состояние и настройки отображения ----
+     * Дефолты -> чтение ui_config.json с карты (если есть).
+     * Если файла нет — создаём его с дефолтами, чтобы было что править.
+     */
+    hud_state_defaults(&g_state);
+    esp_err_t cfg_err = ui_config_load(&g_state, true);
+    ESP_LOGI(TAG, "[1b/9] настройки: %s",
+             (cfg_err == ESP_OK) ? "из файла" :
+             (cfg_err == ESP_ERR_NOT_FOUND) ? "дефолты (файл создан)" : "дефолты (ошибка файла)");
+
+    /* ---- Якорь топлива (NVS) ---- */
+    fuel_anchor_init();
+
     /* ---- STAGE 2: подсветка ДО дисплея ----
      * Намеренно рано: если после этого экран засветится белым/серым,
      * значит подсветка жива, а проблема в инициализации панели.
@@ -620,8 +752,11 @@ void app_main(void)
     if (bsp_display_lock(pdMS_TO_TICKS(5000))) {
         hud_view_init();
         hud_view_set_status("запуск...", 0x00C8FF);
+        refuel_panel_create();
+        /* Нажатие на зону топлива открывает шторку. */
+        gui_set_refuel_cb(refuel_panel_show);
         bsp_display_unlock();
-        ESP_LOGI(TAG, "[5/9] приборка создана");
+        ESP_LOGI(TAG, "[5/9] приборка и шторка созданы");
     } else {
         ESP_LOGE(TAG, "[5/9] display lock TIMEOUT");
     }
@@ -709,7 +844,7 @@ void app_main(void)
         snprintf(buf, sizeof(buf), "%dx%d JD9165", BSP_LCD_H_RES, BSP_LCD_V_RES);
         set_row(s_lbl_display, buf, COL_OK);
         /* Таймер приборки: обновление 4 Гц из снимка данных. */
-        lv_timer_create(view_timer_cb, 250, NULL);
+        lv_timer_create(view_timer_cb, 100, NULL);
         bsp_display_unlock();
     }
 

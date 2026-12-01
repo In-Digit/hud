@@ -3,6 +3,7 @@ idf_component_register(
     INCLUDE_DIRS "include"
     REQUIRES
         hud_proto
+        hud_state
         gui
         lvgl__lvgl
 )

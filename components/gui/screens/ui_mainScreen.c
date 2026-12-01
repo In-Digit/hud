@@ -1102,8 +1102,17 @@ void fiona_set_odo(uint32_t odo) {}
 void fiona_set_day_odo(uint16_t day_odo) {}
 
 // ========== ОБРАБОТЧИКИ КЛИКОВ ==========
+static gui_void_cb_t s_refuel_cb = NULL;
+
+void gui_set_refuel_cb(gui_void_cb_t cb)
+{
+    s_refuel_cb = cb;
+}
+
 static void ui_event_ContainerReFuel(lv_event_t * e) {
-    /* шторка заправки: позже */
+    if (lv_event_get_code(e) == LV_EVENT_CLICKED && s_refuel_cb) {
+        s_refuel_cb();
+    }
 }
 
 static void ui_event_ContainerClimat(lv_event_t * e) {

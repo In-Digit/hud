@@ -12,6 +12,7 @@ set(SRCS
     "images/ui_img_red_cat_png.c"
 
     "fonts/ui_font_BaseFont.c"
+    "fonts/ui_font_BaseFont16.c"
     "fonts/ui_font_BaseFont20.c"
     "fonts/ui_font_Digital.c"
     "fonts/ui_font_SSaverFont.c"

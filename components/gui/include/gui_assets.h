@@ -16,6 +16,15 @@
 extern "C" {
 #endif
 
+/* ---- Обратные вызовы наружу ----
+ * Приборка не знает про шторку заправки и прочие модули: она только
+ * сообщает «нажали». Кто обработает — решает main.
+ */
+typedef void (*gui_void_cb_t)(void);
+
+/** Нажали на зону топлива (открыть шторку заправки). */
+void gui_set_refuel_cb(gui_void_cb_t cb);
+
 /* ---- Картинки (LVGL 9, нативный формат с альфой) ---- */
 LV_IMG_DECLARE(ui_img_speed_png);
 LV_IMG_DECLARE(ui_img_iconwifi_png);
@@ -29,6 +38,7 @@ LV_IMG_DECLARE(ui_img_red_cat_png);
 
 /* ---- Шрифты ---- */
 LV_FONT_DECLARE(ui_font_BaseFont);
+LV_FONT_DECLARE(ui_font_BaseFont16);
 LV_FONT_DECLARE(ui_font_BaseFont20);
 LV_FONT_DECLARE(ui_font_Digital);
 LV_FONT_DECLARE(ui_font_SSaverFont);
