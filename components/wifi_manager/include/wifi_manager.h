@@ -35,8 +35,28 @@ typedef enum {
 /** Инициализация стека. Блокирующая: внутри инициализируется esp_hosted. */
 esp_err_t wifi_manager_init(void);
 
-/** Подключиться к сети. Блокирующая, с таймаутом. */
+/**
+ * Подключиться к сети. Блокирующая, с таймаутом.
+ * auto_reconnect = true: при потере связи переподключаться в фоне
+ *   бесконечно, с интервалом 10 сек (сеть данных — Fiona-net).
+ * auto_reconnect = false: при потере НЕ восстанавливать (сети времени:
+ *   домашняя/хотспот). Пропала — вызывающий код вернётся в рабочую сеть.
+ */
 esp_err_t wifi_manager_connect(const char *ssid, const char *password, uint32_t timeout_ms);
+
+esp_err_t wifi_manager_connect_ex(const char *ssid, const char *password,
+                                  uint32_t timeout_ms, bool auto_reconnect);
+
+/**
+ * Запустить станцию, не подключаясь к сети (нужно для сканирования).
+ */
+esp_err_t wifi_manager_start_sta(void);
+
+/**
+ * Есть ли сеть в эфире. Блокирующее сканирование.
+ * Сканировать только когда НЕ подключены: скан мешает связи.
+ */
+bool wifi_manager_scan_find(const char *ssid);
 
 /** Отключиться от текущей сети и не переподключаться. */
 esp_err_t wifi_manager_disconnect(void);

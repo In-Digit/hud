@@ -611,7 +611,8 @@ static bool clock_sync_from_internet(void)
             bsp_display_unlock();
         }
 
-        esp_err_t err = wifi_manager_connect(ssid, pass, 20000);
+        /* Сети времени НЕ восстанавливаем: пропала — идём дальше. */
+        esp_err_t err = wifi_manager_connect_ex(ssid, pass, 20000, false);
         if (err != ESP_OK) {
             ESP_LOGW(TAG, "NTP: \"%s\" не найдена (%s)", ssid, esp_err_to_name(err));
             wifi_manager_disconnect();
@@ -635,6 +636,61 @@ static bool clock_sync_from_internet(void)
 
     ESP_LOGW(TAG, "NTP: ни одна сеть не дала времени — часы будут без времени");
     return false;
+}
+
+/* ------------------------------------------------------------------------- */
+/*  Сеть: фоновый старт                                                      */
+/* ------------------------------------------------------------------------- */
+/*
+ * Вынесено из app_main: сеть может отсутствовать, а экран должен быть живым
+ * сразу. Порядок:
+ *   1. если время недостоверно — ищем сеть с интернетом (домашняя, хотспот);
+ *   2. подключаемся к сети ДАННЫХ (Fiona-net) — с авто-переподключением;
+ *   3. если её нет в эфире — не долбимся, esp_hosted этого не любит.
+ */
+static void net_boot_task(void *arg)
+{
+    (void)arg;
+
+    /* Попыток на старте: немного, чтобы не задерживать загрузку. */
+    const int START_MAX_ATTEMPTS = 3;
+
+    /* ---- Время ---- */
+    if (!g_time_valid) {
+        ESP_LOGW(TAG, "[net] RTC недостоверен — ищу интернет для NTP");
+        clock_sync_from_internet();
+    } else {
+        ESP_LOGI(TAG, "[net] RTC валиден, NTP не нужен");
+    }
+
+    /* ---- Сеть данных ---- */
+    for (int attempt = 1; attempt <= START_MAX_ATTEMPTS; attempt++) {
+        ESP_LOGI(TAG, "[net] попытка %d/%d: \"%s\"",
+                 attempt, START_MAX_ATTEMPTS, HUD_DATA_SSID);
+
+        /* Сначала смотрим, есть ли сеть в эфире. Провальная попытка
+         * подключения идёт через RPC в C6 и при повторах ломает esp_hosted. */
+        if (!wifi_manager_scan_find(HUD_DATA_SSID)) {
+            ESP_LOGW(TAG, "[net] \"%s\" не в эфире, ждём", HUD_DATA_SSID);
+            vTaskDelay(pdMS_TO_TICKS(10000));
+            continue;
+        }
+
+        esp_err_t err = wifi_manager_connect_ex(HUD_DATA_SSID, HUD_DATA_PASS,
+                                                15000, true);
+        if (err == ESP_OK) {
+            char ip[16];
+            wifi_manager_get_ip(ip, sizeof(ip));
+            ESP_LOGI(TAG, "[net] шлюз: ip=%s rssi=%d", ip, wifi_manager_get_rssi());
+            break;
+        }
+
+        ESP_LOGW(TAG, "[net] не удалось: %s", esp_err_to_name(err));
+        vTaskDelay(pdMS_TO_TICKS(10000));
+    }
+
+    ESP_LOGI(TAG, "[net] фоновый старт завершён");
+    vTaskDelete(NULL);
 }
 
 /* ------------------------------------------------------------------------- */
@@ -817,38 +873,20 @@ void app_main(void)
         ESP_LOGI(TAG, "[8/9] heap ПОСЛЕ wifi: int=%u",
                  (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL));
 
-        /* ---- Если время недостоверно: ищем сеть с интернетом ----
-         * Порядок: домашняя, затем хотспот в машине.
-         * В норме (RTC жив) сюда не заходим вовсе — старт быстрый.
+        /* ---- Сокет поднимаем СРАЗУ ----
+         * Он слушает INADDR_ANY:5000 и примет пакеты, как только сеть
+         * появится. Экран при этом уже живой — ждать сеть не нужно.
          */
-        if (!g_time_valid) {
-            ESP_LOGW(TAG, "[8/9] RTC недостоверен — ищу интернет для NTP");
-            clock_sync_from_internet();
-        } else {
-            ESP_LOGI(TAG, "[8/9] RTC валиден, NTP не нужен");
-        }
-
-        /* ---- Подключение к сети ДАННЫХ (шлюз машины) ---- */
-        ESP_LOGI(TAG, "[8/9] подключаюсь к \"%s\" (данные)...", HUD_DATA_SSID);
-        esp_err_t cerr = wifi_manager_connect(HUD_DATA_SSID, HUD_DATA_PASS, 30000);
-        if (cerr == ESP_OK) {
-            char ip[16];
-            wifi_manager_get_ip(ip, sizeof(ip));
-            ESP_LOGI(TAG, "[8/9] шлюз найден: ip=%s, rssi=%d dBm",
-                     ip, wifi_manager_get_rssi());
-        } else {
-            ESP_LOGW(TAG, "[8/9] шлюз не найден: %s", esp_err_to_name(cerr));
-            ESP_LOGW(TAG, "[8/9] продолжаю попытки в фоне (до 10 минут)");
-        }
-
-        /* Сокет поднимаем ВСЕГДА: он слушает INADDR_ANY:5000 и примет
-         * пакеты, как только сеть появится. Иначе модуль, включённый
-         * раньше шлюза, остался бы без данных до перезагрузки. */
-        ESP_LOGI(TAG, "[8/9] data_source: UDP :5000 (реальный шлюз)");
+        ESP_LOGI(TAG, "[8/9] data_source: UDP :5000");
         esp_err_t derr = data_source_start(DATA_SOURCE_UDP);
         if (derr != ESP_OK) {
             ESP_LOGE(TAG, "[8/9] data_source_start failed: %s", esp_err_to_name(derr));
         }
+
+        /* ---- Сеть и время — в ФОНЕ, не блокируя загрузку ----
+         * Иначе полминуты ждём сеть на старте, а её может не быть.
+         */
+        xTaskCreate(net_boot_task, "net_boot", 6144, NULL, 3, NULL);
     }
 
     /* ---- STAGE 8: финализация ---- */

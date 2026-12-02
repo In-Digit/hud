@@ -16,6 +16,7 @@
 
 #include <string.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -34,13 +35,25 @@ static const char *TAG = "WIFI";
 #define WIFI_CONNECTED_BIT  BIT0
 #define WIFI_FAIL_BIT       BIT1
 
-/* Сколько подряд неудач считаем «сдались».
- * 300 попыток по 2 сек = 10 минут. Важно: шлюз машины может подниматься
- * ПОЗЖЕ модуля (питание подаётся одновременно), и сдаваться через 20 сек
- * означало бы «никогда не подключиться, если включился первым». */
-#define MAX_CONNECT_RETRIES 300
-/* Задержка перед переподключением (простая, без экспоненты — пока хватает). */
-#define RECONNECT_DELAY_MS  2000
+/* Попыток на СТАРТЕ, прежде чем отпустить и не мешать загрузке.
+ * Блокирующий вызов, поэтому немного. */
+#define START_MAX_ATTEMPTS   3
+
+/* Интервал переподключения в ФОНЕ.
+ *
+ * История: раньше было 300 попыток по 2 сек — непрерывный штурм.
+ * Это ломало esp_hosted: каждая неудача идёт через RPC в C6, и после
+ * нескольких циклов кончались семафоры (sem create failed ->
+ * assert hosted_destroy_semaphore -> PANIC).
+ *
+ * 10 секунд и БЕЗ ограничения числа попыток: шлюз может появиться
+ * через минуту после включения, а долбиться каждые 2 сек вредно. */
+#define RECONNECT_DELAY_MS  10000
+
+/* Автоматически переподключаться только к сети ДАННЫХ (Fiona-net).
+ * Для сетей времени (домашняя/хотспот) — не восстанавливаем:
+ * пропала, значит возвращаемся в рабочую сеть. */
+static bool s_auto_reconnect = true;
 
 static EventGroupHandle_t s_events;
 static SemaphoreHandle_t  s_lock;
@@ -144,18 +157,18 @@ static void on_wifi_event(void *arg, esp_event_base_t base, int32_t id, void *da
             return;
         }
 
-        lock();
-        s_retries++;
-        int retries = s_retries;
-        unlock();
-
-        if (retries > MAX_CONNECT_RETRIES) {
-            ESP_LOGE(TAG, "giving up after %d attempts", retries);
-            set_state(WIFI_STATE_FAILED, "max retries");
+        /* Не восстанавливаем сети времени: пропала — возвращаемся
+         * в рабочую сеть. Решает вызывающий код (main), он увидит
+         * состояние DISCONNECTED и переключится. */
+        if (!s_auto_reconnect) {
+            ESP_LOGW(TAG, "не восстанавливаю эту сеть (не сеть данных)");
+            set_state(WIFI_STATE_DISCONNECTED, "no auto-reconnect");
             return;
         }
 
-        set_state(WIFI_STATE_DISCONNECTED, "will retry");
+        /* Сеть данных: долбимся в фоне, без ограничения числа попыток,
+         * с интервалом 10 сек. */
+        set_state(WIFI_STATE_DISCONNECTED, "will retry in background");
         schedule_reconnect();
         return;
     }
@@ -238,7 +251,128 @@ esp_err_t wifi_manager_init(void)
     return ESP_OK;
 }
 
+/* ------------------------------------------------------------------------- */
+/*  Сканирование: есть ли сеть в эфире                                      */
+/* ------------------------------------------------------------------------- */
+/*
+ * Зачем: попытка подключиться к несуществующей сети идёт через RPC в C6.
+ * Несколько таких подряд — и esp_hosted теряет семафоры (sem create failed
+ * -> assert hosted_destroy_semaphore -> PANIC).
+ *
+ * Поэтому сначала смотрим список, и только если сеть есть — подключаемся.
+ * Провальных попыток не будет вовсе.
+ *
+ * ВАЖНО: сканировать только когда НЕ подключены. Скан мешает связи.
+ */
+/**
+ * Запустить станцию, не подключаясь к сети.
+ * Нужно для сканирования: esp_wifi_scan_start требует запущенного Wi-Fi,
+ * иначе ESP_ERR_WIFI_NOT_STARTED.
+ */
+esp_err_t wifi_manager_start_sta(void)
+{
+    if (!s_initialized) {
+        esp_err_t err = wifi_manager_init();
+        if (err != ESP_OK) {
+            return err;
+        }
+    }
+
+    /* Уже запущена? */
+    wifi_mode_t mode;
+    if (esp_wifi_get_mode(&mode) == ESP_OK) {
+        /* повторный start не нужен, но и не вреден */
+    }
+
+    esp_err_t err = esp_wifi_set_mode(WIFI_MODE_STA);
+    if (err != ESP_OK) {
+        return err;
+    }
+
+    err = esp_wifi_start();
+    if (err != ESP_OK && err != ESP_ERR_WIFI_INIT_STATE) {
+        ESP_LOGE(TAG, "start_sta: %s", esp_err_to_name(err));
+        return err;
+    }
+
+    /* Дать стеку время подняться перед сканом. */
+    vTaskDelay(pdMS_TO_TICKS(300));
+    ESP_LOGI(TAG, "станция запущена (для скана)");
+    return ESP_OK;
+}
+
+bool wifi_manager_scan_find(const char *ssid)
+{
+    if (ssid == NULL) {
+        return false;
+    }
+
+    /* Скан требует запущенного Wi-Fi, иначе ESP_ERR_WIFI_NOT_STARTED. */
+    if (!s_initialized) {
+        if (wifi_manager_init() != ESP_OK) {
+            return false;
+        }
+    }
+    wifi_manager_start_sta();
+
+    wifi_scan_config_t scan_cfg = {
+        .ssid = NULL,
+        .bssid = NULL,
+        .channel = 0,
+        .show_hidden = false,
+    };
+
+    esp_err_t err = esp_wifi_scan_start(&scan_cfg, true);   /* блокирующе */
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "скан не удался: %s", esp_err_to_name(err));
+        return false;   /* не знаем — пробуем подключиться на всякий случай */
+    }
+
+    uint16_t count = 0;
+    esp_wifi_scan_get_ap_num(&count);
+    if (count == 0) {
+        ESP_LOGI(TAG, "скан: сетей не найдено");
+        return false;
+    }
+
+    if (count > 32) {
+        count = 32;   /* больше нам не нужно */
+    }
+
+    wifi_ap_record_t *recs = calloc(count, sizeof(wifi_ap_record_t));
+    if (recs == NULL) {
+        ESP_LOGW(TAG, "скан: нет памяти под список");
+        return true;   /* не знаем — пробуем подключиться */
+    }
+
+    uint16_t got = count;
+    err = esp_wifi_scan_get_ap_records(&got, recs);
+    bool found = false;
+    if (err == ESP_OK) {
+        for (uint16_t i = 0; i < got; i++) {
+            if (strcmp((const char *)recs[i].ssid, ssid) == 0) {
+                found = true;
+                ESP_LOGI(TAG, "скан: \"%s\" в эфире, rssi=%d", ssid, recs[i].rssi);
+                break;
+            }
+        }
+        if (!found) {
+            ESP_LOGI(TAG, "скан: \"%s\" не найдена среди %u сетей", ssid, got);
+        }
+    }
+
+    free(recs);
+    return found;
+}
+
 esp_err_t wifi_manager_connect(const char *ssid, const char *password, uint32_t timeout_ms)
+{
+    /* По умолчанию — сеть данных, переподключаемся автоматически. */
+    return wifi_manager_connect_ex(ssid, password, timeout_ms, true);
+}
+
+esp_err_t wifi_manager_connect_ex(const char *ssid, const char *password,
+                                  uint32_t timeout_ms, bool auto_reconnect)
 {
     if (!s_initialized) {
         esp_err_t err = wifi_manager_init();
@@ -257,9 +391,11 @@ esp_err_t wifi_manager_connect(const char *ssid, const char *password, uint32_t 
 
     lock();
     snprintf(s_ssid, sizeof(s_ssid), "%s", ssid);
+    s_auto_reconnect = auto_reconnect;
     unlock();
 
-    ESP_LOGI(TAG, "connecting to \"%s\"...", ssid);
+    ESP_LOGI(TAG, "connecting to \"%s\" (auto-reconnect=%d)...",
+             ssid, (int)auto_reconnect);
 
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
     ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &wcfg));
