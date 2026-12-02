@@ -24,6 +24,18 @@ static float         s_liters = 0.0f;
 static uint32_t      s_odo_km = 0;
 static bool          s_have_current = false;
 
+/* Последние известные счётчики шлюза (обновляются при каждом пакете,
+ * даже если якоря нет). Нужны, чтобы при установке якоря запомнить
+ * базовую линию, от которой считать дельту. */
+static uint64_t      s_last_consumed_ml = 0;
+static uint64_t      s_last_distance_m  = 0;
+static bool          s_counters_seen    = false;
+
+/* Якорь поставлен, но счётчиков шлюза ещё не видели.
+ * Тогда при первом пакете просто запоминаем базовую линию,
+ * НЕ вычитая топливо — иначе бак мгновенно уйдёт в ноль. */
+static bool          s_baseline_pending = false;
+
 /* ------------------------------------------------------------------------- */
 /*  NVS                                                                      */
 /* ------------------------------------------------------------------------- */
@@ -89,6 +101,22 @@ esp_err_t fuel_anchor_init(void)
 
 void fuel_anchor_update(uint64_t consumed_ml, uint64_t distance_m)
 {
+    /* Запоминаем последние счётчики всегда. */
+    s_last_consumed_ml = consumed_ml;
+    s_last_distance_m  = distance_m;
+    s_counters_seen    = true;
+
+    /* Якорь поставлен без знания счётчиков (например, дома без сети):
+     * первый пакет задаёт базовую линию, топливо не трогаем. */
+    if (s_baseline_pending) {
+        s_anchor.consumed_ml = consumed_ml;
+        s_anchor.distance_m  = distance_m;
+        s_baseline_pending   = false;
+        ESP_LOGI(TAG, "базовая линия счётчиков: сожжено %llu мл, пройдено %llu м",
+                 (unsigned long long)consumed_ml, (unsigned long long)distance_m);
+        return;
+    }
+
     if (!s_anchor.valid) {
         /* Нет настоящего якоря: берём текущие счётчики как ВРЕМЕННЫЙ.
          * Тогда видно, сколько сожжено с этого момента, хотя абсолютного
@@ -159,6 +187,16 @@ esp_err_t fuel_anchor_refuel(float liters_added)
     s_liters = s_anchor.liters;
     s_have_current = true;   /* БЕЗ ЭТОГО get_* всегда возвращал false */
 
+    /* Базовая линия счётчиков: если данные уже были — берём последние,
+     * иначе ждём первый пакет (иначе бак уйдёт в ноль). */
+    if (s_counters_seen) {
+        s_anchor.consumed_ml = s_last_consumed_ml;
+        s_anchor.distance_m  = s_last_distance_m;
+        s_baseline_pending   = false;
+    } else {
+        s_baseline_pending   = true;
+    }
+
     ESP_LOGI(TAG, "заправка +%.1f л -> в баке %.1f л", liters_added, s_anchor.liters);
     return save_to_nvs();
 }
@@ -177,6 +215,16 @@ esp_err_t fuel_anchor_set(float liters_in_tank, float odo_miles)
     s_liters = s_anchor.liters;
     s_odo_km = s_anchor.odo_km;
     s_have_current = true;   /* БЕЗ ЭТОГО get_* всегда возвращал false */
+
+    /* Базовая линия счётчиков: если данные уже были — берём последние,
+     * иначе ждём первый пакет. */
+    if (s_counters_seen) {
+        s_anchor.consumed_ml = s_last_consumed_ml;
+        s_anchor.distance_m  = s_last_distance_m;
+        s_baseline_pending   = false;
+    } else {
+        s_baseline_pending   = true;
+    }
 
     ESP_LOGI(TAG, "якорь установлен: %.1f л, %.1f миль = %lu км",
              liters_in_tank, odo_miles, (unsigned long)s_anchor.odo_km);

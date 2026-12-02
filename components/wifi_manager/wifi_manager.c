@@ -47,6 +47,7 @@ static SemaphoreHandle_t  s_lock;
 
 static wifi_state_t s_state          = WIFI_STATE_OFF;
 static char         s_ip[16]         = "0.0.0.0";
+static char         s_ssid[33]       = "";
 static int8_t       s_rssi           = 0;
 static uint32_t     s_disconnects    = 0;
 static int          s_retries        = 0;
@@ -254,6 +255,10 @@ esp_err_t wifi_manager_connect(const char *ssid, const char *password, uint32_t 
     snprintf((char *)wcfg.sta.password, sizeof(wcfg.sta.password), "%s", password);
     wcfg.sta.threshold.authmode = WIFI_AUTH_WPA2_PSK;
 
+    lock();
+    snprintf(s_ssid, sizeof(s_ssid), "%s", ssid);
+    unlock();
+
     ESP_LOGI(TAG, "connecting to \"%s\"...", ssid);
 
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
@@ -377,6 +382,16 @@ esp_err_t wifi_manager_disconnect(void)
     set_state(WIFI_STATE_DISCONNECTED, "manual");
     ESP_LOGI(TAG, "отключено вручную");
     return ESP_OK;
+}
+
+void wifi_manager_get_ssid(char *out, size_t out_len)
+{
+    if (out == NULL || out_len == 0) {
+        return;
+    }
+    lock();
+    snprintf(out, out_len, "%s", s_ssid);
+    unlock();
 }
 
 uint32_t wifi_manager_get_disconnect_count(void)

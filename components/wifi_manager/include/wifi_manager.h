@@ -53,6 +53,9 @@ const char *wifi_manager_state_name_of(wifi_state_t st);
 /** IP-адрес или "0.0.0.0". Копия, а не указатель на внутренний буфер. */
 void wifi_manager_get_ip(char *out, size_t out_len);
 
+/** Текущий SSID (пустая строка, если не подключались). Копия, не указатель. */
+void wifi_manager_get_ssid(char *out, size_t out_len);
+
 /** Уровень сигнала в dBm (0, если не подключены). */
 int8_t wifi_manager_get_rssi(void);
 

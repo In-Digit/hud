@@ -38,10 +38,22 @@ void hud_view_set_status(const char *text, uint32_t color);
 void hud_view_set_time_valid(bool valid);
 
 /**
- * Индикатор «нет данных»: мигает раз в секунду, пока данных нет.
- * Вызывать из таймера с периодом 100 мс; внутри считает сам.
+ * Показать/скрыть котиков.
+ * Есть навигация -> коты скрыты (вместо них стрелка), нет -> коты видны.
  */
-void hud_view_tick_stale(bool data_stale);
+void hud_view_set_cat_visible(bool visible);
+
+/** Верхний левый индикатор: связь с домашней сетью / интернетом / мозгом. */
+void hud_view_set_external_link(bool linked);
+
+/**
+ * Нижний левый индикатор (сеть машины):
+ *   car_net_ok=false     -> не горит (сети нет);
+ *   car_net_ok, !stale   -> горит ровно (связь и данные есть);
+ *   car_net_ok, stale    -> мигает раз в секунду (связь есть, данных нет).
+ * Вызывать из таймера с периодом 100 мс.
+ */
+void hud_view_tick_stale(bool car_net_ok, bool data_stale);
 
 #ifdef __cplusplus
 }

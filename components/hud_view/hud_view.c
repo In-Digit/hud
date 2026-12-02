@@ -21,6 +21,10 @@ static const char *TAG = "VIEW";
 static bool s_inited    = false;
 static bool s_time_valid = false;
 
+/* Верхний левый индикатор: связь с домашней сетью / интернетом / мозгом.
+ * Нижний левый (сеть машины) управляется отдельно, в hud_view_tick_stale. */
+static bool s_link_external = false;
+
 /* Мигание индикатора «нет данных»: 1 Гц. */
 #define BLINK_PERIOD_MS  500
 
@@ -48,6 +52,19 @@ void hud_view_init(void)
     ESP_LOGI(TAG, "приборка создана");
 }
 
+void hud_view_set_cat_visible(bool visible)
+{
+    if (!s_inited) {
+        return;
+    }
+    fiona_set_image_cat(visible);
+}
+
+void hud_view_set_external_link(bool linked)
+{
+    s_link_external = linked;
+}
+
 void hud_view_set_time_valid(bool valid)
 {
     s_time_valid = valid;
@@ -62,21 +79,29 @@ void hud_view_set_status(const char *text, uint32_t color)
     fiona_set_status_down_color(color);
 }
 
-void hud_view_tick_stale(bool data_stale)
+void hud_view_tick_stale(bool car_net_ok, bool data_stale)
 {
     if (!s_inited) {
         return;
     }
 
-    if (!data_stale) {
-        /* Данные есть — индикатор скрыт, счётчик сброшен. */
+    /* Нет сети машины вообще — индикатор не горит: показывать нечего. */
+    if (!car_net_ok) {
         fiona_set_image_esp(false);
         s_blink_acc_ms = 0;
         s_blink_state  = false;
         return;
     }
 
-    /* Данных нет — мигаем. Видно и днём, и ночью, и боковым зрением. */
+    if (!data_stale) {
+        /* Сеть есть, данные идут — горит ровно. */
+        fiona_set_image_esp(true);
+        s_blink_acc_ms = 0;
+        s_blink_state  = false;
+        return;
+    }
+
+    /* Сеть есть, данных нет — мигаем. Видно и днём, и ночью. */
     s_blink_acc_ms += 100;   /* шаг таймера */
     if (s_blink_acc_ms >= BLINK_PERIOD_MS) {
         s_blink_acc_ms = 0;
@@ -125,18 +150,24 @@ void hud_view_update(const hud_state_t *st)
         fiona_set_coolant_temp_digit_color(hud_color_temp(st));
     }
 
-    /* ---- Расход ---- */
+    /* ---- Расход ----
+     * Масштабы у сеттеров РАЗНЫЕ, и их легко перепутать (я перепутал):
+     *   fiona_set_instant_fuel(uint8_t)      — л/ч ЦЕЛИКОМ (0..30);
+     *   fiona_set_instant_fuel_text(uint8_t) — л/ч × 10 (внутри /10.0f).
+     * Именно так это вызывал дашборд.
+     */
     if (st->validLph) {
-        uint8_t rate = (uint8_t)(st->lphValue * 10.0f);
-        if (rate > 30) rate = 30;
-        fiona_set_instant_fuel(rate);
+        uint8_t lph_int = (uint8_t)(st->lphValue + 0.5f);
+        if (lph_int > 30) lph_int = 30;
+        fiona_set_instant_fuel(lph_int);
 
+        uint8_t lph_x10 = (uint8_t)(st->lphValue * 10.0f + 0.5f);
         uint8_t l100 = 0;
         if (st->validL100) {
             l100 = (uint8_t)(st->l100kmValue + 0.5f);
             if (l100 > 99) l100 = 99;
         }
-        fiona_set_instant_fuel_text((uint8_t)st->lphValue, l100);
+        fiona_set_instant_fuel_text(lph_x10, l100);
         fiona_set_instant_fuel_digit_color(hud_color_lph(st));
     }
 
@@ -152,10 +183,12 @@ void hud_view_update(const hud_state_t *st)
     }
 
     /* ---- Индикаторы связи ----
-     * Иконка ESP управляется hud_view_tick_stale() — она про свежесть данных.
-     * Здесь только «мозг на связи».
+     * Верхний левый (wifi)  — есть связь с домашней сетью / интернетом / мозгом.
+     * Нижний левый (esp)   — есть связь с сетью машины (Fiona-net);
+     *                        мигает, когда данных нет.
+     * Нижним управляет hud_view_tick_stale(), здесь не трогаем.
      */
-    fiona_set_image_wifi(st->validFuel || st->validOdo);
+    fiona_set_image_wifi(s_link_external);
 
     /* ---- Инфо-панели ---- */
     if (st->validRange) {

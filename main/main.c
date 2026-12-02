@@ -354,24 +354,37 @@ static void view_timer_cb(lv_timer_t *t)
     bool stale = (age > DATA_STALE_MS);
     g_state.dataStale = stale;
 
-    /* Мигающий индикатор «нет данных» в левом нижнем углу. */
-    hud_view_tick_stale(stale);
+    /* ---- Состояние сети ----
+     * Сеть машины (Fiona-net) -> нижний левый индикатор.
+     * Домашняя/хотспот/мозг   -> верхний левый.
+     */
+    char ssid[33] = "";
+    wifi_manager_get_ssid(ssid, sizeof(ssid));
+    bool wifi_up = (wifi_manager_get_state() == WIFI_STATE_CONNECTED);
+    bool car_net = wifi_up && (strcmp(ssid, HUD_DATA_SSID) == 0);
 
+    /* Верхний: связь с домашней сетью / интернетом / мозгом.
+     * Мозг считаем присутствующим, если пришли его поля (топливо/одометр). */
+    bool brain_present = g_fuel_from_brain || g_odo_from_brain;
+    hud_view_set_external_link((wifi_up && !car_net) || brain_present);
+
+    hud_view_tick_stale(car_net, stale);
+
+    /* Статусная строка: без счётчиков пакетов, только суть. */
     char status[64];
     if (stale) {
         if (pkts == 0) {
             snprintf(status, sizeof(status), "нет данных");
         } else {
-            snprintf(status, sizeof(status), "нет пакетов %lus",
+            snprintf(status, sizeof(status), "нет данных %lus",
                      (unsigned long)(age / 1000));
         }
         hud_view_set_status(status, g_state.colorRed);
     } else if (errs > 0 && errs * 10 > pkts) {
-        snprintf(status, sizeof(status), "ошибки %lu/%lu",
-                 (unsigned long)errs, (unsigned long)pkts);
+        snprintf(status, sizeof(status), "ошибки данных");
         hud_view_set_status(status, g_state.colorYellow);
     } else {
-        snprintf(status, sizeof(status), "Fiona-net  %lu", (unsigned long)pkts);
+        snprintf(status, sizeof(status), "Fiona-net");
         hud_view_set_status(status, g_state.colorGreen);
     }
 
@@ -853,6 +866,16 @@ void app_main(void)
     /* Дальше живём: этап 3 добавит приём потока шлюза. */
     while (1) {
         vTaskDelay(pdMS_TO_TICKS(5000));
+
+        /* Диагностика топлива: видно, что реально в состоянии. */
+        {
+            float liters = 0.0f;
+            bool have = fuel_anchor_get_liters(&liters);
+            const fuel_anchor_t *a = fuel_anchor_get();
+            ESP_LOGI(TAG, "fuel: anchor_valid=%d have=%d liters=%.1f | state validFuel=%d fuelValue=%.1f",
+                     (int)a->valid, (int)have, liters,
+                     (int)g_state.validFuel, g_state.fuelValue);
+        }
 
         hud_telemetry_t tel;
         if (data_source_get(&tel)) {
