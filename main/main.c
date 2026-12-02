@@ -51,6 +51,7 @@
 #include "hud_proto.h"
 #include "data_source.h"
 #include "hud_view.h"
+#include "sound.h"
 #include "rtc_driver.h"
 #include "ntp_sync.h"
 #include "logger.h"
@@ -769,13 +770,12 @@ void app_main(void)
         ESP_LOGE(TAG, "[2/9] ПОДСВЕТКА НЕ ВКЛЮЧИЛАСЬ");
     }
 
-    /* ---- STAGE 3: аудиокодек (не критичен) ---- */
-    ESP_LOGI(TAG, "[3/9] audio codec init...");
-    esp_err_t codec_ret = bsp_extra_codec_init();
-    if (codec_ret != ESP_OK) {
-        ESP_LOGW(TAG, "[3/9] codec failed: %s (не критично)", esp_err_to_name(codec_ret));
+    /* ---- STAGE 3: звук ---- */
+    ESP_LOGI(TAG, "[3/9] звук: кодек + плеер...");
+    if (sound_init() != ESP_OK) {
+        ESP_LOGW(TAG, "[3/9] звук не поднялся (не критично)");
     } else {
-        ESP_LOGI(TAG, "[3/9] codec ok");
+        ESP_LOGI(TAG, "[3/9] звук готов");
     }
 
     /* ---- STAGE 4: дисплей + LVGL ---- */
@@ -900,6 +900,16 @@ void app_main(void)
     }
 
     ESP_LOGI(TAG, "[9/9] ### Fiona-HUD %s READY ###", HUD_VERSION);
+
+    /* ---- BOOT: 50% громкости, потом обратно на 25% ----
+     * Динамик на плате очень громкий, поэтому стартовый звук тише не сделать
+     * (его надо услышать), а рабочие уведомления — тише.
+     */
+    sound_set_volume(SOUND_VOL_BOOT);
+    sound_play(0, true);
+    /* Через 3 секунды (BOOT отыграет) — вернуть рабочую громкость. */
+    vTaskDelay(pdMS_TO_TICKS(3000));
+    sound_set_volume(SOUND_VOL_NORMAL);
 
     /* Дальше живём: этап 3 добавит приём потока шлюза. */
     while (1) {

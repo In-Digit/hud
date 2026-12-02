@@ -17,6 +17,7 @@ idf_component_register(
         ui_config
         fuel_anchor
         refuel_panel
+        sound
         data_source
         lvgl__lvgl
         espressif__esp_lvgl_port
