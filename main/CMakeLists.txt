@@ -22,6 +22,9 @@ idf_component_register(
         sound_events
         backlight
         light_screen
+        fatigue
+        location
+        weather
         data_source
         lvgl__lvgl
         espressif__esp_lvgl_port

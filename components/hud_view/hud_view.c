@@ -15,6 +15,7 @@
 #include "lvgl.h"
 
 #include "ui_mainScreen.h"
+#include "gui_assets.h"
 
 static const char *TAG = "VIEW";
 
@@ -28,11 +29,14 @@ static bool s_inited    = false;
 #define DOUBLE_TAP_MS 400
 
 static lv_obj_t *s_zone          = NULL;
+static lv_obj_t *s_lbl_indication = NULL;
+static void (*s_cb_gps)(void)    = NULL;
 static lv_timer_t *s_click_timer = NULL;
 static void (*s_cb_single)(void) = NULL;
 static void (*s_cb_double)(void) = NULL;
 
 static void zone_click_cb(lv_event_t *e);
+static void gps_click_cb(lv_event_t *e);
 static bool s_time_valid = false;
 
 /* Верхний левый индикатор: связь с домашней сетью / интернетом / мозгом.
@@ -76,6 +80,24 @@ void hud_view_init(void)
     lv_obj_add_event_cb(s_zone, zone_click_cb, LV_EVENT_CLICKED, NULL);
     /* Поднять над котами, чтобы клики доходили. */
     lv_obj_move_foreground(s_zone);
+
+    /* ---- Строка индикации: под расходом, зелёная, без прокрутки ----
+     * Ширина по содержимому, текст по центру. Сюда идёт город/маршрут
+     * вперемешку с погодой.
+     */
+    s_lbl_indication = lv_label_create(ui_mainScreen);
+    lv_obj_set_width(s_lbl_indication, LV_SIZE_CONTENT);
+    lv_obj_set_style_text_align(s_lbl_indication, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
+    lv_obj_set_style_text_color(s_lbl_indication, lv_color_hex(0x00FF00), LV_PART_MAIN);
+    lv_obj_set_style_text_font(s_lbl_indication, &ui_font_BaseFont, LV_PART_MAIN);
+    lv_label_set_text(s_lbl_indication, " ");
+    lv_obj_align(s_lbl_indication, LV_ALIGN_TOP_MID, 0, 92);
+
+    /* Иконка GPS: клик перебирает режимы. Зажигается только на маршруте. */
+    if (ui_ImageGPS != NULL) {
+        lv_obj_add_flag(ui_ImageGPS, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_add_event_cb(ui_ImageGPS, gps_click_cb, LV_EVENT_CLICKED, NULL);
+    }
 
     s_inited = true;
     ESP_LOGI(TAG, "приборка создана, зона %dx%d на (%d,%d)", ZONE_W, ZONE_H, ZONE_X, ZONE_Y);
@@ -123,6 +145,38 @@ void hud_view_set_zone_cbs(void (*on_single)(void), void (*on_double)(void))
 {
     s_cb_single = on_single;
     s_cb_double = on_double;
+}
+
+void hud_view_set_indication(const char *text, uint32_t color)
+{
+    if (!s_inited || s_lbl_indication == NULL) {
+        return;
+    }
+    lv_label_set_text(s_lbl_indication, (text && text[0]) ? text : " ");
+    lv_obj_set_style_text_color(s_lbl_indication, lv_color_hex(color), LV_PART_MAIN);
+}
+
+void hud_view_set_gps_active(bool active)
+{
+    if (!s_inited) {
+        return;
+    }
+    fiona_set_image_gps(active);
+}
+
+static void gps_click_cb(lv_event_t *e)
+{
+    if (lv_event_get_code(e) != LV_EVENT_CLICKED) {
+        return;
+    }
+    if (s_cb_gps) {
+        s_cb_gps();
+    }
+}
+
+void hud_view_set_gps_click_cb(void (*cb)(void))
+{
+    s_cb_gps = cb;
 }
 
 void hud_view_set_range(int km, bool valid)

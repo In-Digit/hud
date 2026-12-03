@@ -44,6 +44,18 @@ void hud_view_set_time_valid(bool valid);
 void hud_view_set_cat_visible(bool visible);
 
 /**
+ * Строка индикации под расходом (зелёная, без прокрутки, по центру).
+ * Сюда пишем город/маршрут, чередуя с погодой.
+ */
+void hud_view_set_indication(const char *text, uint32_t color);
+
+/** Иконка GPS зажигается только на маршруте (поездке). */
+void hud_view_set_gps_active(bool active);
+
+/** Клик по иконке GPS. */
+void hud_view_set_gps_click_cb(void (*cb)(void));
+
+/**
  * Зона в центре экрана (где коты/стрелки): одиночный клик и двойной тап.
  * Зона невидима и всегда активна, независимо от того, что нарисовано.
  *   одиночный клик -> переключение зеркала (HUD-режим);

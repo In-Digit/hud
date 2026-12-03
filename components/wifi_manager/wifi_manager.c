@@ -54,6 +54,11 @@ static const char *TAG = "WIFI";
  * Для сетей времени (домашняя/хотспот) — не восстанавливаем:
  * пропала, значит возвращаемся в рабочую сеть. */
 static bool s_auto_reconnect = true;
+static char s_connected_ssid[33] = "";   /* к чему реально подключены */
+static bool s_sta_started = false;    /* станция уже поднята */
+static volatile bool s_scanning = false;  /* идёт скан: connect не трогаем */
+
+bool wifi_manager_scan_all(wifi_ap_record_t *out, uint16_t max, uint16_t *count);
 
 static EventGroupHandle_t s_events;
 static SemaphoreHandle_t  s_lock;
@@ -125,14 +130,24 @@ static void on_wifi_event(void *arg, esp_event_base_t base, int32_t id, void *da
 
     if (base == WIFI_EVENT && id == WIFI_EVENT_STA_START) {
         ESP_LOGI(TAG, "STA started");
-        if (s_reconnect_want) {
+        /* Во время скана подключаться нельзя: скан отобьётся. */
+        if (s_reconnect_want && !s_scanning) {
             esp_wifi_connect();
         }
         return;
     }
 
     if (base == WIFI_EVENT && id == WIFI_EVENT_STA_CONNECTED) {
-        ESP_LOGI(TAG, "STA connected to AP, waiting for IP...");
+        const wifi_event_sta_connected_t *d =
+            (const wifi_event_sta_connected_t *)data;
+        if (d != NULL) {
+            /* C6 по своей памяти мог сам подключиться к прошлой сети —
+             * запоминаем, к чему РЕАЛЬНО подключены. */
+            lock();
+            snprintf(s_connected_ssid, sizeof(s_connected_ssid), "%s", d->ssid);
+            unlock();
+            ESP_LOGI(TAG, "STA connected к \"%s\"", s_connected_ssid);
+        }
         return;
     }
 
@@ -145,6 +160,7 @@ static void on_wifi_event(void *arg, esp_event_base_t base, int32_t id, void *da
         uint32_t n = s_disconnects;
         strcpy(s_ip, "0.0.0.0");
         s_rssi = 0;
+        s_connected_ssid[0] = 0;
         unlock();
 
         xEventGroupClearBits(s_events, WIFI_CONNECTED_BIT);
@@ -154,6 +170,7 @@ static void on_wifi_event(void *arg, esp_event_base_t base, int32_t id, void *da
 
         if (!s_reconnect_want) {
             set_state(WIFI_STATE_DISCONNECTED, "manual");
+            xEventGroupSetBits(s_events, WIFI_FAIL_BIT);
             return;
         }
 
@@ -163,6 +180,8 @@ static void on_wifi_event(void *arg, esp_event_base_t base, int32_t id, void *da
         if (!s_auto_reconnect) {
             ESP_LOGW(TAG, "не восстанавливаю эту сеть (не сеть данных)");
             set_state(WIFI_STATE_DISCONNECTED, "no auto-reconnect");
+            /* Сообщаем ожидающему: подключиться не выйдет, не жди таймаут. */
+            xEventGroupSetBits(s_events, WIFI_FAIL_BIT);
             return;
         }
 
@@ -271,17 +290,18 @@ esp_err_t wifi_manager_init(void)
  */
 esp_err_t wifi_manager_start_sta(void)
 {
+    /* ИДЕМПОТЕНТНО: повторный esp_wifi_start() перезапускает станцию
+     * на C6, и скан сразу после этого отбивается ESP_ERR_WIFI_STATE.
+     * Ровно это и было: три «старта» подряд, три отбитых скана. */
+    if (s_sta_started) {
+        return ESP_OK;
+    }
+
     if (!s_initialized) {
         esp_err_t err = wifi_manager_init();
         if (err != ESP_OK) {
             return err;
         }
-    }
-
-    /* Уже запущена? */
-    wifi_mode_t mode;
-    if (esp_wifi_get_mode(&mode) == ESP_OK) {
-        /* повторный start не нужен, но и не вреден */
     }
 
     esp_err_t err = esp_wifi_set_mode(WIFI_MODE_STA);
@@ -295,19 +315,53 @@ esp_err_t wifi_manager_start_sta(void)
         return err;
     }
 
-    /* Дать стеку время подняться перед сканом. */
-    vTaskDelay(pdMS_TO_TICKS(300));
+    /* Дать стеку встать. Меньше не хватает: C6 ещё поднимает STA. */
+    vTaskDelay(pdMS_TO_TICKS(1500));
+
+    s_sta_started = true;
     ESP_LOGI(TAG, "станция запущена (для скана)");
     return ESP_OK;
 }
 
 bool wifi_manager_scan_find(const char *ssid)
 {
-    if (ssid == NULL) {
-        return false;
+    static wifi_ap_record_t recs[32];
+    uint16_t got = 0;
+
+    if (!wifi_manager_scan_all(recs, 32, &got)) {
+        /* Скан не удался — не знаем, есть ли сеть. Пробуем подключиться:
+         * лучше попытка, чем пропуск. */
+        ESP_LOGW(TAG, "скан не удался — предполагаю, что \"%s\" есть", ssid);
+        return true;
     }
 
-    /* Скан требует запущенного Wi-Fi, иначе ESP_ERR_WIFI_NOT_STARTED. */
+    if (ssid == NULL) {
+        return got > 0;
+    }
+
+    for (uint16_t i = 0; i < got; i++) {
+        if (strcmp((const char *)recs[i].ssid, ssid) == 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/* ------------------------------------------------------------------------- */
+/*  Полный скан один раз                                                     */
+/* ------------------------------------------------------------------------- */
+/*
+ * Сканировать надо ОДИН раз и получить весь список, а не по разу на каждую
+ * сеть. Раньше выходило три перезапуска станции подряд — и C6 отбивал
+ * сканы кодом ESP_ERR_WIFI_STATE.
+ */
+bool wifi_manager_scan_all(wifi_ap_record_t *out, uint16_t max, uint16_t *count)
+{
+    if (out == NULL || count == NULL) {
+        return false;
+    }
+    *count = 0;
+
     if (!s_initialized) {
         if (wifi_manager_init() != ESP_OK) {
             return false;
@@ -315,54 +369,56 @@ bool wifi_manager_scan_find(const char *ssid)
     }
     wifi_manager_start_sta();
 
-    wifi_scan_config_t scan_cfg = {
+    s_scanning = true;
+
+    wifi_scan_config_t cfg = {
         .ssid = NULL,
         .bssid = NULL,
         .channel = 0,
-        .show_hidden = false,
+        .show_hidden = true,
     };
 
-    esp_err_t err = esp_wifi_scan_start(&scan_cfg, true);   /* блокирующе */
+    esp_err_t err = esp_wifi_scan_start(&cfg, true);
     if (err != ESP_OK) {
+        s_scanning = false;
         ESP_LOGW(TAG, "скан не удался: %s", esp_err_to_name(err));
-        return false;   /* не знаем — пробуем подключиться на всякий случай */
-    }
-
-    uint16_t count = 0;
-    esp_wifi_scan_get_ap_num(&count);
-    if (count == 0) {
-        ESP_LOGI(TAG, "скан: сетей не найдено");
         return false;
     }
 
-    if (count > 32) {
-        count = 32;   /* больше нам не нужно */
+    uint16_t found = 0;
+    esp_wifi_scan_get_ap_num(&found);
+    if (found > max) {
+        found = max;
+    }
+    if (found == 0) {
+        s_scanning = false;
+        ESP_LOGI(TAG, "скан: сетей не найдено");
+        return true;
     }
 
-    wifi_ap_record_t *recs = calloc(count, sizeof(wifi_ap_record_t));
-    if (recs == NULL) {
-        ESP_LOGW(TAG, "скан: нет памяти под список");
-        return true;   /* не знаем — пробуем подключиться */
+    err = esp_wifi_scan_get_ap_records(&found, out);
+    s_scanning = false;
+
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "список сетей не получен: %s", esp_err_to_name(err));
+        return false;
     }
 
-    uint16_t got = count;
-    err = esp_wifi_scan_get_ap_records(&got, recs);
-    bool found = false;
-    if (err == ESP_OK) {
-        for (uint16_t i = 0; i < got; i++) {
-            if (strcmp((const char *)recs[i].ssid, ssid) == 0) {
-                found = true;
-                ESP_LOGI(TAG, "скан: \"%s\" в эфире, rssi=%d", ssid, recs[i].rssi);
-                break;
-            }
-        }
-        if (!found) {
-            ESP_LOGI(TAG, "скан: \"%s\" не найдена среди %u сетей", ssid, got);
-        }
+    *count = found;
+
+    /* ---- Печатаем всё, что реально видит модуль ----
+     * Без этого непонятно, «нет сети» это или «не видим сеть». */
+    ESP_LOGI(TAG, "скан: найдено %u сетей:", found);
+    for (uint16_t i = 0; i < found; i++) {
+        ESP_LOGI(TAG, "  [%2u] %-32s %4d dBm  канал %2u%s",
+                 (unsigned)i + 1,
+                 (const char *)out[i].ssid,
+                 out[i].rssi,
+                 out[i].primary,
+                 (out[i].authmode == WIFI_AUTH_OPEN) ? " (открытая)" : "");
     }
 
-    free(recs);
-    return found;
+    return true;
 }
 
 esp_err_t wifi_manager_connect(const char *ssid, const char *password, uint32_t timeout_ms)
@@ -421,8 +477,9 @@ esp_err_t wifi_manager_connect_ex(const char *ssid, const char *password,
         ESP_LOGW(TAG, "esp_wifi_connect: %s", esp_err_to_name(err));
     }
 
-    EventBits_t bits = xEventGroupWaitBits(s_events, WIFI_CONNECTED_BIT,
-                                           pdFALSE, pdTRUE,
+    EventBits_t bits = xEventGroupWaitBits(s_events,
+                                           WIFI_CONNECTED_BIT | WIFI_FAIL_BIT,
+                                           pdFALSE, pdFALSE,
                                            pdMS_TO_TICKS(timeout_ms));
 
     if (bits & WIFI_CONNECTED_BIT) {
@@ -430,8 +487,22 @@ esp_err_t wifi_manager_connect_ex(const char *ssid, const char *password,
         return ESP_OK;
     }
 
+    if (bits & WIFI_FAIL_BIT) {
+        ESP_LOGW(TAG, "подключение отклонено (сеть не отвечает)");
+        return ESP_FAIL;
+    }
+
     ESP_LOGW(TAG, "connect timeout (%lu ms)", (unsigned long)timeout_ms);
     return ESP_ERR_TIMEOUT;
+}
+
+const char *wifi_manager_get_connected_ssid(void)
+{
+    lock();
+    static char out[33];
+    snprintf(out, sizeof(out), "%s", s_connected_ssid);
+    unlock();
+    return out;
 }
 
 wifi_state_t wifi_manager_get_state(void)

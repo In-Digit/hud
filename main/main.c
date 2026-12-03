@@ -65,6 +65,9 @@
 #include "esp_lvgl_port_disp.h"
 #include "backlight.h"
 #include "light_screen.h"
+#include "fatigue.h"
+#include "location.h"
+#include "weather.h"
 #include "ui_mainScreen.h"
 
 /* Учётные данные Wi-Fi: secrets.h в .gitignore, образец — secrets.h.example */
@@ -183,6 +186,20 @@ static void on_zone_single(void)
     }
     /* В HUD яркость всегда 100%: отражение и так теряет свет. */
     backlight_set_hud(g_mirrored);
+}
+
+/* Клик по иконке GPS: перебрать режим точки/маршрута. */
+static void on_gps_click(void)
+{
+    gps_mode_t m = location_next_mode();
+    ESP_LOGI(TAG, "GPS-режим: %s (маршрут=%d)", location_mode_text(),
+             (int)location_is_route());
+
+    /* Зажигаем иконку ТОЛЬКО на маршруте. Фиксированная точка и дефолт —
+     * иконка притушена. */
+    hud_view_set_gps_active(location_is_route());
+    fatigue_set_coords(location_lat(), location_lon());
+    (void)m;
 }
 
 static void on_zone_double(void)
@@ -486,6 +503,86 @@ static void view_timer_cb(lv_timer_t *t)
         light_screen_set_cat_mode((uint8_t)cat);
     }
 
+    /* ---- Усталость и точка маршрута ---- */
+    {
+        int spd = g_state.validSpeed ? g_state.speedValue : 0;
+        int rpm = g_state.validRpm ? g_state.rpmValue : 0;
+        bool engine = (rpm > 650);
+        bool moving = (spd >= 3);
+
+        fatigue_tick(moving, engine);
+
+        /* Наблюдаемость модели: уровень и накопленное время. */
+        {
+            static fatigue_level_t last_lvl = FATIGUE_NONE;
+            static int64_t last_log_us = 0;
+            fatigue_level_t lvl = fatigue_level();
+            int64_t now_us = esp_timer_get_time();
+
+            if (lvl != last_lvl) {
+                static const char *names[] = {"нет", "передохнуть", "стоп", "ТРЕБУЕМ СТОП"};
+                ESP_LOGW(TAG, "усталость: %.2f ч -> уровень «%s» (%s)",
+                         fatigue_hours(), names[lvl],
+                         fatigue_is_uncomfortable() ? "некомфортно" : "комфортно");
+                last_lvl = lvl;
+            }
+            if ((now_us - last_log_us) > 300LL * 1000000LL) {
+                last_log_us = now_us;
+                ESP_LOGI(TAG, "усталость: %.2f ч, %s, точка: %s, %lu км",
+                         fatigue_hours(),
+                         fatigue_is_uncomfortable() ? "некомфортно" : "комфортно",
+                         location_point_name(location_current_point()),
+                         (unsigned long)location_trip_km());
+            }
+        }
+        location_update(g_state.distanceM,
+                        backlight_is_off(),
+                        !engine);
+
+        /* Координаты меняем только при смене точки, не каждый тик. */
+        {
+            static int last_pt = -1;
+            int pt = location_current_point();
+            if (pt != last_pt) {
+                last_pt = pt;
+                fatigue_set_coords(location_lat(), location_lon());
+            }
+        }
+
+        /* Метка: 10 секунд город/маршрут, 10 секунд погода. */
+        static uint32_t s_last_phase_ms = 0;
+        static bool s_weather_phase = false;
+        uint32_t now_ms = lv_tick_get();
+        if (now_ms - s_last_phase_ms >= 10000) {
+            s_last_phase_ms = now_ms;
+            s_weather_phase = !s_weather_phase;
+        }
+
+        const weather_t *w = weather_get();
+
+        if (!s_weather_phase || !w->valid) {
+            /* Первая фаза, либо погоды ещё нет — держим город/маршрут. */
+            hud_view_set_indication(location_mode_text(), 0x00FF00);
+        } else {
+            /* Вторая фаза: имя точки + погода.
+             * Цвет: зелёный в норме, жёлтый при осадках, красный при гололёде. */
+            char wbuf[128];
+            char wtxt[80];
+            weather_text(wtxt, sizeof(wtxt));
+            snprintf(wbuf, sizeof(wbuf), "%s: %s",
+                     location_point_name(location_current_point()), wtxt);
+
+            uint32_t col = 0x00FF00;
+            if (w->ice)              col = 0xFF3333;
+            else if (w->precipitation) col = 0xFFFF00;
+
+            hud_view_set_indication(wbuf, col);
+        }
+
+        /* Погода влияет на модель усталости. */
+        fatigue_set_weather(w->precipitation, w->ice);
+    }
+
     /* ---- Облегчённый экран ---- */
     if (g_light_ui) {
         light_screen_update(
@@ -701,9 +798,9 @@ static bool clock_init_from_rtc(void)
  */
 static bool clock_sync_from_internet(void)
 {
-    for (int i = 0; i < HUD_TIME_NET_COUNT; i++) {
-        const char *ssid = HUD_TIME_NETS[i][0];
-        const char *pass = HUD_TIME_NETS[i][1];
+    for (int i = 0; i < HUD_INET_NET_COUNT; i++) {
+        const char *ssid = HUD_INET_NETS[i][0];
+        const char *pass = HUD_INET_NETS[i][1];
 
         ESP_LOGI(TAG, "NTP: пробую сеть \"%s\"...", ssid);
         if (bsp_display_lock(pdMS_TO_TICKS(1000))) {
@@ -748,45 +845,171 @@ static bool clock_sync_from_internet(void)
  *   2. подключаемся к сети ДАННЫХ (Fiona-net) — с авто-переподключением;
  *   3. если её нет в эфире — не долбимся, esp_hosted этого не любит.
  */
+static bool ap_list_has(const wifi_ap_record_t *recs, uint16_t n, const char *ssid)
+{
+    for (uint16_t i = 0; i < n; i++) {
+        if (strcmp((const char *)recs[i].ssid, ssid) == 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/* Уже подключены к этой сети? (C6 мог сам вернуться к прошлой.) */
+static bool net_already_in(const char *ssid)
+{
+    const char *cur = wifi_manager_get_connected_ssid();
+    return (cur[0] != 0 && strcmp(cur, ssid) == 0);
+}
+
 static void net_boot_task(void *arg)
 {
     (void)arg;
 
-    /* Попыток на старте: немного, чтобы не задерживать загрузку. */
     const int START_MAX_ATTEMPTS = 3;
+    static wifi_ap_record_t recs[32];
+    uint16_t n = 0;
+    bool scanned = false;
 
-    /* ---- Время ---- */
-    if (!g_time_valid) {
-        ESP_LOGW(TAG, "[net] RTC недостоверен — ищу интернет для NTP");
-        clock_sync_from_internet();
-    } else {
-        ESP_LOGI(TAG, "[net] RTC валиден, NTP не нужен");
-    }
-
-    /* ---- Сеть данных ---- */
-    for (int attempt = 1; attempt <= START_MAX_ATTEMPTS; attempt++) {
-        ESP_LOGI(TAG, "[net] попытка %d/%d: \"%s\"",
-                 attempt, START_MAX_ATTEMPTS, HUD_DATA_SSID);
-
-        /* Сначала смотрим, есть ли сеть в эфире. Провальная попытка
-         * подключения идёт через RPC в C6 и при повторах ломает esp_hosted. */
-        if (!wifi_manager_scan_find(HUD_DATA_SSID)) {
-            ESP_LOGW(TAG, "[net] \"%s\" не в эфире, ждём", HUD_DATA_SSID);
-            vTaskDelay(pdMS_TO_TICKS(10000));
-            continue;
-        }
-
-        esp_err_t err = wifi_manager_connect_ex(HUD_DATA_SSID, HUD_DATA_PASS,
-                                                15000, true);
-        if (err == ESP_OK) {
-            char ip[16];
-            wifi_manager_get_ip(ip, sizeof(ip));
-            ESP_LOGI(TAG, "[net] шлюз: ip=%s rssi=%d", ip, wifi_manager_get_rssi());
+    /* ---- Скан ОДИН раз (перезапуск станции на каждый скан ломал C6) ---- */
+    for (int a = 1; a <= START_MAX_ATTEMPTS; a++) {
+        ESP_LOGI(TAG, "[net] скан, попытка %d/%d", a, START_MAX_ATTEMPTS);
+        scanned = wifi_manager_scan_all(recs, 32, &n);
+        if (scanned) {
             break;
         }
+        vTaskDelay(pdMS_TO_TICKS(5000));
+    }
+    if (!scanned) {
+        ESP_LOGW(TAG, "[net] скан не удался совсем — пробую наугад");
+    }
 
-        ESP_LOGW(TAG, "[net] не удалось: %s", esp_err_to_name(err));
-        vTaskDelay(pdMS_TO_TICKS(10000));
+    /* ---- ВАЖНО: C6 сам мог вернуться к прошлой сети ----
+     * Если у нас уже есть рабочее соединение — НЕ убиваем его повторным
+     * «подключением». Именно это случилось: модуль сам встал в сеть
+     * (IP 10.0.0.102), а мой connect_ex оборвал его и не вернул.
+     */
+    const char *cur = wifi_manager_get_connected_ssid();
+    bool already = cur[0] != 0;
+
+    if (already) {
+        ESP_LOGI(TAG, "[net] уже подключены к \"%s\" — не трогаю", cur);
+
+        if (strcmp(cur, HUD_DATA_SSID) == 0) {
+            ESP_LOGI(TAG, "[net] это сеть машины — старт завершён");
+            vTaskDelete(NULL);
+            return;
+        }
+
+        /* В интернет-сети: берём время и погоду. */
+        if (!g_time_valid) {
+            ESP_LOGI(TAG, "[net] синхронизирую время");
+            clock_sync_from_internet();
+        }
+        ESP_LOGI(TAG, "[net] запрашиваю погоду...");
+        if (weather_fetch(location_lat(), location_lon()) == ESP_OK) {
+            const weather_t *w = weather_get();
+            fatigue_set_weather(w->precipitation, w->ice);
+        }
+
+        int inet_idx = -1;
+        for (int i = 0; i < HUD_INET_NET_COUNT; i++) {
+            if (strcmp(cur, HUD_INET_NETS[i][0]) == 0) { inet_idx = i; break; }
+        }
+
+        if (inet_idx >= 0 && inet_idx != HUD_INET_IDX_MOBILE) {
+            /* Дом или работа: включаем эмулятор. */
+            ESP_LOGI(TAG, "[net] это дом/работа: включаю эмулятор");
+            data_source_stop();
+            data_source_start(DATA_SOURCE_SYNTH);
+            ESP_LOGI(TAG, "[net] старт завершён (эмулятор)");
+            vTaskDelete(NULL);
+            return;
+        }
+
+        /* Мобильный хотспот или неизвестная сеть — идём к машине. */
+        ESP_LOGI(TAG, "[net] возвращаюсь к сети машины");
+        wifi_manager_disconnect();
+        vTaskDelay(pdMS_TO_TICKS(1500));
+        goto data_part;
+    }
+
+    /* ---- Не подключены: выбираем интернет по приоритету ---- */
+    {
+        int inet_idx = -1;
+        for (int i = 0; i < HUD_INET_NET_COUNT; i++) {
+            if (ap_list_has(recs, n, HUD_INET_NETS[i][0])) {
+                inet_idx = i;
+                break;
+            }
+        }
+
+        if (inet_idx >= 0) {
+            const char *ssid = HUD_INET_NETS[inet_idx][0];
+            ESP_LOGI(TAG, "[net] выбираю интернет: \"%s\"", ssid);
+
+            esp_err_t err = wifi_manager_connect_ex(ssid, HUD_INET_NETS[inet_idx][1],
+                                                    15000, false);
+            if (err != ESP_OK) {
+                ESP_LOGW(TAG, "[net] \"%s\" не поддалась: %s", ssid, esp_err_to_name(err));
+                goto data_part;
+            }
+
+            if (!g_time_valid) {
+                ESP_LOGI(TAG, "[net] синхронизирую время");
+                clock_sync_from_internet();
+            }
+            ESP_LOGI(TAG, "[net] запрашиваю погоду...");
+            if (weather_fetch(location_lat(), location_lon()) == ESP_OK) {
+                const weather_t *w = weather_get();
+                fatigue_set_weather(w->precipitation, w->ice);
+            }
+
+            if (inet_idx != HUD_INET_IDX_MOBILE) {
+                ESP_LOGI(TAG, "[net] дом/работа: включаю эмулятор данных");
+                data_source_stop();
+                data_source_start(DATA_SOURCE_SYNTH);
+                ESP_LOGI(TAG, "[net] старт завершён (эмулятор)");
+                vTaskDelete(NULL);
+                return;
+            }
+
+            ESP_LOGI(TAG, "[net] хотспот: возвращаюсь к машине");
+            wifi_manager_disconnect();
+            vTaskDelay(pdMS_TO_TICKS(1500));
+        } else {
+            ESP_LOGW(TAG, "[net] интернет-сетей не видно");
+        }
+    }
+
+data_part:
+    /* ---- Сеть данных (шлюз машины) ---- */
+    if (net_already_in(HUD_DATA_SSID)) {
+        ESP_LOGI(TAG, "[net] машина: уже подключены");
+    } else {
+        for (int attempt = 1; attempt <= START_MAX_ATTEMPTS; attempt++) {
+            ESP_LOGI(TAG, "[net] машина: попытка %d/%d \"%s\"",
+                     attempt, START_MAX_ATTEMPTS, HUD_DATA_SSID);
+
+            if (scanned && !ap_list_has(recs, n, HUD_DATA_SSID)) {
+                ESP_LOGW(TAG, "[net] \"%s\" не в эфире по результатам скана", HUD_DATA_SSID);
+                vTaskDelay(pdMS_TO_TICKS(10000));
+                scanned = wifi_manager_scan_all(recs, 32, &n);
+                continue;
+            }
+
+            esp_err_t err = wifi_manager_connect_ex(HUD_DATA_SSID, HUD_DATA_PASS,
+                                                    15000, true);
+            if (err == ESP_OK) {
+                char ip[16];
+                wifi_manager_get_ip(ip, sizeof(ip));
+                ESP_LOGI(TAG, "[net] шлюз: ip=%s rssi=%d", ip, wifi_manager_get_rssi());
+                break;
+            }
+
+            ESP_LOGW(TAG, "[net] не удалось: %s", esp_err_to_name(err));
+            vTaskDelay(pdMS_TO_TICKS(10000));
+        }
     }
 
     ESP_LOGI(TAG, "[net] фоновый старт завершён");
@@ -878,6 +1101,10 @@ void app_main(void)
     }
     drive_state_init();
     sound_events_init();
+    location_init();
+    weather_init();
+    fatigue_init();
+    fatigue_set_coords(location_lat(), location_lon());
 
     /* ---- STAGE 4: дисплей + LVGL ---- */
     ESP_LOGI(TAG, "[4/9] display start...");
@@ -935,6 +1162,7 @@ void app_main(void)
         light_screen_create();
         hud_view_set_status("запуск...", 0x00C8FF);
         hud_view_set_zone_cbs(on_zone_single, on_zone_double);
+        hud_view_set_gps_click_cb(on_gps_click);
         refuel_panel_create();
         /* Нажатие на зону топлива открывает шторку. */
         gui_set_refuel_cb(refuel_panel_show);

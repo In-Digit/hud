@@ -18,6 +18,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include "esp_err.h"
+#include "esp_wifi_types.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -53,10 +54,21 @@ esp_err_t wifi_manager_connect_ex(const char *ssid, const char *password,
 esp_err_t wifi_manager_start_sta(void);
 
 /**
+ * Полный скан ОДИН раз: список сетей с уровнями сигнала.
+ * Именно так и надо: скан на каждую сеть отдельно перезапускает станцию
+ * и C6 отбивает запросы кодом ESP_ERR_WIFI_STATE.
+ * Возвращает true, если скан удался (даже если сетей нет).
+ */
+bool wifi_manager_scan_all(wifi_ap_record_t *out, uint16_t max, uint16_t *count);
+
+/**
  * Есть ли сеть в эфире. Блокирующее сканирование.
  * Сканировать только когда НЕ подключены: скан мешает связи.
  */
 bool wifi_manager_scan_find(const char *ssid);
+
+/** SSID, к которому РЕАЛЬНО подключены (C6 мог сам вернуться к прошлой сети). */
+const char *wifi_manager_get_connected_ssid(void);
 
 /** Отключиться от текущей сети и не переподключаться. */
 esp_err_t wifi_manager_disconnect(void);
