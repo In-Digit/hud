@@ -63,6 +63,9 @@
 #include "refuel_panel.h"
 #include "gui_assets.h"
 #include "esp_lvgl_port_disp.h"
+#include "backlight.h"
+#include "light_screen.h"
+#include "ui_mainScreen.h"
 
 /* Учётные данные Wi-Fi: secrets.h в .gitignore, образец — secrets.h.example */
 #include "secrets.h"
@@ -178,13 +181,22 @@ static void on_zone_single(void)
     if (g_disp != NULL) {
         lvgl_port_disp_set_mirror(g_disp, false, g_mirrored);
     }
+    /* В HUD яркость всегда 100%: отражение и так теряет свет. */
+    backlight_set_hud(g_mirrored);
 }
 
 static void on_zone_double(void)
 {
     g_light_ui = !g_light_ui;
-    ESP_LOGI(TAG, "макет: %s (облегчённый ещё не реализован)",
-             g_light_ui ? "облегчённый" : "полный");
+    ESP_LOGI(TAG, "макет: %s", g_light_ui ? "облегчённый" : "полный");
+
+    if (bsp_display_lock(pdMS_TO_TICKS(500))) {
+        lv_obj_t *scr = g_light_ui ? light_screen_get() : ui_mainScreen;
+        if (scr != NULL) {
+            lv_screen_load(scr);
+        }
+        bsp_display_unlock();
+    }
 }
 
 /* Единое состояние модуля. Перенесено из CarData целиком. */
@@ -287,6 +299,8 @@ static void apply_telemetry(hud_state_t *st, const hud_telemetry_t *tel)
     if (tel->valid_speed) { st->speedValue = tel->speed_kmh; st->validSpeed = true; st->speedDirty = true; }
     if (tel->valid_rpm)   { st->rpmValue   = tel->rpm;       st->validRpm   = true; st->rpmDirty   = true; }
     if (tel->valid_coolant) { st->tempValue = tel->coolant_c; st->validTemp = true; st->tempDirty = true; }
+    if (tel->valid_temp_outside) { st->outsideTempValue = tel->temp_outside_c; st->validOutsideTemp = true; }
+    else { st->validOutsideTemp = false; }
     if (tel->valid_voltage) { st->batValue = tel->voltage_v; st->validBatt  = true; st->batDirty  = true; }
     if (tel->valid_maf)   { st->mafValue  = tel->maf_gs;     st->validMaf   = true; st->mafDirty   = true; }
     if (tel->valid_fuel_rate) { st->lphValue = tel->fuel_rate_lph; st->validLph = true; st->lphDirty = true; }
@@ -461,11 +475,29 @@ static void view_timer_cb(lv_timer_t *t)
      * Иначе: авария -> красный, трасса -> бирюзовый, пробка -> жёлтый, норма -> зелёный.
      */
     cat_state_t cat = drive_state_get_cat();
-    if (cat == CAT_NONE) {
-        hud_view_set_cat_visible(false);
-    } else {
-        hud_view_set_cat_visible(true);
+    bool cat_on = (cat != CAT_NONE);
+
+    hud_view_set_cat_visible(cat_on);
+    if (cat_on) {
         hud_view_set_cat_mode((uint8_t)cat);
+    }
+    light_screen_set_cat_visible(cat_on);
+    if (cat_on) {
+        light_screen_set_cat_mode((uint8_t)cat);
+    }
+
+    /* ---- Облегчённый экран ---- */
+    if (g_light_ui) {
+        light_screen_update(
+            g_state.validSpeed ? g_state.speedValue : 0,
+            g_state.validRpm ? g_state.rpmValue : 0,
+            (int)g_state.odoKm,
+            g_state.validLph ? g_state.lphValue : 0.0f,
+            g_state.validL100 ? g_state.l100kmValue : 0.0f,
+            g_state.validFuel ? g_state.fuelValue : 0.0f,
+            g_state.validTemp ? g_state.tempValue : 0,
+            g_state.validOutsideTemp ? g_state.outsideTempValue : 0,
+            !stale);
     }
 
     /* Приборка рисуется всегда: часы тикают, цифры либо свежие,
@@ -891,10 +923,16 @@ void app_main(void)
              g_mirrored ? "ВКЛ" : "ВЫКЛ");
     lvgl_port_disp_set_mirror(disp, false, g_mirrored);
 
+    /* ---- Яркость и датчик освещённости ---- */
+    if (backlight_init() != ESP_OK) {
+        ESP_LOGW(TAG, "[4/9] автояркость не поднялась");
+    }
+
     /* ---- STAGE 5: приборка ---- */
     ESP_LOGI(TAG, "[5/9] приборка...");
     if (bsp_display_lock(pdMS_TO_TICKS(5000))) {
         hud_view_init();
+        light_screen_create();
         hud_view_set_status("запуск...", 0x00C8FF);
         hud_view_set_zone_cbs(on_zone_single, on_zone_double);
         refuel_panel_create();

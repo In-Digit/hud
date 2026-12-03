@@ -66,7 +66,9 @@ void hud_view_init(void)
      * Отдельный прозрачный объект: коты скрываются (мотор заглушен),
      * а зона должна оставаться кликабельной всегда.
      */
-    s_zone = lv_obj_create(ui_mainScreen);
+    /* На верхнем слое: зона должна работать и на полном, и на
+     * облегчённом экране — они переключаются, а зона остаётся. */
+    s_zone = lv_obj_create(lv_layer_top());
     lv_obj_remove_style_all(s_zone);
     lv_obj_set_size(s_zone, ZONE_W, ZONE_H);
     lv_obj_set_pos(s_zone, ZONE_X, ZONE_Y);

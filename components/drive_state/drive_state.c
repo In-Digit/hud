@@ -214,6 +214,7 @@ void drive_state_set_brain_mode(uint8_t mode)
 
 bool drive_state_brain_active(void) { return s_brain_active; }
 bool drive_state_engine_running(void) { return s_engine; }
+int drive_state_rpm(void) { return s_rpm; }
 
 bool drive_state_has_alarm(void)
 {

@@ -20,6 +20,8 @@ idf_component_register(
         sound
         drive_state
         sound_events
+        backlight
+        light_screen
         data_source
         lvgl__lvgl
         espressif__esp_lvgl_port

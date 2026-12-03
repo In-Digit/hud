@@ -238,6 +238,9 @@ typedef struct {
     bool     validTemp;
     int      tempValue;         /* °C ОЖ */
 
+    bool     validOutsideTemp;
+    int      outsideTempValue;  /* °C за бортом */
+
     bool     validBatt;
     float    batValue;          /* В */
 

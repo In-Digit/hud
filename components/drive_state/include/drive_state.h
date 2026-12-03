@@ -74,6 +74,9 @@ bool drive_state_brain_active(void);
 /** Работает ли мотор. */
 bool drive_state_engine_running(void);
 
+/** Текущие обороты (последнее значение). */
+int drive_state_rpm(void);
+
 /** Текущий кот. */
 cat_state_t drive_state_get_cat(void);
 
