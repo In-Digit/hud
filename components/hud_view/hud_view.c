@@ -19,6 +19,20 @@
 static const char *TAG = "VIEW";
 
 static bool s_inited    = false;
+
+/* ---- Зона в центре: одиночный клик и двойной тап ---- */
+#define ZONE_X        450
+#define ZONE_Y        260
+#define ZONE_W        140
+#define ZONE_H        90
+#define DOUBLE_TAP_MS 400
+
+static lv_obj_t *s_zone          = NULL;
+static lv_timer_t *s_click_timer = NULL;
+static void (*s_cb_single)(void) = NULL;
+static void (*s_cb_double)(void) = NULL;
+
+static void zone_click_cb(lv_event_t *e);
 static bool s_time_valid = false;
 
 /* Верхний левый индикатор: связь с домашней сетью / интернетом / мозгом.
@@ -48,8 +62,21 @@ void hud_view_init(void)
         ESP_LOGE(TAG, "ui_mainScreen == NULL!");
     }
 
+    /* ---- Зона в центре: коты/стрелки и переключение режимов ----
+     * Отдельный прозрачный объект: коты скрываются (мотор заглушен),
+     * а зона должна оставаться кликабельной всегда.
+     */
+    s_zone = lv_obj_create(ui_mainScreen);
+    lv_obj_remove_style_all(s_zone);
+    lv_obj_set_size(s_zone, ZONE_W, ZONE_H);
+    lv_obj_set_pos(s_zone, ZONE_X, ZONE_Y);
+    lv_obj_add_flag(s_zone, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_event_cb(s_zone, zone_click_cb, LV_EVENT_CLICKED, NULL);
+    /* Поднять над котами, чтобы клики доходили. */
+    lv_obj_move_foreground(s_zone);
+
     s_inited = true;
-    ESP_LOGI(TAG, "приборка создана");
+    ESP_LOGI(TAG, "приборка создана, зона %dx%d на (%d,%d)", ZONE_W, ZONE_H, ZONE_X, ZONE_Y);
 }
 
 void hud_view_set_cat_visible(bool visible)
@@ -58,6 +85,66 @@ void hud_view_set_cat_visible(bool visible)
         return;
     }
     fiona_set_image_cat(visible);
+}
+
+/* Сработал одиночный клик (после таймаута ожидания второго). */
+static void single_click_timer_cb(lv_timer_t *t)
+{
+    lv_timer_delete(t);
+    s_click_timer = NULL;
+    if (s_cb_single) {
+        s_cb_single();
+    }
+}
+
+static void zone_click_cb(lv_event_t *e)
+{
+    if (lv_event_get_code(e) != LV_EVENT_CLICKED) {
+        return;
+    }
+
+    /* Двойной тап: второй клик пришёл, пока тикал таймер ожидания. */
+    if (s_click_timer != NULL) {
+        lv_timer_delete(s_click_timer);
+        s_click_timer = NULL;
+        if (s_cb_double) {
+            s_cb_double();
+        }
+        return;
+    }
+
+    /* Первый клик: ждём DOUBLE_TAP_MS, не придёт ли второй. */
+    s_click_timer = lv_timer_create(single_click_timer_cb, DOUBLE_TAP_MS, NULL);
+}
+
+void hud_view_set_zone_cbs(void (*on_single)(void), void (*on_double)(void))
+{
+    s_cb_single = on_single;
+    s_cb_double = on_double;
+}
+
+void hud_view_set_range(int km, bool valid)
+{
+    if (!s_inited) {
+        return;
+    }
+    char buf[32];
+    if (valid) {
+        snprintf(buf, sizeof(buf), "%d км", km);
+    } else {
+        snprintf(buf, sizeof(buf), "-- км");
+    }
+    /* Правая нижняя метка: в дашборде там был суточный пробег,
+     * здесь — запас хода на остатке бака. */
+    fiona_set_day_odo_text(buf);
+}
+
+void hud_view_set_cat_mode(uint8_t mode)
+{
+    if (!s_inited) {
+        return;
+    }
+    fiona_set_cat_mode(mode);
 }
 
 void hud_view_set_external_link(bool linked)

@@ -18,6 +18,8 @@ idf_component_register(
         fuel_anchor
         refuel_panel
         sound
+        drive_state
+        sound_events
         data_source
         lvgl__lvgl
         espressif__esp_lvgl_port

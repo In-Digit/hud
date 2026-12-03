@@ -52,6 +52,8 @@
 #include "data_source.h"
 #include "hud_view.h"
 #include "sound.h"
+#include "drive_state.h"
+#include "sound_events.h"
 #include "rtc_driver.h"
 #include "ntp_sync.h"
 #include "logger.h"
@@ -110,27 +112,20 @@ ESP_SYSTEM_INIT_FN(hud_preflight, CORE, BIT(0), 110)
 #define HUD_VERSION "0.7.0-stage7-clock"
 
 /* ============================================================================
- * РЕЖИМ ОТОБРАЖЕНИЯ: обычный / зеркальный (HUD под лобовое)
+ * РЕЖИМЫ ОТОБРАЖЕНИЯ
  * ============================================================================
  *
- * СЕЙЧАС ВКЛЮЧЁН ОБЫЧНЫЙ РЕЖИМ. Зеркало отлажено и проверено, но для
- * ежедневной работы неудобно — мешает монтаж и установка. Включим позже,
- * когда дойдёт до реальной установки под стекло.
+ * Зеркало (HUD под лобовое) переключается ОДИНОЧНЫМ кликом по зоне
+ * в центре экрана (там, где коты/стрелки). Не дефайном.
  *
- * Чтобы включить зеркало — поменять на HUD_MIRROR_Y true и пересобрать.
+ * Терминология коварная:
+ *   mirror_x — по ГОРИЗОНТАЛЬНОЙ оси: верх <-> низ;
+ *   mirror_y — по ВЕРТИКАЛЬНОЙ оси:   лево <-> право.
+ * Для лобового стекла проверен mirror_y.
  *
- * Терминология коварная, не перепутать:
- *   mirror_x — отражение по ГОРИЗОНТАЛЬНОЙ оси: меняет верх <-> низ;
- *   mirror_y — отражение по ВЕРТИКАЛЬНОЙ оси:  меняет лево <-> право.
- *
- * Для лобового стекла проверен mirror_y (лево<->право): отражение
- * читается, FPS достаточный.
- *
- * Стоимость: PPA гонит кадр 1024x600 RGB565 через SRM на аппаратуре,
- * CPU почти не участвует — просадки FPS нет.
+ * Стоимость: PPA гонит кадр через SRM на аппаратуре, просадки FPS нет.
  */
-#define HUD_MIRROR_X   false
-#define HUD_MIRROR_Y   false
+
 
 /* Цвета: тёмный фон, чтобы не слепить на столе. */
 #define COL_BG      0x000000
@@ -166,6 +161,31 @@ static lv_obj_t *s_lbl_uptime  = NULL;
 
 /* Достоверность системного времени (RTC или NTP). */
 static bool g_time_valid = false;
+
+/* Дисплей и режимы отображения.
+ *   зеркало  — HUD под лобовое (переключается одиночным кликом по центру);
+ *   облегчённый макет — переключается двойным тапом (пока задел).
+ */
+static lv_display_t *g_disp      = NULL;
+static bool          g_mirrored  = false;
+static bool          g_light_ui  = false;
+
+/* Обработчики зоны в центре. */
+static void on_zone_single(void)
+{
+    g_mirrored = !g_mirrored;
+    ESP_LOGI(TAG, "зеркало: %s", g_mirrored ? "ВКЛ (HUD)" : "ВЫКЛ");
+    if (g_disp != NULL) {
+        lvgl_port_disp_set_mirror(g_disp, false, g_mirrored);
+    }
+}
+
+static void on_zone_double(void)
+{
+    g_light_ui = !g_light_ui;
+    ESP_LOGI(TAG, "макет: %s (облегчённый ещё не реализован)",
+             g_light_ui ? "облегчённый" : "полный");
+}
 
 /* Единое состояние модуля. Перенесено из CarData целиком. */
 static hud_state_t g_state;
@@ -291,6 +311,23 @@ static void apply_telemetry(hud_state_t *st, const hud_telemetry_t *tel)
 
     /* Якорь топлива: пересчёт от монотонных счётчиков шлюза. */
     fuel_anchor_update(tel->fuel_consumed_ml, tel->distance_m);
+
+    /* ---- Состояние движения: мотор, аварии, режимы ---- */
+    {
+        int rpm   = tel->valid_rpm ? tel->rpm : 0;
+        int speed = tel->valid_speed ? tel->speed_kmh : 0;
+        int temp  = tel->valid_coolant ? tel->coolant_c : 0;
+        float batt = tel->valid_voltage ? tel->voltage_v : 0.0f;
+        float fuel = st->validFuel ? st->fuelValue : 0.0f;
+
+        drive_state_update(rpm, speed, temp, batt, fuel);
+        sound_events_update(rpm, speed, temp, batt, fuel);
+
+        /* Мозг дал режим — наша логика отключается. */
+        if (tel->valid_drive_mode) {
+            drive_state_set_brain_mode(tel->drive_mode);
+        }
+    }
     st->flags          = tel->flags;
     st->uptimeSec      = tel->timestamp;
     st->srcId          = tel->src_id;
@@ -400,6 +437,36 @@ static void view_timer_cb(lv_timer_t *t)
 
     /* Якорь применяем ВСЕГДА: топливо и одометр не зависят от сети. */
     sync_anchor_to_state(&g_state);
+
+    /* ---- Запас хода ----
+     * Без мозга бак считаем сами (якорь), значит и запас можем:
+     * км = литры * 100 / (л/100). Если расхода нет — по среднему 10.
+     */
+    {
+        int range_km = 0;
+        bool range_ok = false;
+        if (g_state.validFuel && g_state.fuelValue > 0.5f) {
+            float l100 = 10.0f;   /* средний, если нет данных */
+            if (g_state.validL100 && g_state.l100kmValue > 0.5f) {
+                l100 = g_state.l100kmValue;
+            }
+            range_km = (int)(g_state.fuelValue * 100.0f / l100);
+            range_ok = true;
+        }
+        hud_view_set_range(range_km, range_ok);
+    }
+
+    /* ---- Коты: персонаж по состоянию машины ----
+     * Мотор молчит -> котов нет (животное зря не мучаем).
+     * Иначе: авария -> красный, трасса -> бирюзовый, пробка -> жёлтый, норма -> зелёный.
+     */
+    cat_state_t cat = drive_state_get_cat();
+    if (cat == CAT_NONE) {
+        hud_view_set_cat_visible(false);
+    } else {
+        hud_view_set_cat_visible(true);
+        hud_view_set_cat_mode((uint8_t)cat);
+    }
 
     /* Приборка рисуется всегда: часы тикают, цифры либо свежие,
      * либо серые (цвет решают hud_color_*). */
@@ -777,6 +844,8 @@ void app_main(void)
     } else {
         ESP_LOGI(TAG, "[3/9] звук готов");
     }
+    drive_state_init();
+    sound_events_init();
 
     /* ---- STAGE 4: дисплей + LVGL ---- */
     ESP_LOGI(TAG, "[4/9] display start...");
@@ -805,6 +874,8 @@ void app_main(void)
             ESP_LOGE(TAG, "[4/9] display dead, spinning");
         }
     }
+    g_disp = disp;
+
     ESP_LOGI(TAG, "[4/9] display ok: %dx%d, heap int=%u psram=%u",
              BSP_LCD_H_RES, BSP_LCD_V_RES,
              (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
@@ -812,15 +883,20 @@ void app_main(void)
 
     bsp_display_backlight_on();
 
-    /* ---- Зеркало (HUD-режим) ---- */
-    ESP_LOGI(TAG, "зеркало: x=%d y=%d", (int)HUD_MIRROR_X, (int)HUD_MIRROR_Y);
-    lvgl_port_disp_set_mirror(disp, HUD_MIRROR_X, HUD_MIRROR_Y);
+    /* ---- Зеркало: стартуем в обычном режиме ----
+     * Переключается одиночным кликом по зоне в центре экрана.
+     * Зеркало у нас лево-право (mirror_y), поэтому передаём вторым флагом.
+     */
+    ESP_LOGI(TAG, "зеркало: %s (переключение — клик по центру)",
+             g_mirrored ? "ВКЛ" : "ВЫКЛ");
+    lvgl_port_disp_set_mirror(disp, false, g_mirrored);
 
     /* ---- STAGE 5: приборка ---- */
     ESP_LOGI(TAG, "[5/9] приборка...");
     if (bsp_display_lock(pdMS_TO_TICKS(5000))) {
         hud_view_init();
         hud_view_set_status("запуск...", 0x00C8FF);
+        hud_view_set_zone_cbs(on_zone_single, on_zone_double);
         refuel_panel_create();
         /* Нажатие на зону топлива открывает шторку. */
         gui_set_refuel_cb(refuel_panel_show);

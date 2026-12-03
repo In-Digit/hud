@@ -43,6 +43,23 @@ void hud_view_set_time_valid(bool valid);
  */
 void hud_view_set_cat_visible(bool visible);
 
+/**
+ * Зона в центре экрана (где коты/стрелки): одиночный клик и двойной тап.
+ * Зона невидима и всегда активна, независимо от того, что нарисовано.
+ *   одиночный клик -> переключение зеркала (HUD-режим);
+ *   двойной тап    -> переключение макета (полный / облегчённый).
+ */
+void hud_view_set_zone_cbs(void (*on_single)(void), void (*on_double)(void));
+
+/**
+ * Запас хода в км — правый нижний угол (бывшая метка суточного пробега).
+ * valid=false — показываем прочерк.
+ */
+void hud_view_set_range(int km, bool valid);
+
+/** Режим кота: 0 авария, 1 норма, 2 город, 3 трасса. */
+void hud_view_set_cat_mode(uint8_t mode);
+
 /** Верхний левый индикатор: связь с домашней сетью / интернетом / мозгом. */
 void hud_view_set_external_link(bool linked);
 
