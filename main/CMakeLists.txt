@@ -25,6 +25,7 @@ idf_component_register(
         fatigue
         location
         weather
+        triplog
         data_source
         lvgl__lvgl
         espressif__esp_lvgl_port

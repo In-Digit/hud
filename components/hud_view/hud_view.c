@@ -37,6 +37,8 @@ static void (*s_cb_double)(void) = NULL;
 
 static void zone_click_cb(lv_event_t *e);
 static void gps_click_cb(lv_event_t *e);
+static void wifi_click_cb(lv_event_t *e);
+static void (*s_cb_wifi)(void) = NULL;
 static bool s_time_valid = false;
 
 /* Верхний левый индикатор: связь с домашней сетью / интернетом / мозгом.
@@ -97,6 +99,9 @@ void hud_view_init(void)
     if (ui_ImageGPS != NULL) {
         lv_obj_add_flag(ui_ImageGPS, LV_OBJ_FLAG_CLICKABLE);
         lv_obj_add_event_cb(ui_ImageGPS, gps_click_cb, LV_EVENT_CLICKED, NULL);
+    }
+    if (ui_ImageWiFi != NULL) {
+        lv_obj_add_event_cb(ui_ImageWiFi, wifi_click_cb, LV_EVENT_CLICKED, NULL);
     }
 
     s_inited = true;
@@ -177,6 +182,21 @@ static void gps_click_cb(lv_event_t *e)
 void hud_view_set_gps_click_cb(void (*cb)(void))
 {
     s_cb_gps = cb;
+}
+
+static void wifi_click_cb(lv_event_t *e)
+{
+    if (lv_event_get_code(e) != LV_EVENT_CLICKED) {
+        return;
+    }
+    if (s_cb_wifi) {
+        s_cb_wifi();
+    }
+}
+
+void hud_view_set_wifi_click_cb(void (*cb)(void))
+{
+    s_cb_wifi = cb;
 }
 
 void hud_view_set_range(int km, bool valid)

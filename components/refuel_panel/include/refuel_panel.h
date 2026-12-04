@@ -39,6 +39,13 @@ void refuel_panel_hide(void);
 bool refuel_panel_is_visible(void);
 
 /**
+ * Колбэк после подтверждения заправки.
+ * full=false — «+литров к якорю», full=true — «полный бак: литры + одометр».
+ */
+typedef void (*refuel_confirm_cb_t)(bool full, float liters, float odo_miles);
+void refuel_panel_set_confirm_cb(refuel_confirm_cb_t cb);
+
+/**
  * Обработка нажатий. Вызывать из основного цикла при появлении касания.
  * Возвращает true, если касание обработано шторкой (значит, его не надо
  * отдавать приборке).

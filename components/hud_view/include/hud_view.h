@@ -55,6 +55,9 @@ void hud_view_set_gps_active(bool active);
 /** Клик по иконке GPS. */
 void hud_view_set_gps_click_cb(void (*cb)(void));
 
+/** Клик по иконке Wi-Fi (ручное переключение интернет/машина). */
+void hud_view_set_wifi_click_cb(void (*cb)(void));
+
 /**
  * Зона в центре экрана (где коты/стрелки): одиночный клик и двойной тап.
  * Зона невидима и всегда активна, независимо от того, что нарисовано.

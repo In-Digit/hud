@@ -68,6 +68,7 @@
 #include "fatigue.h"
 #include "location.h"
 #include "weather.h"
+#include "triplog.h"
 #include "ui_mainScreen.h"
 
 /* Учётные данные Wi-Fi: secrets.h в .gitignore, образец — secrets.h.example */
@@ -168,6 +169,12 @@ static lv_obj_t *s_lbl_uptime  = NULL;
 /* Достоверность системного времени (RTC или NTP). */
 static bool g_time_valid = false;
 
+/* Ручной интернет-режим: ставится ТОЛЬКО кликом по иконке Wi-Fi.
+ * Эмулятор данных возможен только при этом флаге И на домашней/рабочей
+ * сети. Если C6 сам вернулся к домашней сети (по своей памяти) — флага
+ * нет, эмулятор молчит: без клика он не включается вообще. */
+static bool g_manual_internet = false;
+
 /* Дисплей и режимы отображения.
  *   зеркало  — HUD под лобовое (переключается одиночным кликом по центру);
  *   облегчённый макет — переключается двойным тапом (пока задел).
@@ -188,7 +195,87 @@ static void on_zone_single(void)
     backlight_set_hud(g_mirrored);
 }
 
+/*
+ * РУЧНОЕ переключение сети по клику на иконку Wi-Fi.
+ *
+ * Единственный способ включить ЭМУЛЯТОР: либо мы в машине — тогда
+ * переключаемся на домашнюю/рабочую сеть (эмулятор поднимет сторож
+ * по сети), либо мы дома в пустой сети — и клик возвращает нас
+ * в машину. Никакого авто-эмулятора при загрузке.
+ */
+static bool ap_list_has(const wifi_ap_record_t *recs, uint16_t n, const char *ssid);
+static void wifi_toggle_task(void *arg)
+{
+    (void)arg;
+
+    const char *cur = wifi_manager_get_connected_ssid();
+    bool in_car = (cur[0] != 0 && strcmp(cur, HUD_DATA_SSID) == 0);
+    bool on_inet = (cur[0] != 0 && !in_car);
+
+    if (in_car) {
+        /* Из машины — в интернет, РУЧНОЙ режим. */
+        ESP_LOGI(TAG, "[wifi] из машины в интернет (ручной)");
+        g_manual_internet = true;
+        wifi_ap_record_t recs[32];
+        uint16_t n = 0;
+        if (wifi_manager_scan_all(recs, 32, &n)) {
+            for (int i = 0; i < HUD_INET_NET_COUNT; i++) {
+                if (ap_list_has(recs, n, HUD_INET_NETS[i][0])) {
+                    ESP_LOGI(TAG, "[wifi] подключение к \"%s\"", HUD_INET_NETS[i][0]);
+                    wifi_manager_connect_ex(HUD_INET_NETS[i][0], HUD_INET_NETS[i][1],
+                                            15000, false);
+                    break;
+                }
+            }
+        }
+    } else if (on_inet) {
+        /* Из интернета — обратно в машину, ручной режим снят. */
+        ESP_LOGI(TAG, "[wifi] возврат в сеть машины");
+        g_manual_internet = false;
+        wifi_manager_disconnect();
+        wifi_manager_connect_ex(HUD_DATA_SSID, HUD_DATA_PASS, 15000, true);
+    } else {
+        /* Никуда не подключены — идём в интернет (там погода/эмулятор). */
+        ESP_LOGI(TAG, "[wifi] не подключены — иду в интернет");
+        g_manual_internet = true;
+        wifi_ap_record_t recs[32];
+        uint16_t n = 0;
+        if (wifi_manager_scan_all(recs, 32, &n)) {
+            for (int i = 0; i < HUD_INET_NET_COUNT; i++) {
+                if (ap_list_has(recs, n, HUD_INET_NETS[i][0])) {
+                    ESP_LOGI(TAG, "[wifi] подключение к \"%s\"", HUD_INET_NETS[i][0]);
+                    wifi_manager_connect_ex(HUD_INET_NETS[i][0], HUD_INET_NETS[i][1],
+                                            15000, false);
+                    break;
+                }
+            }
+        }
+    }
+
+    vTaskDelete(NULL);
+    return;
+}
+
+static void on_wifi_click(void)
+{
+    /* Не блокируем LVGL-таймер сетевыми переключениями. */
+    xTaskCreate(wifi_toggle_task, "wifi_toggle", 4096, NULL, 3, NULL);
+}
+
 /* Клик по иконке GPS: перебрать режим точки/маршрута. */
+/* Заправка попадает в лог поездок — это ценное событие для анализа. */
+static void on_refuel_confirm(bool full, float liters, float odo_miles)
+{
+    char buf[96];
+    if (full) {
+        snprintf(buf, sizeof(buf), "полный бак: %.0f л, одометр %.0f миль",
+                 liters, odo_miles);
+    } else {
+        snprintf(buf, sizeof(buf), "заправка +%.0f л", liters);
+    }
+    triplog_event(buf);
+}
+
 static void on_gps_click(void)
 {
     gps_mode_t m = location_next_mode();
@@ -409,6 +496,51 @@ static void sync_anchor_to_state(hud_state_t *st)
 /*  Таймер приборки                                                          */
 /* ------------------------------------------------------------------------- */
 
+/* ------------------------------------------------------------------------- */
+/*  Источник данных следует за сетью                                         */
+/* ------------------------------------------------------------------------- */
+/*
+ * РАДИ ЧЕГО: раньше эмулятор включался при подключении к дому/работе,
+ * но обратно на реальный UDP никто не переключал. Уехали из дома,
+ * сели в машину — а приборка продолжала рисовать синтетику. Опасно:
+ * подмена живых данных выглядит как настоящие.
+ *
+ * Теперь источник однозначно определяется сетью:
+ *   Fiona-net (машина)      -> UDP, реальная телеметрия;
+ *   дом / работа            -> эмулятор (машины рядом нет);
+ *   хотспот или незнакомая  -> UDP, честная тишина.
+ *
+ * Переключаем ТОЛЬКО при смене режима, а не каждый тик.
+ */
+static void sync_data_source(void)
+{
+    const char *cur = wifi_manager_get_connected_ssid();
+    if (cur == NULL || cur[0] == 0) {
+        return;   /* не знаем, где мы — не трогаем */
+    }
+
+    data_source_mode_t want;
+    if (strcmp(cur, HUD_DATA_SSID) == 0) {
+        want = DATA_SOURCE_UDP;
+    } else if (g_manual_internet &&
+               (strcmp(cur, HUD_HOME_SSID) == 0 || strcmp(cur, HUD_WORK_SSID) == 0)) {
+        /* Эмулятор — ТОЛЬКО по клику на иконку Wi-Fi и в доме/на работе.
+         * Если мы тут без клика (C6 сам вернулся) — честная тишина UDP. */
+        want = DATA_SOURCE_SYNTH;
+    } else {
+        want = DATA_SOURCE_UDP;
+    }
+
+    static data_source_mode_t s_last = DATA_SOURCE_UDP;
+    if (want != s_last) {
+        s_last = want;
+        ESP_LOGI(TAG, "источник данных: %s (сеть \"%s\")",
+                 want == DATA_SOURCE_SYNTH ? "эмулятор" : "udp", cur);
+        data_source_stop();
+        data_source_start(want);
+    }
+}
+
 static void view_timer_cb(lv_timer_t *t)
 {
     (void)t;
@@ -422,6 +554,17 @@ static void view_timer_cb(lv_timer_t *t)
 
     bool stale = (age > DATA_STALE_MS);
     g_state.dataStale = stale;
+
+    /* События связи — в лог поездок. */
+    {
+        static bool prev_stale = false;
+        if (stale && !prev_stale) {
+            triplog_event("связь потеряна");
+        } else if (!stale && prev_stale) {
+            triplog_event("связь восстановлена");
+        }
+        prev_stale = stale;
+    }
 
     /* ---- Состояние сети ----
      * Сеть машины (Fiona-net) -> нижний левый индикатор.
@@ -439,22 +582,43 @@ static void view_timer_cb(lv_timer_t *t)
 
     hud_view_tick_stale(car_net, stale);
 
-    /* Статусная строка: без счётчиков пакетов, только суть. */
-    char status[64];
-    if (stale) {
-        if (pkts == 0) {
-            snprintf(status, sizeof(status), "нет данных");
-        } else {
-            snprintf(status, sizeof(status), "нет данных %lus",
-                     (unsigned long)(age / 1000));
-        }
-        hud_view_set_status(status, g_state.colorRed);
-    } else if (errs > 0 && errs * 10 > pkts) {
-        snprintf(status, sizeof(status), "ошибки данных");
-        hud_view_set_status(status, g_state.colorYellow);
+    /* Источник данных держим в соответствии с сетью. */
+    sync_data_source();
+
+    /* Статусная строка: приоритет — авария машины, затем усталость,
+     * затем сеть. Строка всегда говорит, ЧТО не так: кот только цвет,
+     * а текст различает перегрев и усталость. */
+    fatigue_level_t flv = fatigue_level();
+
+    if (drive_state_has_alarm()) {
+        const char *a = drive_state_alarm_temp() ? "ПЕРЕГРЕВ"
+                      : drive_state_alarm_batt() ? "БАТАРЕЯ РАЗРЯЖЕНА"
+                      :                            "ТОПЛИВО КРИТИЧНО";
+        hud_view_set_status(a, g_state.colorRed);
+    } else if (flv >= FATIGUE_DEMAND) {
+        hud_view_set_status("ТРЕБУЕМ ОСТАНОВКУ: усталость, нужен отдых",
+                            0xFF3333);
+    } else if (flv >= FATIGUE_STOP) {
+        hud_view_set_status("Требую остановиться: усталость", 0xFF3333);
+    } else if (flv >= FATIGUE_REST) {
+        hud_view_set_status("Пора передохнуть и размяться", 0xFFFF00);
     } else {
-        snprintf(status, sizeof(status), "Fiona-net");
-        hud_view_set_status(status, g_state.colorGreen);
+        char status[64];
+        if (stale) {
+            if (pkts == 0) {
+                snprintf(status, sizeof(status), "нет данных");
+            } else {
+                snprintf(status, sizeof(status), "нет данных %lus",
+                         (unsigned long)(age / 1000));
+            }
+            hud_view_set_status(status, g_state.colorRed);
+        } else if (errs > 0 && errs * 10 > pkts) {
+            snprintf(status, sizeof(status), "ошибки данных");
+            hud_view_set_status(status, g_state.colorYellow);
+        } else {
+            snprintf(status, sizeof(status), "Fiona-net");
+            hud_view_set_status(status, g_state.colorGreen);
+        }
     }
 
     /* Свежие данные -> обновляем значения из потока. */
@@ -492,7 +656,28 @@ static void view_timer_cb(lv_timer_t *t)
      * Иначе: авария -> красный, трасса -> бирюзовый, пробка -> жёлтый, норма -> зелёный.
      */
     cat_state_t cat = drive_state_get_cat();
+
+    /* Усталость докрашивает кота в красный (авария уже красная и так). */
+    if (flv >= FATIGUE_STOP) {
+        cat = CAT_ALARM;
+    }
+
     bool cat_on = (cat != CAT_NONE);
+
+    /* «ТРЕБУЕМ ОСТАНОВКУ» — кот мигает, 1 Гц. */
+    static bool s_blink = false;
+    static uint32_t s_blink_ms = 0;
+    if (flv >= FATIGUE_DEMAND && cat_on) {
+        uint32_t now = lv_tick_get();
+        if (now - s_blink_ms >= 500) {
+            s_blink_ms = now;
+            s_blink = !s_blink;
+        }
+        cat_on = s_blink;
+    } else {
+        s_blink = false;
+        s_blink_ms = 0;
+    }
 
     hud_view_set_cat_visible(cat_on);
     if (cat_on) {
@@ -538,6 +723,24 @@ static void view_timer_cb(lv_timer_t *t)
         location_update(g_state.distanceM,
                         backlight_is_off(),
                         !engine);
+
+        /* Лог поездок: только снимок, запись на карту — в своей задаче. */
+        {
+            triplog_sample_t ts = {
+                .speed     = spd,
+                .rpm       = rpm,
+                .coolant_c = g_state.validTemp ? g_state.tempValue : 0,
+                .outside_c = g_state.validOutsideTemp ? g_state.outsideTempValue : 0,
+                .voltage   = g_state.validBatt ? g_state.batValue : 0.0f,
+                .fuel_l    = g_state.validFuel ? g_state.fuelValue : 0.0f,
+                .lph       = g_state.validLph ? g_state.lphValue : 0.0f,
+                .l100      = g_state.validL100 ? g_state.l100kmValue : 0.0f,
+                .odo_km    = g_state.odoKm,
+                .mode      = drive_state_get_mode(),
+                .engine    = engine,
+            };
+            triplog_feed(&ts);
+        }
 
         /* Координаты меняем только при смене точки, не каждый тик. */
         {
@@ -855,6 +1058,41 @@ static bool ap_list_has(const wifi_ap_record_t *recs, uint16_t n, const char *ss
     return false;
 }
 
+/* ------------------------------------------------------------------------- */
+/*  Погода с оглядкой                                                         */
+/* ------------------------------------------------------------------------- */
+/*
+ * РАДИ ЧЕГО:
+ *   1) HTTP-запрос по слабому соединению роняет SDIO-линк к C6
+ *      (H_SDIO_DRV: Unrecoverable host sdio state) — это видели в логе.
+ *      При RSSI слабее -70 дБм не трогаем сеть вообще.
+ *   2) Кэш в NVS живёт до часа: незачем долбить сервис на каждом
+ *      включении, если погода уже свежая.
+ */
+#define WEATHER_MIN_RSSI_DBM  (-70)
+#define WEATHER_CACHE_FRESH_S 3600
+
+static void maybe_fetch_weather(void)
+{
+    if (weather_fresh(WEATHER_CACHE_FRESH_S)) {
+        ESP_LOGI(TAG, "[net] погода из кэша (свежая)");
+        return;
+    }
+
+    int8_t rssi = wifi_manager_get_rssi();
+    if (rssi < WEATHER_MIN_RSSI_DBM) {
+        ESP_LOGW(TAG, "[net] сигнал слабый (%d дБм) — погоду не запрашиваю",
+                 rssi);
+        return;
+    }
+
+    ESP_LOGI(TAG, "[net] запрашиваю погоду...");
+    if (weather_fetch(location_lat(), location_lon()) == ESP_OK) {
+        const weather_t *w = weather_get();
+        fatigue_set_weather(w->precipitation, w->ice);
+    }
+}
+
 /* Уже подключены к этой сети? (C6 мог сам вернуться к прошлой.) */
 static bool net_already_in(const char *ssid)
 {
@@ -906,28 +1144,11 @@ static void net_boot_task(void *arg)
             ESP_LOGI(TAG, "[net] синхронизирую время");
             clock_sync_from_internet();
         }
-        ESP_LOGI(TAG, "[net] запрашиваю погоду...");
-        if (weather_fetch(location_lat(), location_lon()) == ESP_OK) {
-            const weather_t *w = weather_get();
-            fatigue_set_weather(w->precipitation, w->ice);
-        }
+        maybe_fetch_weather();
 
-        int inet_idx = -1;
-        for (int i = 0; i < HUD_INET_NET_COUNT; i++) {
-            if (strcmp(cur, HUD_INET_NETS[i][0]) == 0) { inet_idx = i; break; }
-        }
-
-        if (inet_idx >= 0 && inet_idx != HUD_INET_IDX_MOBILE) {
-            /* Дом или работа: включаем эмулятор. */
-            ESP_LOGI(TAG, "[net] это дом/работа: включаю эмулятор");
-            data_source_stop();
-            data_source_start(DATA_SOURCE_SYNTH);
-            ESP_LOGI(TAG, "[net] старт завершён (эмулятор)");
-            vTaskDelete(NULL);
-            return;
-        }
-
-        /* Мобильный хотспот или неизвестная сеть — идём к машине. */
+        /* ВАЖНО: время и погода взяты — возвращаемся к машине ВСЕГДА.
+         * Эмулятор НЕ включаем автоматически: только по ручному клику
+         * на иконку Wi-Fi (см. on_wifi_click). */
         ESP_LOGI(TAG, "[net] возвращаюсь к сети машины");
         wifi_manager_disconnect();
         vTaskDelay(pdMS_TO_TICKS(1500));
@@ -965,16 +1186,8 @@ static void net_boot_task(void *arg)
                 fatigue_set_weather(w->precipitation, w->ice);
             }
 
-            if (inet_idx != HUD_INET_IDX_MOBILE) {
-                ESP_LOGI(TAG, "[net] дом/работа: включаю эмулятор данных");
-                data_source_stop();
-                data_source_start(DATA_SOURCE_SYNTH);
-                ESP_LOGI(TAG, "[net] старт завершён (эмулятор)");
-                vTaskDelete(NULL);
-                return;
-            }
-
-            ESP_LOGI(TAG, "[net] хотспот: возвращаюсь к машине");
+            /* Время и погода взяты — идём к машине. Эмулятор — только кликом. */
+            ESP_LOGI(TAG, "[net] возвращаюсь к сети машины");
             wifi_manager_disconnect();
             vTaskDelay(pdMS_TO_TICKS(1500));
         } else {
@@ -1103,6 +1316,7 @@ void app_main(void)
     sound_events_init();
     location_init();
     weather_init();
+    triplog_init();
     fatigue_init();
     fatigue_set_coords(location_lat(), location_lon());
 
@@ -1163,6 +1377,8 @@ void app_main(void)
         hud_view_set_status("запуск...", 0x00C8FF);
         hud_view_set_zone_cbs(on_zone_single, on_zone_double);
         hud_view_set_gps_click_cb(on_gps_click);
+        hud_view_set_wifi_click_cb(on_wifi_click);
+        refuel_panel_set_confirm_cb(on_refuel_confirm);
         refuel_panel_create();
         /* Нажатие на зону топлива открывает шторку. */
         gui_set_refuel_cb(refuel_panel_show);

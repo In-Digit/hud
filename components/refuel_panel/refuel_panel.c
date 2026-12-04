@@ -212,6 +212,13 @@ static void on_full_toggle(lv_event_t *e)
     refresh();
 }
 
+static refuel_confirm_cb_t s_confirm_cb = NULL;
+
+void refuel_panel_set_confirm_cb(refuel_confirm_cb_t cb)
+{
+    s_confirm_cb = cb;
+}
+
 static void on_ok(lv_event_t *e)
 {
     if (lv_event_get_code(e) != LV_EVENT_CLICKED) return;
@@ -228,6 +235,10 @@ static void on_ok(lv_event_t *e)
 
     if (err != ESP_OK) {
         ESP_LOGW(TAG, "не сохранилось: %s", esp_err_to_name(err));
+    }
+
+    if (s_confirm_cb) {
+        s_confirm_cb(s_full_mode, (float)s_liters, (float)s_odo_mi);
     }
 
     refuel_panel_hide();
