@@ -52,6 +52,12 @@ uint32_t data_source_get_packet_count(void);
 /** Сколько миллисекунд назад был последний пакет (0 — только что). */
 uint32_t data_source_get_age_ms(void);
 
+/** Видели ли хоть раз пакет от мозга (src 0x01). */
+bool data_source_brain_seen(void);
+
+/** Возраст последнего пакета мозга, мс; 0xFFFFFFFF — мозга не видели. */
+uint32_t data_source_get_brain_age_ms(void);
+
 /** Сколько пакетов не разобралось. */
 uint32_t data_source_get_parse_errors(void);
 

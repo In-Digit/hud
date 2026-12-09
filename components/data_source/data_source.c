@@ -31,6 +31,11 @@ static bool              s_have_data;
 static uint32_t          s_packets;
 static uint32_t          s_errors;
 static int64_t           s_last_us;
+
+/* Отслеживание «мозга» отдельно: шлюз и мозг делят один буфер s_latest,
+ * потому живучесть мозга из s_last_us не вывести — свой счётчик. */
+static bool              s_brain_seen;
+static int64_t           s_brain_last_us;
 static data_source_mode_t s_mode = DATA_SOURCE_SYNTH;
 static volatile bool     s_running;
 static TaskHandle_t      s_task;
@@ -146,6 +151,10 @@ static void publish(const hud_telemetry_t *t)
     s_have_data = true;
     s_packets++;
     s_last_us = esp_timer_get_time();
+    if (t->src_id == HUD_PROTO_SRC_BRAIN) {
+        s_brain_seen = true;
+        s_brain_last_us = s_last_us;
+    }
     xSemaphoreGive(s_lock);
 }
 
@@ -443,6 +452,27 @@ uint32_t data_source_get_parse_errors(void)
         xSemaphoreGive(s_lock);
     }
     return n;
+}
+
+bool data_source_brain_seen(void)
+{
+    bool v = false;
+    if (s_lock != NULL && xSemaphoreTake(s_lock, pdMS_TO_TICKS(100)) == pdTRUE) {
+        v = s_brain_seen;
+        xSemaphoreGive(s_lock);
+    }
+    return v;
+}
+
+uint32_t data_source_get_brain_age_ms(void)
+{
+    int64_t last = 0;
+    if (s_lock != NULL && xSemaphoreTake(s_lock, pdMS_TO_TICKS(100)) == pdTRUE) {
+        last = s_brain_seen ? s_brain_last_us : 0;
+        xSemaphoreGive(s_lock);
+    }
+    if (last == 0) return 0xFFFFFFFF;
+    return (uint32_t)((esp_timer_get_time() - last) / 1000LL);
 }
 
 uint32_t data_source_get_age_ms(void)

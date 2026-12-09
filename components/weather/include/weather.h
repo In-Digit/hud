@@ -40,7 +40,8 @@ typedef struct {
     int   code;          /* WMO */
     bool  precipitation; /* есть осадки */
     bool  ice;           /* гололёд */
-    int64_t fetched_us;  /* когда получено */
+    int64_t fetched_us;    /* аптайм, когда получено (для лога) */
+    int64_t fetched_epoch; /* реальное время (UNIX), когда получено */
 } weather_t;
 
 void weather_init(void);

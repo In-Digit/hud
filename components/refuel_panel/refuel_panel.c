@@ -35,12 +35,13 @@
 
 #include "gui_assets.h"
 #include "fuel_anchor.h"
+#include "esp_http_client.h"
 
 static const char *TAG = "REFUEL";
 
 #define PANEL_W       1024
-#define PANEL_H       400
-#define PANEL_Y_HIDE  600
+#define PANEL_H       600
+#define PANEL_Y_HIDE  700
 #define PANEL_Y_SHOW  (600 - PANEL_H)
 
 #define COLOR_BG      0x0A0F14
@@ -52,23 +53,34 @@ static const char *TAG = "REFUEL";
 #define COLOR_OK      0x004400
 #define COLOR_CANCEL  0x440000
 
-typedef enum { FIELD_LITERS = 0, FIELD_ODO = 1 } field_t;
+typedef enum { FIELD_LITERS = 0, FIELD_ODO = 1, FIELD_PRICE = 2, FIELD_HUD_SPEED = 3, FIELD_GPS_SPEED = 4 } field_t;
 
 static lv_obj_t *s_panel      = NULL;
 static lv_obj_t *s_lbl_mode   = NULL;
 static lv_obj_t *s_box_liters = NULL;
 static lv_obj_t *s_box_odo    = NULL;
+static lv_obj_t *s_box_price  = NULL;
 static lv_obj_t *s_lbl_liters = NULL;
 static lv_obj_t *s_lbl_odo    = NULL;
-static lv_obj_t *s_btn_full   = NULL;
-static lv_obj_t *s_lbl_full   = NULL;
+static lv_obj_t *s_lbl_price  = NULL;
+static lv_obj_t *s_btn_calib  = NULL;
+static lv_obj_t *s_lbl_calib  = NULL;
+static lv_obj_t *s_btn_init   = NULL;
+static lv_obj_t *s_lbl_init   = NULL;
 
-static bool    s_visible   = false;
-static bool    s_full_mode = false;
-static field_t s_active    = FIELD_LITERS;
+static bool         s_visible   = false;
+static refuel_mode_t s_mode     = REFUEL_MODE_ADD;
+static field_t      s_active    = FIELD_LITERS;
 
 static uint32_t s_liters   = 0;    /* целые литры */
 static uint32_t s_odo_mi   = 0;    /* целые мили */
+static uint32_t s_price    = 0;    /* цена в КОПЕЙКАХ за литр (0 = не введена) */
+static uint32_t s_hud_kmh  = 0;    /* скорость по HUD (масштаб резины) */
+static uint32_t s_gps_kmh  = 0;    /* скорость по GPS */
+static lv_obj_t *s_box_hud = NULL;
+static lv_obj_t *s_box_gps = NULL;
+static lv_obj_t *s_lbl_hud = NULL;
+static lv_obj_t *s_lbl_gps = NULL;
 
 /* ------------------------------------------------------------------------- */
 /*  Отрисовка                                                                */
@@ -86,8 +98,17 @@ static void refresh(void)
         snprintf(buf, sizeof(buf), "%lu миль", (unsigned long)s_odo_mi);
         lv_label_set_text(s_lbl_odo, buf);
     }
+    if (s_lbl_price) {
+        snprintf(buf, sizeof(buf), "%lu.%02lu", (unsigned long)(s_price / 100),
+                 (unsigned long)(s_price % 100));
+        lv_label_set_text(s_lbl_price, buf);
+    }
 
     /* Подсветка активного поля */
+    lv_color_t lit_c   = lv_color_hex(COLOR_ACTIVE);
+    lv_color_t lit_bor = lv_color_hex(COLOR_ACCENT);
+    lv_color_t idle_c  = lv_color_hex(COLOR_FIELD);
+    lv_color_t idle_bo = lv_color_hex(0x203040);
     if (s_box_liters) {
         lv_obj_set_style_bg_color(s_box_liters,
             lv_color_hex(s_active == FIELD_LITERS ? COLOR_ACTIVE : COLOR_FIELD), LV_PART_MAIN);
@@ -100,28 +121,46 @@ static void refresh(void)
         lv_obj_set_style_border_color(s_box_odo,
             lv_color_hex(s_active == FIELD_ODO ? COLOR_ACCENT : 0x203040), LV_PART_MAIN);
     }
+    if (s_box_price) {
+        lv_obj_set_style_bg_color(s_box_price,
+            lv_color_hex(s_active == FIELD_PRICE ? COLOR_ACTIVE : COLOR_FIELD), LV_PART_MAIN);
+        lv_obj_set_style_border_color(s_box_price,
+            lv_color_hex(s_active == FIELD_PRICE ? COLOR_ACCENT : 0x203040), LV_PART_MAIN);
+    }
+    (void)lit_c; (void)lit_bor; (void)idle_c; (void)idle_bo;
 
     /* Режим */
     if (s_lbl_mode) {
-        lv_label_set_text(s_lbl_mode,
-            s_full_mode ? "вводится: СКОЛЬКО СЕЙЧАС В БАКЕ"
-                        : "вводится: СКОЛЬКО ЗАЛИЛ");
+        const char *mode_txt =
+            s_mode == REFUEL_MODE_CALIB ? "режим: КАЛИБРОВКА (полный бак)"
+          : s_mode == REFUEL_MODE_INIT  ? "режим: ИНИЦИАЛИЗАЦИЯ (сколько в баке)"
+          :                               "режим: заправка (сколько залил)";
+        lv_label_set_text(s_lbl_mode, mode_txt);
         lv_obj_set_style_text_color(s_lbl_mode,
-            lv_color_hex(s_full_mode ? 0x00FF66 : COLOR_ACCENT), LV_PART_MAIN);
+            lv_color_hex(s_mode == REFUEL_MODE_ADD ? COLOR_ACCENT : 0x00FF66), LV_PART_MAIN);
     }
 
-    if (s_btn_full) {
-        lv_obj_set_style_bg_color(s_btn_full,
-            lv_color_hex(s_full_mode ? 0x006600 : COLOR_KEY), LV_PART_MAIN);
+    if (s_btn_calib) {
+        lv_obj_set_style_bg_color(s_btn_calib,
+            lv_color_hex(s_mode == REFUEL_MODE_CALIB ? 0x006600 : COLOR_KEY), LV_PART_MAIN);
     }
-    if (s_lbl_full) {
-        lv_obj_set_style_text_color(s_lbl_full,
-            lv_color_hex(s_full_mode ? 0x00FF66 : COLOR_TEXT), LV_PART_MAIN);
+    if (s_lbl_calib) {
+        lv_obj_set_style_text_color(s_lbl_calib,
+            lv_color_hex(s_mode == REFUEL_MODE_CALIB ? 0x00FF66 : COLOR_TEXT), LV_PART_MAIN);
+    }
+    if (s_btn_init) {
+        lv_obj_set_style_bg_color(s_btn_init,
+            lv_color_hex(s_mode == REFUEL_MODE_INIT ? 0x006600 : COLOR_KEY), LV_PART_MAIN);
+    }
+    if (s_lbl_init) {
+        lv_obj_set_style_text_color(s_lbl_init,
+            lv_color_hex(s_mode == REFUEL_MODE_INIT ? 0x00FF66 : COLOR_TEXT), LV_PART_MAIN);
     }
 
-    /* Одометр нужен только в режиме инициализации. */
+    /* Одометр нужен в КАЛИБРОВКА и ИНИЦИАЛИЗАЦИЯ; цена — всегда. */
+    bool need_odo = (s_mode != REFUEL_MODE_ADD);
     if (s_box_odo) {
-        if (s_full_mode) {
+        if (need_odo) {
             lv_obj_remove_flag(s_box_odo, LV_OBJ_FLAG_HIDDEN);
         } else {
             lv_obj_add_flag(s_box_odo, LV_OBJ_FLAG_HIDDEN);
@@ -129,6 +168,28 @@ static void refresh(void)
                 s_active = FIELD_LITERS;
             }
         }
+    }
+
+    /* Поля скоростей (масштаб резины) — всегда видимы. */
+    if (s_lbl_hud) {
+        snprintf(buf, sizeof(buf), "%lu", (unsigned long)s_hud_kmh);
+        lv_label_set_text(s_lbl_hud, buf);
+    }
+    if (s_lbl_gps) {
+        snprintf(buf, sizeof(buf), "%lu", (unsigned long)s_gps_kmh);
+        lv_label_set_text(s_lbl_gps, buf);
+    }
+    if (s_box_hud) {
+        lv_obj_set_style_bg_color(s_box_hud,
+            lv_color_hex(s_active == FIELD_HUD_SPEED ? COLOR_ACTIVE : COLOR_FIELD), LV_PART_MAIN);
+        lv_obj_set_style_border_color(s_box_hud,
+            lv_color_hex(s_active == FIELD_HUD_SPEED ? COLOR_ACCENT : 0x203040), LV_PART_MAIN);
+    }
+    if (s_box_gps) {
+        lv_obj_set_style_bg_color(s_box_gps,
+            lv_color_hex(s_active == FIELD_GPS_SPEED ? COLOR_ACTIVE : COLOR_FIELD), LV_PART_MAIN);
+        lv_obj_set_style_border_color(s_box_gps,
+            lv_color_hex(s_active == FIELD_GPS_SPEED ? COLOR_ACCENT : 0x203040), LV_PART_MAIN);
     }
 }
 
@@ -138,32 +199,52 @@ static void refresh(void)
 
 static void input_digit(int d)
 {
-    if (s_active == FIELD_LITERS) {
+    switch (s_active) {
+    case FIELD_LITERS:
         s_liters = s_liters * 10 + (uint32_t)d;
-        if (s_liters > 99) s_liters = 99;          /* бак 55 л, 99 с запасом */
-    } else {
+        if (s_liters > 99) s_liters = 99;
+        break;
+    case FIELD_ODO:
         s_odo_mi = s_odo_mi * 10 + (uint32_t)d;
         if (s_odo_mi > 999999) s_odo_mi = 999999;
+        break;
+    case FIELD_PRICE:
+        /* Цена в КОПЕЙКАХ: 6370 = 63.70 ₽. Ввод «6370» = четыре нажатия. */
+        s_price = s_price * 10 + (uint32_t)d;
+        if (s_price > 9999) s_price = 9999;   /* 99.99 ₽ — предел */
+        break;
+    case FIELD_HUD_SPEED:
+        s_hud_kmh = s_hud_kmh * 10 + (uint32_t)d;
+        if (s_hud_kmh > 300) s_hud_kmh = 300;
+        break;
+    case FIELD_GPS_SPEED:
+        s_gps_kmh = s_gps_kmh * 10 + (uint32_t)d;
+        if (s_gps_kmh > 300) s_gps_kmh = 300;
+        break;
     }
     refresh();
 }
 
 static void input_backspace(void)
 {
-    if (s_active == FIELD_LITERS) {
-        s_liters /= 10;
-    } else {
-        s_odo_mi /= 10;
+    switch (s_active) {
+    case FIELD_LITERS:    s_liters  /= 10; break;
+    case FIELD_ODO:       s_odo_mi  /= 10; break;
+    case FIELD_PRICE:     s_price   /= 10; break;
+    case FIELD_HUD_SPEED: s_hud_kmh /= 10; break;
+    case FIELD_GPS_SPEED: s_gps_kmh /= 10; break;
     }
     refresh();
 }
 
 static void input_clear(void)
 {
-    if (s_active == FIELD_LITERS) {
-        s_liters = 0;
-    } else {
-        s_odo_mi = 0;
+    switch (s_active) {
+    case FIELD_LITERS:    s_liters  = 0; break;
+    case FIELD_ODO:       s_odo_mi  = 0; break;
+    case FIELD_PRICE:     s_price   = 0; break;
+    case FIELD_HUD_SPEED: s_hud_kmh = 0; break;
+    case FIELD_GPS_SPEED: s_gps_kmh = 0; break;
     }
     refresh();
 }
@@ -205,10 +286,48 @@ static void on_select_odo(lv_event_t *e)
     refresh();
 }
 
-static void on_full_toggle(lv_event_t *e)
+static void on_select_price(lv_event_t *e)
 {
     if (lv_event_get_code(e) != LV_EVENT_CLICKED) return;
-    s_full_mode = !s_full_mode;
+    s_active = FIELD_PRICE;
+    refresh();
+}
+
+static void on_select_hud_speed(lv_event_t *e)
+{
+    if (lv_event_get_code(e) != LV_EVENT_CLICKED) return;
+    s_active = FIELD_HUD_SPEED;
+    refresh();
+}
+
+static void on_select_gps_speed(lv_event_t *e)
+{
+    if (lv_event_get_code(e) != LV_EVENT_CLICKED) return;
+    s_active = FIELD_GPS_SPEED;
+    refresh();
+}
+
+/* Режим: калибровка полного бака. */
+static void on_calib(lv_event_t *e)
+{
+    if (lv_event_get_code(e) != LV_EVENT_CLICKED) return;
+    s_mode = REFUEL_MODE_CALIB;
+    refresh();
+}
+
+/* Режим: инициализация (сколько сейчас в баке). */
+static void on_init(lv_event_t *e)
+{
+    if (lv_event_get_code(e) != LV_EVENT_CLICKED) return;
+    s_mode = REFUEL_MODE_INIT;
+    refresh();
+}
+
+/* Обычная заправка (активна по умолчанию). */
+static void on_add(lv_event_t *e)
+{
+    if (lv_event_get_code(e) != LV_EVENT_CLICKED) return;
+    s_mode = REFUEL_MODE_ADD;
     refresh();
 }
 
@@ -219,26 +338,78 @@ void refuel_panel_set_confirm_cb(refuel_confirm_cb_t cb)
     s_confirm_cb = cb;
 }
 
+/* Адрес роутера: шлюз Fiona-net, HTTP порт 80. */
+#define ROUTER_HTTP_URL  "http://192.168.4.1"
+
+/* Отправка заправки роутеру. Возвращает ESP_OK при 200. */
+static esp_err_t http_post_json(const char* path, const char* body)
+{
+    char url[128];
+    snprintf(url, sizeof(url), "%s%s", ROUTER_HTTP_URL, path);
+
+    esp_http_client_config_t cfg = {
+        .url = url,
+        .method = HTTP_METHOD_POST,
+        .timeout_ms = 4000,
+    };
+    esp_http_client_handle_t cli = esp_http_client_init(&cfg);
+    if (cli == NULL) {
+        return ESP_FAIL;
+    }
+    esp_http_client_set_post_field(cli, body, strlen(body));
+    esp_http_client_set_header(cli, "Content-Type", "application/json");
+    esp_err_t err = esp_http_client_perform(cli);
+    int status = esp_http_client_get_status_code(cli);
+    esp_http_client_cleanup(cli);
+
+    if (err != ESP_OK || status != 200) {
+        ESP_LOGW(TAG, "HTTP %s -> %d (%s)", path, status, esp_err_to_name(err));
+        return err != ESP_OK ? err : ESP_FAIL;
+    }
+    return ESP_OK;
+}
+
 static void on_ok(lv_event_t *e)
 {
     if (lv_event_get_code(e) != LV_EVENT_CLICKED) return;
 
-    esp_err_t err;
-    if (s_full_mode) {
-        err = fuel_anchor_set((float)s_liters, (float)s_odo_mi);
-        ESP_LOGI(TAG, "инициализация: %lu л в баке, %lu миль",
-                 (unsigned long)s_liters, (unsigned long)s_odo_mi);
+    /* Факт заправки уходит РОУТЕРУ — он владелец бака и калибровок.
+     * HUD больше сам не считает: только сообщает факт и читает готовое.
+     * Режимы: ADD -> +литры (full=false); CALIB/INIT -> полный бак (full=true). */
+    bool full = (s_mode != REFUEL_MODE_ADD);
+    float price = s_price > 0 ? (float)s_price / 100.0f : 0.0f;
+
+    char body[128];
+    snprintf(body, sizeof(body),
+             "{\"liters\":%.1f,\"full\":%s,\"odo_miles\":%lu,\"price\":%.2f}",
+             (float)s_liters,
+             full ? "true" : "false",
+             (unsigned long)s_odo_mi,
+             price);
+
+    /* Факт уходит РОУТЕРУ. Без роутера заправку НЕ считаем вообще:
+     * роутер — единственный владелец бака. Не доставил — нет заправки. */
+    esp_err_t err = http_post_json("/api/refuel", body);
+    if (err == ESP_OK) {
+        ESP_LOGI(TAG, "заправка отправлена роутеру: %s", body);
     } else {
-        err = fuel_anchor_refuel((float)s_liters);
-        ESP_LOGI(TAG, "заправка: +%lu л", (unsigned long)s_liters);
+        ESP_LOGW(TAG, "роутер не принял заправку (%s) — не учтена", esp_err_to_name(err));
     }
 
-    if (err != ESP_OK) {
-        ESP_LOGW(TAG, "не сохранилось: %s", esp_err_to_name(err));
+    /* Масштаб резины: если введены ОБЕ скорости — шлём роутеру,
+     * он сделает k = gps/hud (простая замена, без усреднения). */
+    if (s_hud_kmh > 0 && s_gps_kmh > 0) {
+        char speed_body[64];
+        snprintf(speed_body, sizeof(speed_body),
+                 "{\"hud\":%lu,\"gps\":%lu}",
+                 (unsigned long)s_hud_kmh, (unsigned long)s_gps_kmh);
+        esp_err_t serr = http_post_json("/api/tank/calib", speed_body);
+        ESP_LOGI(TAG, "калибровка резины: %s (%s)",
+                 speed_body, serr == ESP_OK ? "роутер принял" : "не доставлено");
     }
 
     if (s_confirm_cb) {
-        s_confirm_cb(s_full_mode, (float)s_liters, (float)s_odo_mi);
+        s_confirm_cb(s_mode, (float)s_liters, (float)s_odo_mi, price);
     }
 
     refuel_panel_hide();
@@ -345,26 +516,43 @@ esp_err_t refuel_panel_create(void)
     lv_obj_set_style_text_font(s_lbl_mode, &ui_font_BaseFont16, LV_PART_MAIN);
 
     /* ---- Поля ввода (левая колонка) ---- */
-    s_box_liters = make_field(s_panel, 30, 80, 420, 64, "ЛИТРЫ",
+    s_box_liters = make_field(s_panel, 30, 90, 420, 60, "ЛИТРЫ (залил)",
                               on_select_liters, &s_lbl_liters);
-    s_box_odo    = make_field(s_panel, 30, 152, 420, 64, "ОДОМЕТР (МИЛИ)",
+    s_box_odo    = make_field(s_panel, 30, 158, 420, 60, "ОДОМЕТР (МИЛИ)",
                               on_select_odo, &s_lbl_odo);
+    s_box_price  = make_field(s_panel, 30, 226, 420, 60, "ЦЕНА (₽/л)",
+                              on_select_price, &s_lbl_price);
 
-    /* ---- Галочка «полный бак» ---- */
-    s_btn_full = make_key(s_panel, "", 30, 224, 420, 52, COLOR_KEY, 0x000000,
-                          on_full_toggle, NULL);
-    s_lbl_full = lv_label_create(s_btn_full);
-    lv_label_set_text(s_lbl_full, "ПОЛНЫЙ БАК / ИНИЦИАЛИЗАЦИЯ");
-    lv_obj_center(s_lbl_full);
-    lv_obj_set_style_text_font(s_lbl_full, &ui_font_BaseFont16, LV_PART_MAIN);
+    /* Поля скоростей для калибровки резины (необязательны).
+     * Ввёл обе — при ГОТОВО уйдёт на роутер как k = gps/hud. */
+    s_box_hud = make_field(s_panel, 30, 294, 420, 54, "СКОРОСТЬ ПО HUD",
+                           on_select_hud_speed, &s_lbl_hud);
+    s_box_gps = make_field(s_panel, 30, 356, 420, 54, "СКОРОСТЬ ПО GPS",
+                           on_select_gps_speed, &s_lbl_gps);
+
+    /* ---- Кнопки режима: будничная заправка / калибровка / инициализация ----
+     * Вместо старой галочки «полный бак» — две явные кнопки режима. */
+    s_btn_calib = make_key(s_panel, "", 30, 416, 205, 52, COLOR_KEY, 0x000000,
+                           on_calib, NULL);
+    s_lbl_calib = lv_label_create(s_btn_calib);
+    lv_label_set_text(s_lbl_calib, "КАЛИБРОВКА");
+    lv_obj_center(s_lbl_calib);
+    lv_obj_set_style_text_font(s_lbl_calib, &ui_font_BaseFont16, LV_PART_MAIN);
+
+    s_btn_init = make_key(s_panel, "", 245, 416, 205, 52, COLOR_KEY, 0x000000,
+                          on_init, NULL);
+    s_lbl_init = lv_label_create(s_btn_init);
+    lv_label_set_text(s_lbl_init, "ИНИЦИАЛИЗАЦИЯ");
+    lv_obj_center(s_lbl_init);
+    lv_obj_set_style_text_font(s_lbl_init, &ui_font_BaseFont16, LV_PART_MAIN);
 
     /* ---- Готово / отмена ---- */
-    make_key(s_panel, "ГОТОВО", 30, 290, 200, 56, COLOR_OK, 0x00FF66, on_ok, NULL);
-    make_key(s_panel, "ОТМЕНА", 250, 290, 200, 56, COLOR_CANCEL, 0xFF5555, on_cancel, NULL);
+    make_key(s_panel, "ГОТОВО", 30, 528, 200, 56, COLOR_OK, 0x00FF66, on_ok, NULL);
+    make_key(s_panel, "ОТМЕНА", 250, 528, 200, 56, COLOR_CANCEL, 0xFF5555, on_cancel, NULL);
 
     /* ---- Цифровая клавиатура (правая колонка) ---- */
     /* 3 колонки x 4 строки */
-    const int kx0 = 500, ky0 = 80, kw = 130, kh = 68, gap = 14;
+    const int kx0 = 520, ky0 = 90, kw = 138, kh = 74, gap = 16;
     struct { const char *t; int d; lv_event_cb_t cb; } keys[12] = {
         { "1", 1, on_digit }, { "2", 2, on_digit }, { "3", 3, on_digit },
         { "4", 4, on_digit }, { "5", 5, on_digit }, { "6", 6, on_digit },
@@ -405,7 +593,8 @@ void refuel_panel_show(void)
     uint32_t odo = 0;
     s_odo_mi = fuel_anchor_get_odo(&odo) ? (uint32_t)((float)odo / MILES_TO_KM + 0.5f) : 0;
 
-    s_full_mode = false;
+    s_mode = REFUEL_MODE_ADD;   /* по умолчанию — обычная заправка */
+    s_price = 0;
     s_active = FIELD_LITERS;
     refresh();
 

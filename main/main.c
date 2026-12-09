@@ -48,6 +48,8 @@
 #include "bsp_board_extra.h"
 
 #include "wifi_manager.h"
+#include "esp_http_client.h"
+#include "cJSON.h"
 #include "hud_proto.h"
 #include "data_source.h"
 #include "hud_view.h"
@@ -204,6 +206,21 @@ static void on_zone_single(void)
  * в машину. Никакого авто-эмулятора при загрузке.
  */
 static bool ap_list_has(const wifi_ap_record_t *recs, uint16_t n, const char *ssid);
+
+/* Forward: объявлены ниже в файле. */
+static void maybe_fetch_weather(void);
+static bool clock_sync_from_internet(void);
+
+/* После подключения к интернету по клику: сверяем часы и тянем погоду. */
+static void inet_post_connect(void)
+{
+    if (!g_time_valid) {
+        ESP_LOGI(TAG, "[wifi] синхронизирую время");
+        clock_sync_from_internet();
+    }
+    maybe_fetch_weather();
+}
+
 static void wifi_toggle_task(void *arg)
 {
     (void)arg;
@@ -216,14 +233,19 @@ static void wifi_toggle_task(void *arg)
         /* Из машины — в интернет, РУЧНОЙ режим. */
         ESP_LOGI(TAG, "[wifi] из машины в интернет (ручной)");
         g_manual_internet = true;
-        wifi_ap_record_t recs[32];
+        /* static: 32 записи (~2 КБ) нельзя держать на стеке задачи. */
+        static wifi_ap_record_t recs[32];
         uint16_t n = 0;
         if (wifi_manager_scan_all(recs, 32, &n)) {
+            vTaskDelay(pdMS_TO_TICKS(3000));   /* пауза после скана: C6 */
             for (int i = 0; i < HUD_INET_NET_COUNT; i++) {
                 if (ap_list_has(recs, n, HUD_INET_NETS[i][0])) {
                     ESP_LOGI(TAG, "[wifi] подключение к \"%s\"", HUD_INET_NETS[i][0]);
-                    wifi_manager_connect_ex(HUD_INET_NETS[i][0], HUD_INET_NETS[i][1],
-                                            15000, false);
+                    esp_err_t e = wifi_manager_connect_ex(HUD_INET_NETS[i][0], HUD_INET_NETS[i][1],
+                                                          15000, false);
+                    if (e == ESP_OK) {
+                        inet_post_connect();
+                    }
                     break;
                 }
             }
@@ -233,19 +255,25 @@ static void wifi_toggle_task(void *arg)
         ESP_LOGI(TAG, "[wifi] возврат в сеть машины");
         g_manual_internet = false;
         wifi_manager_disconnect();
+        vTaskDelay(pdMS_TO_TICKS(3000));   /* пауза после disconnect */
         wifi_manager_connect_ex(HUD_DATA_SSID, HUD_DATA_PASS, 15000, true);
     } else {
         /* Никуда не подключены — идём в интернет (там погода/эмулятор). */
         ESP_LOGI(TAG, "[wifi] не подключены — иду в интернет");
         g_manual_internet = true;
-        wifi_ap_record_t recs[32];
+        static wifi_ap_record_t recs2[32];
+        wifi_ap_record_t *recs = recs2;
         uint16_t n = 0;
         if (wifi_manager_scan_all(recs, 32, &n)) {
+            vTaskDelay(pdMS_TO_TICKS(3000));   /* пауза после скана: C6 */
             for (int i = 0; i < HUD_INET_NET_COUNT; i++) {
                 if (ap_list_has(recs, n, HUD_INET_NETS[i][0])) {
                     ESP_LOGI(TAG, "[wifi] подключение к \"%s\"", HUD_INET_NETS[i][0]);
-                    wifi_manager_connect_ex(HUD_INET_NETS[i][0], HUD_INET_NETS[i][1],
-                                            15000, false);
+                    esp_err_t e = wifi_manager_connect_ex(HUD_INET_NETS[i][0], HUD_INET_NETS[i][1],
+                                                          15000, false);
+                    if (e == ESP_OK) {
+                        inet_post_connect();
+                    }
                     break;
                 }
             }
@@ -259,16 +287,26 @@ static void wifi_toggle_task(void *arg)
 static void on_wifi_click(void)
 {
     /* Не блокируем LVGL-таймер сетевыми переключениями. */
-    xTaskCreate(wifi_toggle_task, "wifi_toggle", 4096, NULL, 3, NULL);
+    xTaskCreate(wifi_toggle_task, "wifi_toggle", 6144, NULL, 3, NULL);
 }
 
-/* Клик по иконке GPS: перебрать режим точки/маршрута. */
 /* Заправка попадает в лог поездок — это ценное событие для анализа. */
-static void on_refuel_confirm(bool full, float liters, float odo_miles)
+static hud_state_t g_state;   /* объявлено до первого использования */
+static void on_refuel_confirm(refuel_mode_t mode, float liters,
+                              float odo_miles, float price)
 {
-    char buf[96];
-    if (full) {
-        snprintf(buf, sizeof(buf), "полный бак: %.0f л, одометр %.0f миль",
+    /* Цену фиксируем в состоянии — по ней считаем стоимость поездок. */
+    if (price > 0.0f) {
+        g_state.fuelPrice = price;
+        ESP_LOGI(TAG, "цена топлива из шторки: %.2f ₽/л", price);
+    }
+
+    char buf[112];
+    if (mode == REFUEL_MODE_CALIB) {
+        snprintf(buf, sizeof(buf), "калибровка полного бака: %.0f л, одометр %.0f миль",
+                 liters, odo_miles);
+    } else if (mode == REFUEL_MODE_INIT) {
+        snprintf(buf, sizeof(buf), "инициализация: в баке %.0f л, одометр %.0f миль",
                  liters, odo_miles);
     } else {
         snprintf(buf, sizeof(buf), "заправка +%.0f л", liters);
@@ -302,9 +340,6 @@ static void on_zone_double(void)
         bsp_display_unlock();
     }
 }
-
-/* Единое состояние модуля. Перенесено из CarData целиком. */
-static hud_state_t g_state;
 
 /* Свежесть данных: 3 секунды без пакетов = устарели. */
 #define DATA_STALE_MS 3000
@@ -411,13 +446,16 @@ static void apply_telemetry(hud_state_t *st, const hud_telemetry_t *tel)
     if (tel->valid_fuel_l100_window) { st->l100kmValue = tel->fuel_l100_window; st->validL100 = true; }
     if (tel->valid_gear)  { st->gearValue = tel->gear; st->gearConfidence = tel->gear_confidence; st->validGear = true; }
 
-    /* От мозга */
-    g_fuel_from_brain = tel->valid_fuel_level;
+    /* Топливо и одометр: источники правды — РОУТЕР (биты 34/35) и МОЗГ.
+     * Приоритет к якорю: любой живой авторитетный источник главнее.
+     * (Мозг после переделки перестанет слать свои odo/fuel — останется роутер.) */
+    g_fuel_from_brain = tel->valid_fuel_level || tel->valid_fuel_in_tank;
     g_odo_from_brain  = tel->valid_odo_km;
 
-    if (tel->valid_fuel_level) { st->fuelValue = tel->fuel_liters; st->validFuel = true; st->fuelDirty = true; }
-    if (tel->valid_range_km)   { st->rangeValue = tel->range_km;   st->validRange = true; st->rangeDirty = true; }
-    if (tel->valid_odo_km)     { st->odoKm = tel->odo_km;          st->validOdo = true;  st->odoDirty = true; }
+    if (tel->valid_fuel_level)    { st->fuelValue = tel->fuel_liters;    st->validFuel = true; st->fuelDirty = true; }
+    if (tel->valid_fuel_in_tank)  { st->fuelValue = tel->fuel_in_tank_l; st->validFuel = true; st->fuelDirty = true; }
+    if (tel->valid_range_km)      { st->rangeValue = tel->range_km;      st->validRange = true; st->rangeDirty = true; }
+    if (tel->valid_odo_km)        { st->odoKm = tel->odo_km;             st->validOdo = true;  st->odoDirty = true; }
     if (tel->valid_drive_mode) { st->driveMode = tel->drive_mode;  st->validDriveMode = true; }
     if (tel->valid_driving_style) { st->drivingStyle = tel->driving_style; st->validStyle = true; }
     if (tel->valid_volume)     { st->volume = tel->volume;         st->validVolume = true; }
@@ -515,19 +553,22 @@ static void sync_anchor_to_state(hud_state_t *st)
 static void sync_data_source(void)
 {
     const char *cur = wifi_manager_get_connected_ssid();
-    if (cur == NULL || cur[0] == 0) {
-        return;   /* не знаем, где мы — не трогаем */
-    }
+    bool networked = (cur != NULL && cur[0] != 0);
 
     data_source_mode_t want;
-    if (strcmp(cur, HUD_DATA_SSID) == 0) {
+    if (networked && strcmp(cur, HUD_DATA_SSID) == 0) {
+        /* Сеть машины — реальная телеметрия. */
         want = DATA_SOURCE_UDP;
-    } else if (g_manual_internet &&
+    } else if (networked && g_manual_internet &&
                (strcmp(cur, HUD_HOME_SSID) == 0 || strcmp(cur, HUD_WORK_SSID) == 0)) {
         /* Эмулятор — ТОЛЬКО по клику на иконку Wi-Fi и в доме/на работе.
          * Если мы тут без клика (C6 сам вернулся) — честная тишина UDP. */
         want = DATA_SOURCE_SYNTH;
     } else {
+        /* Всё остальное — UDP. Это ВАЖНО для повторного тапа по Wi-Fi:
+         * второй тап снимает ручной режим, сети нет (мы отключились) —
+         * эмуляция должна выключиться. Когда Fiona-net появится —
+         * cur станет "Fiona-net", а UDP уже активен, данные пойдут сами. */
         want = DATA_SOURCE_UDP;
     }
 
@@ -535,11 +576,17 @@ static void sync_data_source(void)
     if (want != s_last) {
         s_last = want;
         ESP_LOGI(TAG, "источник данных: %s (сеть \"%s\")",
-                 want == DATA_SOURCE_SYNTH ? "эмулятор" : "udp", cur);
+                 want == DATA_SOURCE_SYNTH ? "эмулятор" : "udp",
+                 networked ? cur : "(нет сети)");
         data_source_stop();
         data_source_start(want);
     }
 }
+
+/* Forward: объявлены ниже в файле. */
+/* Forward: объявлены ниже в файле. */
+static void maybe_fetch_weather(void);
+static bool clock_sync_from_internet(void);
 
 static void view_timer_cb(lv_timer_t *t)
 {
@@ -566,6 +613,29 @@ static void view_timer_cb(lv_timer_t *t)
         prev_stale = stale;
     }
 
+    /* ---- Погода: обновляем, когда экран погас и мы в интернет-сети ----
+     * Экран погас (машина стоит) -> пробуем обновить раз в 10 минут;
+     * реальный HTTP уйдёт раз в час (кэш weather_fresh). В Fiona-net
+     * не трогаем — там нет интернета. */
+    {
+        static bool s_last_off = false;
+        static int64_t s_last_weather_try_us = 0;
+        bool off = backlight_is_off();
+        int64_t now_us = esp_timer_get_time();
+        if (off && !s_last_off) {
+            s_last_weather_try_us = now_us;
+        }
+        s_last_off = off;
+        if (off && now_us - s_last_weather_try_us >= 600LL * 1000000LL) {
+            s_last_weather_try_us = now_us;
+            const char *curw = wifi_manager_get_connected_ssid();
+            bool in_car = (curw[0] != 0 && strcmp(curw, HUD_DATA_SSID) == 0);
+            if (!in_car) {
+                maybe_fetch_weather();
+            }
+        }
+    }
+
     /* ---- Состояние сети ----
      * Сеть машины (Fiona-net) -> нижний левый индикатор.
      * Домашняя/хотспот/мозг   -> верхний левый.
@@ -575,12 +645,11 @@ static void view_timer_cb(lv_timer_t *t)
     bool wifi_up = (wifi_manager_get_state() == WIFI_STATE_CONNECTED);
     bool car_net = wifi_up && (strcmp(ssid, HUD_DATA_SSID) == 0);
 
-    /* Верхний: связь с домашней сетью / интернетом / мозгом.
-     * Мозг считаем присутствующим, если пришли его поля (топливо/одометр). */
-    bool brain_present = g_fuel_from_brain || g_odo_from_brain;
-    hud_view_set_external_link((wifi_up && !car_net) || brain_present);
-
-    hud_view_tick_stale(car_net, stale);
+    /* Верхний левый (WiFi-иконка) — ТОЛЬКО наличие WiFi/интернета.
+     * Нижний левый (ESP-иконка) — связь с МОЗГОМ, 3 состояния:
+     *   не видели / данные свежие / мозг пропал-мигает. */
+    hud_view_set_external_link(wifi_up && !car_net);
+    hud_view_tick_brain(data_source_brain_seen(), data_source_get_brain_age_ms());
 
     /* Источник данных держим в соответствии с сетью. */
     sync_data_source();
@@ -1059,6 +1128,176 @@ static bool ap_list_has(const wifi_ap_record_t *recs, uint16_t n, const char *ss
 }
 
 /* ------------------------------------------------------------------------- */
+/*  Автозаправка: чек с домашнего сервера (HP) -> роутер                     */
+/* ------------------------------------------------------------------------- */
+/*
+ * Чек приходит с HP (46.32.72.79:8506). HUD — посредник:
+ *   GET /v1/fuel/latest -> version изменился -> POST /api/refuel роутеру.
+ * Роутер — владелец бака; HUD только передаёт факт, как из шторки.
+ * В машине (Fiona-net) HP недоступен — опрашиваем только в интернет-сети.
+ * Автозаправка НИКОГДА не помечает полный бак: калибровка — только
+ * ручной ввод. Чек только добавляет литры.
+ */
+
+#define AUTO_REFUEL_HP_URL    "http://46.32.72.79:8506/v1/fuel/latest"
+#define AUTO_REFUEL_POLL_MS   (10 * 60 * 1000)
+#define REFUEL_NVS_NS         "hud"
+#define REFUEL_NVS_VER        "refuel_ver"
+
+static int32_t s_refuel_seen_version = 0;
+static float   s_refuel_price_per_l  = 0.0f;
+
+static esp_err_t refuel_version_load(void)
+{
+    nvs_handle_t h;
+    if (nvs_open(REFUEL_NVS_NS, NVS_READONLY, &h) != ESP_OK) return ESP_FAIL;
+    int32_t v = 0;
+    esp_err_t e = nvs_get_i32(h, REFUEL_NVS_VER, &v);
+    if (e == ESP_OK) s_refuel_seen_version = v;
+    nvs_close(h);
+    return e;
+}
+
+static void refuel_version_save(int32_t v)
+{
+    nvs_handle_t h;
+    if (nvs_open(REFUEL_NVS_NS, NVS_READWRITE, &h) == ESP_OK) {
+        nvs_set_i32(h, REFUEL_NVS_VER, v);
+        nvs_commit(h);
+        nvs_close(h);
+    }
+}
+
+/* GET чека с HP. Возвращает ESP_OK; NOT_FOUND — свежих нет. */
+static esp_err_t refuel_fetch_latest(int32_t *out_version, float *out_liters)
+{
+    esp_http_client_config_t cfg = {
+        .url = AUTO_REFUEL_HP_URL,
+        .method = HTTP_METHOD_GET,
+        .timeout_ms = 8000,
+    };
+    esp_http_client_handle_t cli = esp_http_client_init(&cfg);
+    if (cli == NULL) return ESP_FAIL;
+
+    char resp[512] = {0};
+    esp_http_client_set_user_data(cli, resp);
+
+    esp_err_t err = esp_http_client_perform(cli);
+    int status = esp_http_client_get_status_code(cli);
+    esp_http_client_cleanup(cli);
+
+    if (err != ESP_OK || status != 200) {
+        ESP_LOGW(TAG, "[refuel] HP ответил %d (%s)", status, esp_err_to_name(err));
+        return ESP_FAIL;
+    }
+
+    cJSON *root = cJSON_Parse(resp);
+    if (root == NULL) {
+        ESP_LOGW(TAG, "[refuel] кривой JSON от HP");
+        return ESP_FAIL;
+    }
+
+    cJSON *v   = cJSON_GetObjectItem(root, "version");
+    cJSON *e   = cJSON_GetObjectItem(root, "empty");
+    cJSON *lit = cJSON_GetObjectItem(root, "liters");
+    cJSON *p   = cJSON_GetObjectItem(root, "price_per_l");
+
+    int32_t version = cJSON_IsNumber(v) ? (int32_t)v->valuedouble : 0;
+    float liters = cJSON_IsNumber(lit) ? (float)lit->valuedouble : 0.0f;
+    float price  = cJSON_IsNumber(p)  ? (float)p->valuedouble  : 0.0f;
+    bool empty = cJSON_IsTrue(e) == 1;
+    cJSON_Delete(root);
+
+    if (empty || version <= 0 || liters <= 0.0f) {
+        ESP_LOGI(TAG, "[refuel] свежих чеков нет (version=%ld)", (long)version);
+        return ESP_ERR_NOT_FOUND;
+    }
+
+    *out_version = version;
+    *out_liters  = liters;
+    if (price > 0.0f) s_refuel_price_per_l = price;
+    ESP_LOGI(TAG, "[refuel] чек: version=%ld liters=%.2f price=%.2f",
+             (long)version, liters, price);
+    return ESP_OK;
+}
+
+static esp_err_t refuel_post_to_router(const char *body)
+{
+    esp_http_client_config_t cfg = {
+        .url = "http://192.168.4.1/api/refuel",
+        .method = HTTP_METHOD_POST,
+        .timeout_ms = 4000,
+    };
+    esp_http_client_handle_t cli = esp_http_client_init(&cfg);
+    if (cli == NULL) return ESP_FAIL;
+    esp_http_client_set_post_field(cli, body, strlen(body));
+    esp_http_client_set_header(cli, "Content-Type", "application/json");
+    esp_err_t err = esp_http_client_perform(cli);
+    int status = esp_http_client_get_status_code(cli);
+    esp_http_client_cleanup(cli);
+
+    if (err != ESP_OK || status != 200) {
+        ESP_LOGW(TAG, "[refuel] роутер: %d (%s)", status, esp_err_to_name(err));
+        return err != ESP_OK ? err : ESP_FAIL;
+    }
+    return ESP_OK;
+}
+
+static void refuel_check_apply(void)
+{
+    int32_t version = 0;
+    float liters = 0.0f;
+    if (refuel_fetch_latest(&version, &liters) != ESP_OK) {
+        return;
+    }
+
+    if (s_refuel_seen_version == version) {
+        ESP_LOGI(TAG, "[refuel] version %ld уже обработан — пропуск", (long)version);
+        return;
+    }
+
+    char body[96];
+    snprintf(body, sizeof(body),
+             "{\"liters\":%.2f,\"full\":false,\"odo_miles\":0,\"price\":0}",
+             liters);
+
+    esp_err_t err = refuel_post_to_router(body);
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "[refuel] роутер недоступен — чек %ld не применён, жду",
+                 (long)version);
+        return;   /* version НЕ сохраняем: догоним в следующий цикл */
+    }
+
+    refuel_version_save(version);
+    s_refuel_seen_version = version;
+    if (s_refuel_price_per_l > 0.0f) {
+        g_state.fuelPrice = s_refuel_price_per_l;
+        ESP_LOGI(TAG, "[refuel] цена топлива: %.2f ₽/л", s_refuel_price_per_l);
+    }
+    char ev[96];
+    snprintf(ev, sizeof(ev), "автозаправка по чеку +%.2f л", liters);
+    triplog_event(ev);
+    ESP_LOGI(TAG, "[refuel] заправка %.2f л передана роутеру (version %ld)",
+             liters, (long)version);
+}
+
+void refuel_task(void *arg)
+{
+    (void)arg;
+    ESP_LOGI(TAG, "[refuel] задача стартовала (version=%ld)", (long)s_refuel_seen_version);
+    TickType_t last = xTaskGetTickCount();
+    while (1) {
+        vTaskDelayUntil(&last, pdMS_TO_TICKS(AUTO_REFUEL_POLL_MS));
+        const char *cur = wifi_manager_get_connected_ssid();
+        bool in_car = (cur[0] != 0 && strcmp(cur, HUD_DATA_SSID) == 0);
+        if (in_car) {
+            continue;   /* машина: HP недоступен */
+        }
+        refuel_check_apply();
+    }
+}
+
+/* ------------------------------------------------------------------------- */
 /*  Погода с оглядкой                                                         */
 /* ------------------------------------------------------------------------- */
 /*
@@ -1113,10 +1352,13 @@ static void net_boot_task(void *arg)
     for (int a = 1; a <= START_MAX_ATTEMPTS; a++) {
         ESP_LOGI(TAG, "[net] скан, попытка %d/%d", a, START_MAX_ATTEMPTS);
         scanned = wifi_manager_scan_all(recs, 32, &n);
+        /* ПАУЗА 3 сек: после любой операции с wifi/C6 перед следующим
+         * действием — иначе C6 2.3.0 отбивает connect кодом 201. */
+        vTaskDelay(pdMS_TO_TICKS(3000));
         if (scanned) {
             break;
         }
-        vTaskDelay(pdMS_TO_TICKS(5000));
+        vTaskDelay(pdMS_TO_TICKS(2000));
     }
     if (!scanned) {
         ESP_LOGW(TAG, "[net] скан не удался совсем — пробую наугад");
@@ -1151,7 +1393,7 @@ static void net_boot_task(void *arg)
          * на иконку Wi-Fi (см. on_wifi_click). */
         ESP_LOGI(TAG, "[net] возвращаюсь к сети машины");
         wifi_manager_disconnect();
-        vTaskDelay(pdMS_TO_TICKS(1500));
+        vTaskDelay(pdMS_TO_TICKS(3000));   /* пауза после wifi-операции */
         goto data_part;
     }
 
@@ -1167,12 +1409,26 @@ static void net_boot_task(void *arg)
 
         if (inet_idx >= 0) {
             const char *ssid = HUD_INET_NETS[inet_idx][0];
-            ESP_LOGI(TAG, "[net] выбираю интернет: \"%s\"", ssid);
+            const char *pass = HUD_INET_NETS[inet_idx][1];
 
-            esp_err_t err = wifi_manager_connect_ex(ssid, HUD_INET_NETS[inet_idx][1],
-                                                    15000, false);
+            esp_err_t err = ESP_ERR_TIMEOUT;
+            /* 3 попытки подключения с паузами 5 сек: C6 2.3.0 часто не
+             * берёт сеть с первого раза (голодный 201 NO_AP_FOUND). */
+            for (int attempt = 1; attempt <= 3; attempt++) {
+                ESP_LOGI(TAG, "[net] интернет: попытка %d/3 \"%s\"", attempt, ssid);
+                err = wifi_manager_connect_ex(ssid, pass, 15000, false);
+                if (err == ESP_OK) {
+                    break;
+                }
+                ESP_LOGW(TAG, "[net] \"%s\" не поддалась (%s) — повтор через 5 с",
+                         ssid, esp_err_to_name(err));
+                wifi_manager_disconnect();
+                vTaskDelay(pdMS_TO_TICKS(5000));
+            }
+            vTaskDelay(pdMS_TO_TICKS(3000));
+
             if (err != ESP_OK) {
-                ESP_LOGW(TAG, "[net] \"%s\" не поддалась: %s", ssid, esp_err_to_name(err));
+                ESP_LOGW(TAG, "[net] интернет-сеть не взялась за 3 попытки");
                 goto data_part;
             }
 
@@ -1445,6 +1701,12 @@ void app_main(void)
          * Иначе полминуты ждём сеть на старте, а её может не быть.
          */
         xTaskCreate(net_boot_task, "net_boot", 6144, NULL, 3, NULL);
+
+        /* ---- Автозаправка: чек с HP -> роутер ----
+         * Версию последнего обработанного чека держим в NVS; пропущенный
+         * номер догоним повторным GET. Опрос — раз в 10 минут. */
+        refuel_version_load();
+        xTaskCreate(refuel_task, "refuel", 6144, NULL, 2, NULL);
     }
 
     /* ---- STAGE 8: финализация ---- */

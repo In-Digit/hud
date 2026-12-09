@@ -87,6 +87,17 @@ void hud_view_set_external_link(bool linked);
  */
 void hud_view_tick_stale(bool car_net_ok, bool data_stale);
 
+/**
+ * Нижний левый индикатор — связь с МОЗГОМ (не сеть машины).
+ * 3 состояния:
+ *   - мозга не видели никогда              -> не горит;
+ *   - видели, данные свежие (age < порог)  -> горит ровно;
+ *   - видели, но данные мозга пропали      -> мигает 1 Гц.
+ * @param brain_seen  видели ли мозг хоть раз
+ * @param brain_age_ms  возраст последнего пакета мозга (0 = не видели)
+ */
+void hud_view_tick_brain(bool brain_seen, uint32_t brain_age_ms);
+
 #ifdef __cplusplus
 }
 #endif

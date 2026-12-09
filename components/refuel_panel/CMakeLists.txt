@@ -5,4 +5,5 @@ idf_component_register(
         gui
         fuel_anchor
         lvgl__lvgl
+        esp_http_client
 )

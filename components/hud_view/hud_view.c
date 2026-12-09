@@ -248,7 +248,9 @@ void hud_view_tick_stale(bool car_net_ok, bool data_stale)
         return;
     }
 
-    /* Нет сети машины вообще — индикатор не горит: показывать нечего. */
+    /* УСТАРЕЛО: нижний индикатор теперь отдан мозгу (hud_view_tick_brain).
+     * Здесь оставляем прошлую логику ТОЛЬКО как запасной вариант,
+     * чтобы не сломать старый вид, если мозг ещё не вызывал tick_brain. */
     if (!car_net_ok) {
         fiona_set_image_esp(false);
         s_blink_acc_ms = 0;
@@ -257,15 +259,44 @@ void hud_view_tick_stale(bool car_net_ok, bool data_stale)
     }
 
     if (!data_stale) {
-        /* Сеть есть, данные идут — горит ровно. */
         fiona_set_image_esp(true);
         s_blink_acc_ms = 0;
         s_blink_state  = false;
         return;
     }
 
-    /* Сеть есть, данных нет — мигаем. Видно и днём, и ночью. */
-    s_blink_acc_ms += 100;   /* шаг таймера */
+    s_blink_acc_ms += 100;
+    if (s_blink_acc_ms >= BLINK_PERIOD_MS) {
+        s_blink_acc_ms = 0;
+        s_blink_state = !s_blink_state;
+    }
+    fiona_set_image_esp(s_blink_state);
+}
+
+void hud_view_tick_brain(bool brain_seen, uint32_t brain_age_ms)
+{
+    if (!s_inited) {
+        return;
+    }
+
+    /* Не видели мозг вообще — индикатор не горит. */
+    if (!brain_seen || brain_age_ms == 0 || brain_age_ms == 0xFFFFFFFF) {
+        fiona_set_image_esp(false);
+        s_blink_acc_ms = 0;
+        s_blink_state  = false;
+        return;
+    }
+
+    /* Данные мозга свежие (< 3 сек) — горит ровно. */
+    if (brain_age_ms < 3000) {
+        fiona_set_image_esp(true);
+        s_blink_acc_ms = 0;
+        s_blink_state  = false;
+        return;
+    }
+
+    /* Мозг был, но пропал — мигаем. */
+    s_blink_acc_ms += 100;
     if (s_blink_acc_ms >= BLINK_PERIOD_MS) {
         s_blink_acc_ms = 0;
         s_blink_state = !s_blink_state;
@@ -288,7 +319,9 @@ void hud_view_update(const hud_state_t *st)
         time_t now = time(NULL);
         struct tm tm_now;
         localtime_r(&now, &tm_now);
-        snprintf(buf, sizeof(buf), "%02d:%02d:%02d",
+        /* Формат ДД:ММ:ГГ-ЧЧ:ММ:СС (год = 2 цифры). */
+        snprintf(buf, sizeof(buf), "%02d:%02d:%02d-%02d:%02d:%02d",
+                 tm_now.tm_mday, tm_now.tm_mon + 1, tm_now.tm_year % 100,
                  tm_now.tm_hour, tm_now.tm_min, tm_now.tm_sec);
     } else {
         snprintf(buf, sizeof(buf), "--:--:--");
@@ -319,11 +352,17 @@ void hud_view_update(const hud_state_t *st)
      *   fiona_set_instant_fuel_text(uint8_t) — л/ч × 10 (внутри /10.0f).
      * Именно так это вызывал дашборд.
      */
+    /* л/ч и л/100 обновляются РАЗДЕЛЬНО, каждый по своему флагу.
+     * Раньше л/100 жил внутри validLph — если треба л/ч была невалидна,
+     * л/100 вообще не рисовался. */
     if (st->validLph) {
         uint8_t lph_int = (uint8_t)(st->lphValue + 0.5f);
         if (lph_int > 30) lph_int = 30;
         fiona_set_instant_fuel(lph_int);
+        fiona_set_instant_fuel_digit_color(hud_color_lph(st));
+    }
 
+    {
         uint8_t lph_x10 = (uint8_t)(st->lphValue * 10.0f + 0.5f);
         uint8_t l100 = 0;
         if (st->validL100) {
@@ -331,7 +370,6 @@ void hud_view_update(const hud_state_t *st)
             if (l100 > 99) l100 = 99;
         }
         fiona_set_instant_fuel_text(lph_x10, l100);
-        fiona_set_instant_fuel_digit_color(hud_color_lph(st));
     }
 
     /* ---- Топливо (поток мозга) ---- */

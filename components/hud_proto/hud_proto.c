@@ -45,6 +45,8 @@ static const field_desc_t s_gw_fields[] = {
     {17, 1, FT_U8 },  /* l100_avg       */
     {32, 8, FT_U64},  /* fuel_consumed  */
     {33, 8, FT_U64},  /* distance_m     */
+    {34, 4, FT_U32},  /* odo_km         */
+    {35, 2, FT_U16},  /* fuel_in_tank (×0.1 л) */
 };
 
 /* Карта потока мозга (src 0x01) — см. STREAM_MAP в core/protocol.py. */
@@ -227,6 +229,20 @@ static void apply_gateway(hud_telemetry_t *t, uint8_t bit, const uint8_t *p)
     case 33:
         t->distance_m = rd_u64(p);
         break;
+    case 34: {
+        uint32_t v = rd_u32(p);
+        if (v != 0xFFFFFFFFu) { t->odo_km = v; t->valid_odo_km = true; }
+        else t->valid_odo_km = false;
+        break;
+    }
+    case 35: {
+        uint16_t v = rd_u16(p);
+        if (v != HUD_SENTINEL_U16) { t->fuel_in_tank_l = v / 10.0f; t->valid_fuel_in_tank = true; }
+        else t->valid_fuel_in_tank = false;
+        break;
+    }
+
+        break;
     default:
         break;
     }
@@ -290,6 +306,20 @@ static void apply_brain(hud_telemetry_t *t, uint8_t bit, const uint8_t *p)
         break;
     case 33:
         t->distance_m = rd_u64(p);
+        break;
+    case 34: {
+        uint32_t v = rd_u32(p);
+        if (v != 0xFFFFFFFFu) { t->odo_km = v; t->valid_odo_km = true; }
+        else t->valid_odo_km = false;
+        break;
+    }
+    case 35: {
+        uint16_t v = rd_u16(p);
+        if (v != HUD_SENTINEL_U16) { t->fuel_in_tank_l = v / 10.0f; t->valid_fuel_in_tank = true; }
+        else t->valid_fuel_in_tank = false;
+        break;
+    }
+
         break;
     default:
         break;  /* климат/навигация/цены пока не нужны HUD */

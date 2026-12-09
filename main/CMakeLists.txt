@@ -25,6 +25,8 @@ idf_component_register(
         fatigue
         location
         weather
+        esp_http_client
+        json
         triplog
         data_source
         lvgl__lvgl

@@ -8,6 +8,7 @@
 #   ./bootlog.sh /dev/ttyACM1       # другой порт
 #   ./bootlog.sh /dev/ttyACM0 60    # 60 секунд
 #   ./bootlog.sh --no-flash         # только снять лог, без прошивки
+#   ./bootlog.sh /dev/ttyACM0 --no-flash 40   # --no-flash можно в любом месте
 #
 set -u
 
@@ -15,13 +16,17 @@ HUD_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$HUD_DIR"
 
 FLASH=1
-if [ "${1:-}" = "--no-flash" ]; then
-    FLASH=0
-    shift
-fi
-
-PORT="${1:-/dev/ttyACM0}"
-DURATION="${2:-30}"
+PORT=""
+DURATION=""
+for a in "$@"; do
+    case "$a" in
+        --no-flash) FLASH=0 ;;
+        /dev/tty*)  PORT="$a" ;;
+        [0-9]*)     DURATION="$a" ;;
+    esac
+done
+PORT="${PORT:-/dev/ttyACM0}"
+DURATION="${DURATION:-30}"
 
 export IDF_TOOLS_PATH="$HUD_DIR/.toolchain/esp-tools"
 . "$HUD_DIR/.toolchain/esp-idf-5.5/export.sh" > "$HUD_DIR/.build-logs/export.log" 2>&1

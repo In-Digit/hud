@@ -11,6 +11,7 @@
 
 #include "esp_log.h"
 #include "esp_timer.h"
+#include <time.h>
 #include "esp_http_client.h"
 #include "cJSON.h"
 #include "nvs.h"
@@ -46,9 +47,15 @@ static void cache_load(void)
     size_t len = sizeof(s_w);
     if (nvs_open(NVS_NS, NVS_READONLY, &h) == ESP_OK) {
         if (nvs_get_blob(h, NVS_KEY, &s_w, &len) == ESP_OK && len == sizeof(s_w)) {
-            ESP_LOGI(TAG, "кэш: %d°, код %d (возраст %lld мин)",
-                     s_w.temp_c, s_w.code,
-                     (long long)((esp_timer_get_time() - s_w.fetched_us) / 60000000LL));
+            /* ВАЖНО: valid=false после загрузки. cached данные есть, но на
+             * экране их показывать нельзя, пока не перезапросим и не
+             * подтвердим, что они актуальные. Ранее fetched_us хранил аптайм
+             * — после перезагрузки возраст «0 минут» и кэш казался свежим
+             * вечно (погода стояла днями). Теперь: valid=false -> 
+             * weather_fresh()=false -> первый же выход в сеть перезапросит. */
+            s_w.valid = false;
+            ESP_LOGI(TAG, "кэш: %d° (старый) — не показываю, пока не обновлю",
+                     s_w.temp_c);
         } else {
             memset(&s_w, 0, sizeof(s_w));
         }
@@ -220,6 +227,7 @@ esp_err_t weather_fetch(double lat, double lon)
 
     w.valid = true;
     w.fetched_us = esp_timer_get_time();
+    w.fetched_epoch = (int64_t)time(NULL);
     s_w = w;
     cache_save();
 
@@ -236,8 +244,15 @@ bool weather_fresh(uint32_t max_age_sec)
     if (!s_w.valid) {
         return false;
     }
-    int64_t age_us = esp_timer_get_time() - s_w.fetched_us;
-    return age_us <= (int64_t)max_age_sec * 1000000LL;
+    /* Нет реальной метки (старый формат/часы не шли) — не считаем свежими. */
+    if (s_w.fetched_epoch <= 0) {
+        return false;
+    }
+    int64_t now_epoch = (int64_t)time(NULL);
+    if (now_epoch <= 0) {
+        return false;
+    }
+    return (now_epoch - s_w.fetched_epoch) <= (int64_t)max_age_sec;
 }
 
 void weather_text(char *buf, size_t len)
@@ -246,7 +261,7 @@ void weather_text(char *buf, size_t len)
         return;
     }
     if (!s_w.valid) {
-        snprintf(buf, len, "погода ?");
+        snprintf(buf, len, "новостей о погоде нет");
         return;
     }
 
@@ -260,7 +275,7 @@ void weather_text(char *buf, size_t len)
         snprintf(buf, len, "%+d°%s, %s%s",
                  s_w.temp_c, "", code_text(s_w.code), wind);
     } else {
-        snprintf(buf, len, "%+d…%+d°, %s%s",
+        snprintf(buf, len, "%+d..%+d°, %s%s",
                  s_w.tmin_c, s_w.tmax_c, code_text(s_w.code), wind);
     }
 

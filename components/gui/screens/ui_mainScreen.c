@@ -1341,10 +1341,14 @@ void ui_mainScreen_screen_init(void) {
     lv_obj_set_style_text_opa(ui_LabelTaho, 255, LV_PART_MAIN);
     lv_obj_set_style_text_font(ui_LabelTaho, &ui_font_SSaverFont, LV_PART_MAIN);
 
-    // Метка часов
+    // Метка часов: вся ширина экрана, текст по центру. Так строка
+    // "00:00:00" и "ДД:ММ:ГГ-ЧЧ:ММ:СС" центрируются одинаково — короткая
+    // и длинная не «уезжают» вправо.
     ui_LabelTime = lv_label_create(ui_mainScreen);
-    lv_obj_set_pos(ui_LabelTime, 450, 5);
+    lv_obj_set_pos(ui_LabelTime, 0, 5);
+    lv_obj_set_width(ui_LabelTime, 1024);
     lv_label_set_text(ui_LabelTime, "00:00:00");
+    lv_obj_set_style_text_align(ui_LabelTime, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
     lv_obj_remove_flag(ui_LabelTime,
                        LV_OBJ_FLAG_PRESS_LOCK | LV_OBJ_FLAG_CLICK_FOCUSABLE | LV_OBJ_FLAG_GESTURE_BUBBLE |
                        LV_OBJ_FLAG_SNAPPABLE);

@@ -443,7 +443,10 @@ esp_err_t wifi_manager_connect_ex(const char *ssid, const char *password,
     wifi_config_t wcfg = {0};
     snprintf((char *)wcfg.sta.ssid, sizeof(wcfg.sta.ssid), "%s", ssid);
     snprintf((char *)wcfg.sta.password, sizeof(wcfg.sta.password), "%s", password);
-    wcfg.sta.threshold.authmode = WIFI_AUTH_WPA2_PSK;
+    /* Порог шифрования — «любая»: собственный выбор C6. Жёсткий WPA2-PSK
+     * заставлял C6 2.3.0 давать reason=201 (NO_AP_FOUND), даже если сеть
+     * видна и совместима — особенно на WPA/WPA2/WPA3-mixed. */
+    wcfg.sta.threshold.authmode = WIFI_AUTH_OPEN;
 
     lock();
     snprintf(s_ssid, sizeof(s_ssid), "%s", ssid);
@@ -470,6 +473,10 @@ esp_err_t wifi_manager_connect_ex(const char *ssid, const char *password,
     }
 
     set_state(WIFI_STATE_CONNECTING, "esp_wifi_connect");
+
+    /* Пауза после конфигурации и старта: C6 2.3.0 иначе сразу бывает
+     * NO_AP_FOUND, ещё не успев перестроиться под новую сеть. */
+    vTaskDelay(pdMS_TO_TICKS(3000));
 
     /* Если STA_START уже был, обработчик не позовёт connect — зовём сами. */
     err = esp_wifi_connect();
