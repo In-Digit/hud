@@ -183,6 +183,10 @@ void fiona_set_day_odo_text(const char * text);
 void fiona_set_info_left(const char * text);
 void fiona_set_info_right(const char * text);
 
+/* Многострочные инфополя: 9 строк, каждому значению своя (0..8). */
+void fiona_set_info_left_line(int idx, const char *text);
+void fiona_set_info_right_line(int idx, const char *text);
+
 void fiona_set_image_speed(bool visible);
 void fiona_set_image_wifi(bool active);
 void fiona_set_image_gps(bool active);
