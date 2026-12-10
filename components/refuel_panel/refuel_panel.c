@@ -34,7 +34,6 @@
 #include "lvgl.h"
 
 #include "gui_assets.h"
-#include "fuel_anchor.h"
 #include "esp_http_client.h"
 #include "udp_cmd.h"
 
@@ -581,12 +580,10 @@ void refuel_panel_show(void)
         return;
     }
 
-    /* Начальные значения из якоря, если он есть. */
-    float cur = 0.0f;
-    s_liters = fuel_anchor_get_liters(&cur) ? (uint32_t)(cur + 0.5f) : 0;
-
-    uint32_t odo = 0;
-    s_odo_mi = fuel_anchor_get_odo(&odo) ? (uint32_t)((float)odo / MILES_TO_KM + 0.5f) : 0;
+    /* Поля ввода начинаем с нуля: в режиме «заправка» вводится СКОЛЬКО
+     * ЗАЛИЛ, а не текущий остаток. Остаток знает роутер — он и покажет. */
+    s_liters = 0;
+    s_odo_mi = 0;
 
     s_mode = REFUEL_MODE_ADD;   /* по умолчанию — обычная заправка */
     s_price = 0;

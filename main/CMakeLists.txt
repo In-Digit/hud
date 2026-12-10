@@ -15,7 +15,6 @@ idf_component_register(
         logger
         hud_state
         ui_config
-        fuel_anchor
         refuel_panel
         sound
         drive_state

@@ -61,7 +61,6 @@
 #include "logger.h"
 #include "hud_state.h"
 #include "ui_config.h"
-#include "fuel_anchor.h"
 #include "refuel_panel.h"
 #include "udp_cmd.h"
 #include "gui_assets.h"
@@ -359,6 +358,17 @@ static void on_zone_double(void)
 static bool g_fuel_from_brain = false;
 static bool g_odo_from_brain  = false;
 
+/* Последнее ИЗВЕСТНОЕ значение бака/одометра от внешнего источника (роутер
+ * или мозг) + время. Нужно потому, что пакет приходит раз в 250 мс, а тикер
+ * крутится 100 мс: если брать «есть ли поле В ЭТОМ тике», то в промежутках
+ * значение перебивалось якорем (бак мигал: появился и исчез). */
+#define EXT_FUEL_TTL_MS   5000   /* считаем значение живым 5 секунд */
+
+static float    g_ext_fuel_l     = 0.0f;
+static int64_t  g_ext_fuel_us    = 0;
+static uint32_t g_ext_odo_km     = 0;
+static int64_t  g_ext_odo_us     = 0;
+
 static lv_obj_t *make_row(lv_obj_t *parent, const char *name)
 {
     lv_obj_t *row = lv_obj_create(parent);
@@ -462,6 +472,19 @@ static void apply_telemetry(hud_state_t *st, const hud_telemetry_t *tel)
     g_fuel_from_brain = tel->valid_fuel_level || tel->valid_fuel_in_tank;
     g_odo_from_brain  = tel->valid_odo_km;
 
+    /* Запоминаем последнее известное — оно живёт дольше одного пакета. */
+    if (tel->valid_fuel_in_tank) {
+        g_ext_fuel_l  = tel->fuel_in_tank_l;
+        g_ext_fuel_us = esp_timer_get_time();
+    } else if (tel->valid_fuel_level) {
+        g_ext_fuel_l  = tel->fuel_liters;
+        g_ext_fuel_us = esp_timer_get_time();
+    }
+    if (tel->valid_odo_km) {
+        g_ext_odo_km = tel->odo_km;
+        g_ext_odo_us = esp_timer_get_time();
+    }
+
     if (tel->valid_fuel_level)    { st->fuelValue = tel->fuel_liters;    st->validFuel = true; st->fuelDirty = true; }
     if (tel->valid_fuel_in_tank)  { st->fuelValue = tel->fuel_in_tank_l; st->validFuel = true; st->fuelDirty = true; }
     if (tel->valid_range_km)      { st->rangeValue = tel->range_km;      st->validRange = true; st->rangeDirty = true; }
@@ -474,9 +497,6 @@ static void apply_telemetry(hud_state_t *st, const hud_telemetry_t *tel)
     /* Счётчики и служебное */
     st->fuelConsumedMl = tel->fuel_consumed_ml;
     st->distanceM      = tel->distance_m;
-
-    /* Якорь топлива: пересчёт от монотонных счётчиков шлюза. */
-    fuel_anchor_update(tel->fuel_consumed_ml, tel->distance_m);
 
     /* ---- Состояние движения: мотор, аварии, режимы ---- */
     {
@@ -510,33 +530,38 @@ static void apply_telemetry(hud_state_t *st, const hud_telemetry_t *tel)
  *
  * Приоритет: мозг ГЛАВНЫЙ. Якорь подставляем только если поля мозга нет.
  */
-static void sync_anchor_to_state(hud_state_t *st)
+/**
+ * Топливо и одометр — ТОЛЬКО от роутера (или мозга, если он есть).
+ *
+ * Никакого локального счёта: математика топлива целиком в роутере, он
+ * единственный владелец бака. HUD лишь показывает последнее полученное.
+ * Нет пакета — нет данных: показываем прочерк, а не выдуманное значение.
+ * (Раньше здесь был «якорь» — пережиток времён, когда HUD считал сам;
+ *  он перебивал верные данные роутера и давал мигание бака.)
+ */
+static void sync_external_to_state(hud_state_t *st)
 {
-    /* Мозг главный. Если он прислал поле в этом цикле — не трогаем.
-     * Иначе берём из якоря. Проверяем именно «в этом цикле»,
-     * иначе после первой установки якоря состояние залипнет и новые
-     * значения из шторки не подхватятся.
-     */
-    if (!g_fuel_from_brain) {
-        float liters = 0.0f;
-        if (fuel_anchor_get_liters(&liters)) {
-            st->fuelValue = liters;
-            st->validFuel = true;
-            st->fuelDirty = true;
-        } else {
-            st->validFuel = false;
-        }
+    /* Пакет приходит раз в 250 мс, а тикер крутится 100 мс. Держим
+     * последнее известное значение, пока оно не устарело (TTL). */
+    int64_t now_us = esp_timer_get_time();
+
+    if (g_fuel_from_brain ||
+        (g_ext_fuel_us != 0 && (now_us - g_ext_fuel_us) < EXT_FUEL_TTL_MS * 1000LL)) {
+        st->fuelValue = g_ext_fuel_l;
+        st->validFuel = true;
+        st->fuelDirty = true;
+    } else {
+        /* Роутер молчит — честно «нет данных», а не ноль и не выдумка. */
+        st->validFuel = false;
     }
 
-    if (!g_odo_from_brain) {
-        uint32_t odo = 0;
-        if (fuel_anchor_get_odo(&odo)) {
-            st->odoKm = odo;
-            st->validOdo = true;
-            st->odoDirty = true;
-        } else {
-            st->validOdo = false;
-        }
+    if (g_odo_from_brain ||
+        (g_ext_odo_us != 0 && (now_us - g_ext_odo_us) < EXT_FUEL_TTL_MS * 1000LL)) {
+        st->odoKm = g_ext_odo_km;
+        st->validOdo = true;
+        st->odoDirty = true;
+    } else {
+        st->validOdo = false;
     }
 }
 
@@ -710,7 +735,7 @@ static void view_timer_cb(lv_timer_t *t)
     }
 
     /* Якорь применяем ВСЕГДА: топливо и одометр не зависят от сети. */
-    sync_anchor_to_state(&g_state);
+    sync_external_to_state(&g_state);
 
     /* ---- Запас хода ----
      * Без мозга бак считаем сами (якорь), значит и запас можем:
@@ -1550,7 +1575,6 @@ void app_main(void)
              (cfg_err == ESP_ERR_NOT_FOUND) ? "дефолты (файл создан)" : "дефолты (ошибка файла)");
 
     /* ---- Якорь топлива (NVS) ---- */
-    fuel_anchor_init();
 
     /* ---- STAGE 2: подсветка ДО дисплея ----
      * Намеренно рано: если после этого экран засветится белым/серым,
@@ -1751,14 +1775,12 @@ void app_main(void)
         vTaskDelay(pdMS_TO_TICKS(5000));
 
         /* Диагностика топлива: видно, что реально в состоянии. */
-        {
-            float liters = 0.0f;
-            bool have = fuel_anchor_get_liters(&liters);
-            const fuel_anchor_t *a = fuel_anchor_get();
-            ESP_LOGI(TAG, "fuel: anchor_valid=%d have=%d liters=%.1f | state validFuel=%d fuelValue=%.1f",
-                     (int)a->valid, (int)have, liters,
-                     (int)g_state.validFuel, g_state.fuelValue);
-        }
+        ESP_LOGI(TAG, "fuel: router=%.1f (%s) | state validFuel=%d fuelValue=%.1f",
+                 g_ext_fuel_l,
+                 (g_ext_fuel_us != 0 &&
+                  (esp_timer_get_time() - g_ext_fuel_us) < EXT_FUEL_TTL_MS * 1000LL)
+                     ? "свежо" : "устарело",
+                 (int)g_state.validFuel, g_state.fuelValue);
 
         hud_telemetry_t tel;
         if (data_source_get(&tel)) {
