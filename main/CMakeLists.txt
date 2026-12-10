@@ -26,6 +26,7 @@ idf_component_register(
         location
         weather
         esp_http_client
+        udp_cmd
         json
         triplog
         data_source

@@ -63,6 +63,7 @@
 #include "ui_config.h"
 #include "fuel_anchor.h"
 #include "refuel_panel.h"
+#include "udp_cmd.h"
 #include "gui_assets.h"
 #include "esp_lvgl_port_disp.h"
 #include "backlight.h"
@@ -1221,26 +1222,10 @@ static esp_err_t refuel_fetch_latest(int32_t *out_version, float *out_liters)
     return ESP_OK;
 }
 
-static esp_err_t refuel_post_to_router(const char *body)
+/* Отправка заправки роутеру — теперь по UDP (0xBB), как и из шторки. */
+static esp_err_t refuel_post_to_router(float liters)
 {
-    esp_http_client_config_t cfg = {
-        .url = "http://192.168.4.1/api/refuel",
-        .method = HTTP_METHOD_POST,
-        .timeout_ms = 4000,
-    };
-    esp_http_client_handle_t cli = esp_http_client_init(&cfg);
-    if (cli == NULL) return ESP_FAIL;
-    esp_http_client_set_post_field(cli, body, strlen(body));
-    esp_http_client_set_header(cli, "Content-Type", "application/json");
-    esp_err_t err = esp_http_client_perform(cli);
-    int status = esp_http_client_get_status_code(cli);
-    esp_http_client_cleanup(cli);
-
-    if (err != ESP_OK || status != 200) {
-        ESP_LOGW(TAG, "[refuel] роутер: %d (%s)", status, esp_err_to_name(err));
-        return err != ESP_OK ? err : ESP_FAIL;
-    }
-    return ESP_OK;
+    return udp_cmd_refuel(liters, false, 0, s_refuel_price_per_l);
 }
 
 static void refuel_check_apply(void)
@@ -1256,12 +1241,7 @@ static void refuel_check_apply(void)
         return;
     }
 
-    char body[96];
-    snprintf(body, sizeof(body),
-             "{\"liters\":%.2f,\"full\":false,\"odo_miles\":0,\"price\":0}",
-             liters);
-
-    esp_err_t err = refuel_post_to_router(body);
+    esp_err_t err = refuel_post_to_router(liters);
     if (err != ESP_OK) {
         ESP_LOGW(TAG, "[refuel] роутер недоступен — чек %ld не применён, жду",
                  (long)version);
@@ -1701,6 +1681,11 @@ void app_main(void)
          * Иначе полминуты ждём сеть на старте, а её может не быть.
          */
         xTaskCreate(net_boot_task, "net_boot", 6144, NULL, 3, NULL);
+
+        /* ---- UDP-команды роутеру (0xBB) ----
+         * Сокет отправки не требует сети — создаём заранее, чтобы первая
+         * же заправка из шторки ушла без задержки. */
+        udp_cmd_init();
 
         /* ---- Автозаправка: чек с HP -> роутер ----
          * Версию последнего обработанного чека держим в NVS; пропущенный

@@ -36,6 +36,7 @@
 #include "gui_assets.h"
 #include "fuel_anchor.h"
 #include "esp_http_client.h"
+#include "udp_cmd.h"
 
 static const char *TAG = "REFUEL";
 
@@ -379,33 +380,27 @@ static void on_ok(lv_event_t *e)
     bool full = (s_mode != REFUEL_MODE_ADD);
     float price = s_price > 0 ? (float)s_price / 100.0f : 0.0f;
 
-    char body[128];
-    snprintf(body, sizeof(body),
-             "{\"liters\":%.1f,\"full\":%s,\"odo_miles\":%lu,\"price\":%.2f}",
-             (float)s_liters,
-             full ? "true" : "false",
-             (unsigned long)s_odo_mi,
-             price);
-
-    /* Факт уходит РОУТЕРУ. Без роутера заправку НЕ считаем вообще:
-     * роутер — единственный владелец бака. Не доставил — нет заправки. */
-    esp_err_t err = http_post_json("/api/refuel", body);
+    /* Факт уходит РОУТЕРУ по UDP (пакет 0xBB). HTTP не сработал —
+     * UDP родной канал шины, для него всё и закладывалось.
+     * Роутер — владелец бака; подтверждение придёт пакетом 0xAA
+     * (новое fuel_in_tank), а не ответом на команду. */
+    esp_err_t err = udp_cmd_refuel((float)s_liters, full,
+                                   (uint32_t)s_odo_mi, price);
     if (err == ESP_OK) {
-        ESP_LOGI(TAG, "заправка отправлена роутеру: %s", body);
+        ESP_LOGI(TAG, "заправка отправлена по UDP: %.1f л, full=%d, цена %.2f",
+                 (float)s_liters, (int)full, price);
     } else {
-        ESP_LOGW(TAG, "роутер не принял заправку (%s) — не учтена", esp_err_to_name(err));
+        ESP_LOGW(TAG, "UDP-команда не ушла (%s)", esp_err_to_name(err));
     }
 
     /* Масштаб резины: если введены ОБЕ скорости — шлём роутеру,
      * он сделает k = gps/hud (простая замена, без усреднения). */
     if (s_hud_kmh > 0 && s_gps_kmh > 0) {
-        char speed_body[64];
-        snprintf(speed_body, sizeof(speed_body),
-                 "{\"hud\":%lu,\"gps\":%lu}",
-                 (unsigned long)s_hud_kmh, (unsigned long)s_gps_kmh);
-        esp_err_t serr = http_post_json("/api/tank/calib", speed_body);
-        ESP_LOGI(TAG, "калибровка резины: %s (%s)",
-                 speed_body, serr == ESP_OK ? "роутер принял" : "не доставлено");
+        esp_err_t serr = udp_cmd_tire_calib((uint16_t)s_hud_kmh,
+                                            (uint16_t)s_gps_kmh);
+        ESP_LOGI(TAG, "калибровка резины по UDP: hud=%lu gps=%lu (%s)",
+                 (unsigned long)s_hud_kmh, (unsigned long)s_gps_kmh,
+                 serr == ESP_OK ? "отправлено" : "не ушло");
     }
 
     if (s_confirm_cb) {

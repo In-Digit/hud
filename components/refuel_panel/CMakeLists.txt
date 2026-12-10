@@ -6,4 +6,5 @@ idf_component_register(
         fuel_anchor
         lvgl__lvgl
         esp_http_client
+        udp_cmd
 )
