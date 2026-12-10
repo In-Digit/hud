@@ -12,6 +12,10 @@
 
 #include "lvgl.h"
 
+/* Инфополя: 9 строк каждое, каждому выводимому значению — своя строка. */
+#define FIONA_INFO_LINES    9
+#define FIONA_INFO_LINE_H   21
+
 #ifdef __cplusplus
 extern "C" {
 #endif

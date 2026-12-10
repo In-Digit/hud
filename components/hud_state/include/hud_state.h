@@ -264,6 +264,10 @@ typedef struct {
     bool     validRange;
     int      rangeValue;        /* км */
 
+    /* Калибровка полного бака (флаг из пакета роутера, бит 36). */
+    bool     validCalibActive;
+    bool     calibActive;
+
     bool     validOdo;
     uint32_t odoKm;
 

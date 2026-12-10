@@ -489,6 +489,7 @@ static void apply_telemetry(hud_state_t *st, const hud_telemetry_t *tel)
     if (tel->valid_fuel_in_tank)  { st->fuelValue = tel->fuel_in_tank_l; st->validFuel = true; st->fuelDirty = true; }
     if (tel->valid_range_km)      { st->rangeValue = tel->range_km;      st->validRange = true; st->rangeDirty = true; }
     if (tel->valid_odo_km)        { st->odoKm = tel->odo_km;             st->validOdo = true;  st->odoDirty = true; }
+    if (tel->valid_calib_active)  { st->calibActive = tel->calib_active; st->validCalibActive = true; }
     if (tel->valid_drive_mode) { st->driveMode = tel->drive_mode;  st->validDriveMode = true; }
     if (tel->valid_driving_style) { st->drivingStyle = tel->driving_style; st->validStyle = true; }
     if (tel->valid_volume)     { st->volume = tel->volume;         st->validVolume = true; }
@@ -910,6 +911,12 @@ static void view_timer_cb(lv_timer_t *t)
     /* Приборка рисуется всегда: часы тикают, цифры либо свежие,
      * либо серые (цвет решают hud_color_*). */
     hud_view_update(&g_state);
+
+    /* Левое инфополе, строка 2: идёт ли калибровка полного бака.
+     * Флаг приходит в пакете 0xAA (бит 36). Нет стрима — строку не трогаем. */
+    if (g_state.validCalibActive) {
+        fiona_set_info_left_line(2, g_state.calibActive ? "Калибровка идёт" : "");
+    }
 }
 
 /* ------------------------------------------------------------------------- */

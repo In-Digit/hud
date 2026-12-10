@@ -118,9 +118,12 @@ typedef struct {
     bool     valid_odo_km;
     uint32_t odo_km;
 
-    /* --- От шлюза (биты 34/35) --- */
+    /* --- От шлюза (биты 34/35/36) --- */
     bool     valid_fuel_in_tank;
     float    fuel_in_tank_l;    /* остаток в баке, л (×0.1) */
+
+    bool     valid_calib_active;
+    bool     calib_active;      /* идёт калибровка полного бака */
 
     bool     valid_drive_mode;
     uint8_t  drive_mode;

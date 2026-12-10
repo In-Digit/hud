@@ -391,14 +391,23 @@ void hud_view_update(const hud_state_t *st)
      */
     fiona_set_image_wifi(s_link_external);
 
-    /* ---- Инфо-панели ---- */
+    /* ---- Инфо-панели: у каждого значения СВОЯ строка ----
+     * Строка 0 слева  — запас хода
+     * Строка 1 слева  — уровень шума
+     * Строка 2 слева  — калибровка идёт
+     * Остальные — резерв, добавляются по мере появления. */
     if (st->validRange) {
         snprintf(buf, sizeof(buf), "Запас %d км", st->rangeValue);
-        fiona_set_info_left(buf);
+        fiona_set_info_left_line(0, buf);
+    } else {
+        fiona_set_info_left_line(0, "");
     }
+
     if (st->validDriveMode) {
         static const char *modes[] = { "Город", "Трасса", "Спорт", "Эконом" };
         snprintf(buf, sizeof(buf), "%s", modes[st->driveMode & 3]);
-        fiona_set_info_right(buf);
+        fiona_set_info_right_line(0, buf);
+    } else {
+        fiona_set_info_right_line(0, "");
     }
 }

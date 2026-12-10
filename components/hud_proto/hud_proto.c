@@ -47,6 +47,7 @@ static const field_desc_t s_gw_fields[] = {
     {33, 8, FT_U64},  /* distance_m     */
     {34, 4, FT_U32},  /* odo_km         */
     {35, 2, FT_U16},  /* fuel_in_tank (×0.1 л) */
+    {36, 1, FT_U8 },  /* calib_active    */
 };
 
 /* Карта потока мозга (src 0x01) — см. STREAM_MAP в core/protocol.py. */
@@ -241,6 +242,12 @@ static void apply_gateway(hud_telemetry_t *t, uint8_t bit, const uint8_t *p)
         else t->valid_fuel_in_tank = false;
         break;
     }
+    case 36: {
+        uint8_t v = p[0];
+        if (v != HUD_SENTINEL_U8) { t->calib_active = (v != 0); t->valid_calib_active = true; }
+        else t->valid_calib_active = false;
+        break;
+    }
 
         break;
     default:
@@ -317,6 +324,12 @@ static void apply_brain(hud_telemetry_t *t, uint8_t bit, const uint8_t *p)
         uint16_t v = rd_u16(p);
         if (v != HUD_SENTINEL_U16) { t->fuel_in_tank_l = v / 10.0f; t->valid_fuel_in_tank = true; }
         else t->valid_fuel_in_tank = false;
+        break;
+    }
+    case 36: {
+        uint8_t v = p[0];
+        if (v != HUD_SENTINEL_U8) { t->calib_active = (v != 0); t->valid_calib_active = true; }
+        else t->valid_calib_active = false;
         break;
     }
 

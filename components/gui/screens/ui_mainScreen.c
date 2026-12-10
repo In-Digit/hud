@@ -44,6 +44,10 @@ lv_obj_t * ui_LabelDeyOdo = NULL;
 lv_obj_t * ui_LabelInfoLeft = NULL;
 lv_obj_t * ui_LabelInfoRight = NULL;
 
+/* Многострочные инфополя: 9 строк каждое, каждому значению своя. */
+lv_obj_t * ui_InfoLeft[FIONA_INFO_LINES];
+lv_obj_t * ui_InfoRight[FIONA_INFO_LINES];
+
 lv_obj_t * ui_ImageSpeed = NULL;
 lv_obj_t * ui_ImageWiFi = NULL;
 lv_obj_t * ui_ImageGPS = NULL;
@@ -942,11 +946,21 @@ void fiona_set_day_odo_text(const char * text) {
 }
 
 void fiona_set_info_left(const char * text) {
-    if (ui_LabelInfoLeft) lv_label_set_text(ui_LabelInfoLeft, text);
+    fiona_set_info_left_line(0, text);
+}
+
+void fiona_set_info_left_line(int idx, const char *text) {
+    if (idx < 0 || idx >= FIONA_INFO_LINES) return;
+    if (ui_InfoLeft[idx]) lv_label_set_text(ui_InfoLeft[idx], text ? text : "");
 }
 
 void fiona_set_info_right(const char * text) {
-    if (ui_LabelInfoRight) lv_label_set_text(ui_LabelInfoRight, text);
+    fiona_set_info_right_line(0, text);
+}
+
+void fiona_set_info_right_line(int idx, const char *text) {
+    if (idx < 0 || idx >= FIONA_INFO_LINES) return;
+    if (ui_InfoRight[idx]) lv_label_set_text(ui_InfoRight[idx], text ? text : "");
 }
 
 // ========== ФУНКЦИИ УПРАВЛЕНИЯ ИЗОБРАЖЕНИЯМИ ==========
@@ -1393,27 +1407,27 @@ void ui_mainScreen_screen_init(void) {
     lv_obj_set_style_text_color(ui_LabelDeyOdo, lv_color_hex(0x2196F3), LV_PART_MAIN);
     lv_obj_set_style_text_font(ui_LabelDeyOdo, &ui_font_BaseFont, LV_PART_MAIN);
 
-    // Информационный блок слева
-    ui_LabelInfoLeft = lv_label_create(ui_mainScreen);
-    lv_obj_set_pos(ui_LabelInfoLeft, 17, 110);
-    lv_obj_set_width(ui_LabelInfoLeft, 345);
-    lv_obj_set_height(ui_LabelInfoLeft, 190);
-    lv_label_set_text(ui_LabelInfoLeft, " ");
-    lv_obj_set_style_text_color(ui_LabelInfoLeft, lv_color_hex(0x2196F3), LV_PART_MAIN);
-    lv_obj_set_style_text_align(ui_LabelInfoLeft, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN);
-    lv_obj_set_style_text_font(ui_LabelInfoLeft, &ui_font_BaseFont20, LV_PART_MAIN);
+    // Информационный блок слева: 9 строк, каждому значению своя.
+    for (int i = 0; i < FIONA_INFO_LINES; i++) {
+        ui_InfoLeft[i] = lv_label_create(ui_mainScreen);
+        lv_obj_set_pos(ui_InfoLeft[i], 17, 110 + i * FIONA_INFO_LINE_H);
+        lv_obj_set_width(ui_InfoLeft[i], 345);
+        lv_label_set_text(ui_InfoLeft[i], "");
+        lv_obj_set_style_text_color(ui_InfoLeft[i], lv_color_hex(0x2196F3), LV_PART_MAIN);
+        lv_obj_set_style_text_font(ui_InfoLeft[i], &ui_font_BaseFont20, LV_PART_MAIN);
+    }
 
-    // Информационный блок справа
-    ui_LabelInfoRight = lv_label_create(ui_mainScreen);
-    lv_obj_set_align(ui_LabelInfoRight, LV_ALIGN_CENTER);
-    lv_obj_set_x(ui_LabelInfoRight, 321);
-    lv_obj_set_y(ui_LabelInfoRight, -100);
-    lv_obj_set_width(ui_LabelInfoRight, 345);
-    lv_obj_set_height(ui_LabelInfoRight, 190);
-    lv_label_set_text(ui_LabelInfoRight, " ");
-    lv_obj_set_style_text_color(ui_LabelInfoRight, lv_color_hex(0x2196F3), LV_PART_MAIN);
-    lv_obj_set_style_text_align(ui_LabelInfoRight, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN);
-    lv_obj_set_style_text_font(ui_LabelInfoRight, &ui_font_BaseFont20, LV_PART_MAIN);
+    // Информационный блок справа: тоже 9 строк.
+    for (int i = 0; i < FIONA_INFO_LINES; i++) {
+        ui_InfoRight[i] = lv_label_create(ui_mainScreen);
+        lv_obj_set_align(ui_InfoRight[i], LV_ALIGN_CENTER);
+        lv_obj_set_x(ui_InfoRight[i], 321);
+        lv_obj_set_y(ui_InfoRight[i], -100 + i * FIONA_INFO_LINE_H);
+        lv_obj_set_width(ui_InfoRight[i], 345);
+        lv_label_set_text(ui_InfoRight[i], "");
+        lv_obj_set_style_text_color(ui_InfoRight[i], lv_color_hex(0x2196F3), LV_PART_MAIN);
+        lv_obj_set_style_text_font(ui_InfoRight[i], &ui_font_BaseFont20, LV_PART_MAIN);
+    }
 
     // Изображение подложки спидометра
     ui_ImageSpeed = lv_image_create(ui_mainScreen);
