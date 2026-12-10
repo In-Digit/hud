@@ -22,6 +22,11 @@ static const char *TAG = "UDP_CMD";
 
 static int s_sock = -1;
 static uint8_t s_seq = 0;
+
+/* Одна отложенная команда: если сети не было — не теряем, отправим позже. */
+#define UDP_CMD_PENDING_MAX 32
+static uint8_t  s_pend_buf[UDP_CMD_PENDING_MAX];
+static size_t   s_pend_len = 0;
 static uint32_t s_sent = 0;
 static SemaphoreHandle_t s_mutex = NULL;
 
@@ -54,6 +59,18 @@ esp_err_t udp_cmd_init(void)
 /* Общая отправка готового буфера. */
 static esp_err_t send_packet(uint8_t *buf, size_t len)
 {
+    /* Без сети broadcast уйдёт в никуда (ровно это и было: команда
+     * отправлена, когда HUD отключился от роутера на переподключении).
+     * Не теряем: кладём в отложку, отправим при появлении сети. */
+    if (!udp_cmd_net_ready()) {
+        if (len <= UDP_CMD_PENDING_MAX) {
+            memcpy(s_pend_buf, buf, len);
+            s_pend_len = len;
+            ESP_LOGW(TAG, "сети нет — команда отложена (%u байт)", (unsigned)len);
+        }
+        return ESP_ERR_INVALID_STATE;
+    }
+
     if (s_sock < 0) {
         esp_err_t e = udp_cmd_init();
         if (e != ESP_OK) {
@@ -154,4 +171,56 @@ esp_err_t udp_cmd_tire_calib(uint16_t speed_hud, uint16_t speed_gps)
 uint32_t udp_cmd_get_sent_count(void)
 {
     return s_sent;
+}
+
+/* Отправить отложенную команду, если сеть появилась.
+ * Вызывать периодически (например, из тикера приборки). */
+bool udp_cmd_flush_pending(void)
+{
+    if (s_pend_len == 0) {
+        return false;
+    }
+    if (!udp_cmd_net_ready()) {
+        return false;
+    }
+
+    if (s_sock < 0) {
+        if (udp_cmd_init() != ESP_OK) {
+            return false;
+        }
+    }
+
+    struct sockaddr_in dst;
+    memset(&dst, 0, sizeof(dst));
+    dst.sin_family = AF_INET;
+    dst.sin_port = htons(UDP_CMD_PORT);
+    dst.sin_addr.s_addr = htonl(INADDR_BROADCAST);
+
+    int sent = sendto(s_sock, s_pend_buf, s_pend_len, 0,
+                      (struct sockaddr *)&dst, sizeof(dst));
+    if (sent < 0) {
+        return false;
+    }
+
+    ESP_LOGI(TAG, "отложенная команда отправлена (%u байт)", (unsigned)s_pend_len);
+    s_pend_len = 0;
+    s_sent++;
+    return true;
+}
+
+bool udp_cmd_has_pending(void)
+{
+    return s_pend_len > 0;
+}
+
+static udp_cmd_net_check_t s_net_check = NULL;
+
+void udp_cmd_set_net_check(udp_cmd_net_check_t cb)
+{
+    s_net_check = cb;
+}
+
+bool udp_cmd_net_ready(void)
+{
+    return (s_net_check != NULL) ? s_net_check() : false;
 }

@@ -79,6 +79,27 @@ esp_err_t udp_cmd_tire_calib(uint16_t speed_hud, uint16_t speed_gps);
 /** Сколько пакетов отправлено (для диагностики). */
 uint32_t udp_cmd_get_sent_count(void);
 
+/**
+ * Проверка «есть ли сеть» — регистрируется извне (main), чтобы компонент
+ * не зависел от wifi_manager. Без неё считаем, что сети нет (безопасно).
+ * @return true если есть рабочий IP и можно слать broadcast
+ */
+typedef bool (*udp_cmd_net_check_t)(void);
+void udp_cmd_set_net_check(udp_cmd_net_check_t cb);
+
+/** Готова ли сеть (через зарегистрированную проверку). */
+bool udp_cmd_net_ready(void);
+
+/**
+ * Отправить отложенную команду, если сеть появилась.
+ * Вызывать периодически (из тикера приборки).
+ * @return true если что-то отправили
+ */
+bool udp_cmd_flush_pending(void);
+
+/** Есть ли неотправленная команда в очереди. */
+bool udp_cmd_has_pending(void);
+
 #ifdef __cplusplus
 }
 #endif

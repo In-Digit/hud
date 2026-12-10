@@ -208,6 +208,15 @@ static void on_zone_single(void)
  */
 static bool ap_list_has(const wifi_ap_record_t *recs, uint16_t n, const char *ssid);
 
+/* Готова ли сеть для UDP-команд: есть рабочий IP (не 0.0.0.0). */
+static bool udp_net_ready(void)
+{
+    char ip[16] = "";
+    wifi_manager_get_ip(ip, sizeof(ip));
+    return (ip[0] != 0 && strcmp(ip, "0.0.0.0") != 0 &&
+            wifi_manager_get_state() == WIFI_STATE_CONNECTED);
+}
+
 /* Forward: объявлены ниже в файле. */
 static void maybe_fetch_weather(void);
 static bool clock_sync_from_internet(void);
@@ -870,6 +879,9 @@ static void view_timer_cb(lv_timer_t *t)
             !stale);
     }
 
+    /* Отложенная UDP-команда: сеть появилась — отправляем. */
+    udp_cmd_flush_pending();
+
     /* Приборка рисуется всегда: часы тикают, цифры либо свежие,
      * либо серые (цвет решают hud_color_*). */
     hud_view_update(&g_state);
@@ -1432,33 +1444,50 @@ static void net_boot_task(void *arg)
     }
 
 data_part:
-    /* ---- Сеть данных (шлюз машины) ---- */
-    if (net_already_in(HUD_DATA_SSID)) {
-        ESP_LOGI(TAG, "[net] машина: уже подключены");
-    } else {
-        for (int attempt = 1; attempt <= START_MAX_ATTEMPTS; attempt++) {
-            ESP_LOGI(TAG, "[net] машина: попытка %d/%d \"%s\"",
-                     attempt, START_MAX_ATTEMPTS, HUD_DATA_SSID);
-
-            if (scanned && !ap_list_has(recs, n, HUD_DATA_SSID)) {
-                ESP_LOGW(TAG, "[net] \"%s\" не в эфире по результатам скана", HUD_DATA_SSID);
-                vTaskDelay(pdMS_TO_TICKS(10000));
-                scanned = wifi_manager_scan_all(recs, 32, &n);
-                continue;
-            }
-
-            esp_err_t err = wifi_manager_connect_ex(HUD_DATA_SSID, HUD_DATA_PASS,
-                                                    15000, true);
-            if (err == ESP_OK) {
-                char ip[16];
-                wifi_manager_get_ip(ip, sizeof(ip));
-                ESP_LOGI(TAG, "[net] шлюз: ip=%s rssi=%d", ip, wifi_manager_get_rssi());
-                break;
-            }
-
-            ESP_LOGW(TAG, "[net] не удалось: %s", esp_err_to_name(err));
-            vTaskDelay(pdMS_TO_TICKS(10000));
+    /* ---- Сеть данных (шлюз машины) ----
+     * ГЛАВНОЕ ПРАВИЛО: живое соединение НЕ рвать. Было так: connect_ex
+     * возвращал таймаут на 9 мс раньше события «connected», цикл считал
+     * попытку неудачной, начинал следующую — и обрывал УЖЕ РАБОЧУЮ сеть.
+     * После этого HUD оставался без сети, и UDP-команды уходили в пустоту. */
+    for (int attempt = 1; attempt <= START_MAX_ATTEMPTS; attempt++) {
+        /* Уже в сети машины — выходим, ничего не трогаем. */
+        if (net_already_in(HUD_DATA_SSID)) {
+            char ip[16];
+            wifi_manager_get_ip(ip, sizeof(ip));
+            ESP_LOGI(TAG, "[net] машина: уже подключены (ip=%s) — не трогаю", ip);
+            break;
         }
+
+        ESP_LOGI(TAG, "[net] машина: попытка %d/%d \"%s\"",
+                 attempt, START_MAX_ATTEMPTS, HUD_DATA_SSID);
+
+        if (scanned && !ap_list_has(recs, n, HUD_DATA_SSID)) {
+            ESP_LOGW(TAG, "[net] \"%s\" не в эфире по результатам скана", HUD_DATA_SSID);
+            vTaskDelay(pdMS_TO_TICKS(10000));
+            scanned = wifi_manager_scan_all(recs, 32, &n);
+            continue;
+        }
+
+        esp_err_t err = wifi_manager_connect_ex(HUD_DATA_SSID, HUD_DATA_PASS,
+                                                15000, true);
+
+        /* Даже при ошибке проверяем факт: соединение могло состояться
+         * за миллисекунды до таймаута (гонка, видели в логе). */
+        if (err != ESP_OK && net_already_in(HUD_DATA_SSID)) {
+            ESP_LOGW(TAG, "[net] connect_ex дал %s, но сеть УЖЕ поднялась — считаю успехом",
+                     esp_err_to_name(err));
+            err = ESP_OK;
+        }
+
+        if (err == ESP_OK) {
+            char ip[16];
+            wifi_manager_get_ip(ip, sizeof(ip));
+            ESP_LOGI(TAG, "[net] шлюз: ip=%s rssi=%d", ip, wifi_manager_get_rssi());
+            break;
+        }
+
+        ESP_LOGW(TAG, "[net] не удалось: %s", esp_err_to_name(err));
+        vTaskDelay(pdMS_TO_TICKS(10000));
     }
 
     ESP_LOGI(TAG, "[net] фоновый старт завершён");
@@ -1686,6 +1715,7 @@ void app_main(void)
          * Сокет отправки не требует сети — создаём заранее, чтобы первая
          * же заправка из шторки ушла без задержки. */
         udp_cmd_init();
+        udp_cmd_set_net_check(udp_net_ready);
 
         /* ---- Автозаправка: чек с HP -> роутер ----
          * Версию последнего обработанного чека держим в NVS; пропущенный
