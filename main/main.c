@@ -182,19 +182,45 @@ static bool g_manual_internet = false;
  *   облегчённый макет — переключается двойным тапом (пока задел).
  */
 static lv_display_t *g_disp      = NULL;
-static bool          g_mirrored  = false;
 static bool          g_light_ui  = false;
+
+/* Зеркало экрана — три состояния по кругу (клик по центру):
+ *   0 NORMAL  — как есть;
+ *   1 MIRROR_Y — отражение по вертикали (текущий режим HUD);
+ *   2 MIRROR_XY — по обеим осям (то есть поворот на 180°);
+ *   дальше снова 0.
+ * Зачем: HUD под лобовое может стоять и так, и так — переключаем на месте. */
+typedef enum {
+    MIRROR_NORMAL = 0,
+    MIRROR_Y,
+    MIRROR_XY,
+    MIRROR_STATES_COUNT
+} mirror_mode_t;
+
+static mirror_mode_t g_mirror = MIRROR_NORMAL;
+
+/* Применить режим зеркала к дисплею и подсветке. */
+static void apply_mirror(void)
+{
+    bool mx = (g_mirror == MIRROR_XY);
+    bool my = (g_mirror == MIRROR_Y) || (g_mirror == MIRROR_XY);
+
+    if (g_disp != NULL) {
+        lvgl_port_disp_set_mirror(g_disp, mx, my);
+    }
+    /* В HUD (любое зеркало) яркость всегда 100%: отражение теряет свет. */
+    backlight_set_hud(g_mirror != MIRROR_NORMAL);
+
+    static const char *names[] = { "НОРМА", "зеркало Y", "зеркало X+Y (180°)" };
+    ESP_LOGI(TAG, "зеркало: %s (x=%d y=%d)", names[g_mirror], (int)mx, (int)my);
+}
 
 /* Обработчики зоны в центре. */
 static void on_zone_single(void)
 {
-    g_mirrored = !g_mirrored;
-    ESP_LOGI(TAG, "зеркало: %s", g_mirrored ? "ВКЛ (HUD)" : "ВЫКЛ");
-    if (g_disp != NULL) {
-        lvgl_port_disp_set_mirror(g_disp, false, g_mirrored);
-    }
-    /* В HUD яркость всегда 100%: отражение и так теряет свет. */
-    backlight_set_hud(g_mirrored);
+    /* По кругу: норма -> зеркало Y -> зеркало X+Y (180°) -> норма. */
+    g_mirror = (mirror_mode_t)((g_mirror + 1) % MIRROR_STATES_COUNT);
+    apply_mirror();
 }
 
 /*
@@ -1656,9 +1682,10 @@ void app_main(void)
      * Переключается одиночным кликом по зоне в центре экрана.
      * Зеркало у нас лево-право (mirror_y), поэтому передаём вторым флагом.
      */
-    ESP_LOGI(TAG, "зеркало: %s (переключение — клик по центру)",
-             g_mirrored ? "ВКЛ" : "ВЫКЛ");
-    lvgl_port_disp_set_mirror(disp, false, g_mirrored);
+    g_disp = disp;
+    ESP_LOGI(TAG, "зеркало: старт в НОРМЕ (клик по центру — по кругу: "
+                  "норма -> Y -> X+Y -> норма)");
+    apply_mirror();
 
     /* ---- Яркость и датчик освещённости ---- */
     if (backlight_init() != ESP_OK) {
