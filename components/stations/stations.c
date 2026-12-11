@@ -23,7 +23,9 @@ static const char *TAG = "STATIONS";
 
 /* Дефолтный список: первая запись из реального чека Алексея. */
 static const char *DEFAULT_STATION =
-    "АЗС 10029 — Петергоф, Астрономическая 11";
+    "АЗС 10029 - Петергоф, Астрономическая 11";
+
+static void normalize(const char *in, char *out, size_t out_len);
 
 static char s_list[STATIONS_MAX][STATIONS_ALIAS_LEN];
 static int  s_count = 0;
@@ -69,7 +71,7 @@ static void load(void)
                     char *nl = strchr(p, '\n');
                     if (nl) *nl = 0;
                     if (*p) {
-                        snprintf(s_list[s_count], STATIONS_ALIAS_LEN, "%s", p);
+                        normalize(p, s_list[s_count], STATIONS_ALIAS_LEN);
                         s_count++;
                     }
                     p = nl ? nl + 1 : NULL;
@@ -126,6 +128,26 @@ const char *stations_get(int idx)
     return out;
 }
 
+/* Привести строку к символам, которые ЕСТЬ в ui_font_BaseFont16.
+ * В шрифте только ASCII + кириллица: длинное тире, многоточие, стрелки
+ * и прочие «красивости» рисуются квадратиками. Поэтому чистим на входе. */
+static void normalize(const char *in, char *out, size_t out_len)
+{
+    size_t o = 0;
+    const unsigned char *p = (const unsigned char *)in;
+    while (*p != 0 && o + 1 < out_len) {
+        /* UTF-8: длинное тире U+2014 = E2 80 94, en dash U+2013 = E2 80 93,
+         * многоточие U+2026 = E2 80 A6. Все они в шрифте отсутствуют. */
+        if (p[0] == 0xE2 && p[1] == 0x80) {
+            out[o++] = '-';          /* заменяем на дефис */
+            p += 3;
+            continue;
+        }
+        out[o++] = (char)*p++;
+    }
+    out[o] = 0;
+}
+
 esp_err_t stations_add(const char *alias)
 {
     if (alias == NULL || alias[0] == 0) return ESP_ERR_INVALID_ARG;
@@ -145,7 +167,7 @@ esp_err_t stations_add(const char *alias)
         return ESP_ERR_NO_MEM;
     }
 
-    snprintf(s_list[s_count], STATIONS_ALIAS_LEN, "%s", alias);
+    normalize(alias, s_list[s_count], STATIONS_ALIAS_LEN);
     s_count++;
     save();
     if (s_mutex) xSemaphoreGive(s_mutex);

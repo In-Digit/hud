@@ -484,6 +484,11 @@ esp_err_t refuel_panel_create(void)
         /* ВАЖНО: всплывающий СПИСОК — отдельный объект, он НЕ наследует
          * шрифт кнопки. Без этого русские названия АЗС рисуются
          * квадратиками (шрифт списка — montserrat, без кириллицы). */
+        /* Стрелка dropdown — символ LV_SYMBOL_DOWN (U+F107), которого в
+         * шрифте проекта НЕТ (рисуется квадратиком). Ставим ASCII-символ,
+         * который точно есть. */
+        lv_dropdown_set_symbol(s_dd_station, "v");
+
         lv_obj_t *dd_list = lv_dropdown_get_list(s_dd_station);
         if (dd_list != NULL) {
             lv_obj_set_style_text_font(dd_list, &ui_font_BaseFont16, LV_PART_MAIN);
