@@ -508,7 +508,17 @@ static void service_connect_any(char *out_ssid, size_t out_len)
             }
         }
 
+        /* Проверяем ФАКТ: connect_ex мог вернуть OK по чужому событию
+         * (параллельная задача успела подключиться к другой сети). */
         if (e == ESP_OK) {
+            const char *actual = wifi_manager_get_connected_ssid();
+            if (actual[0] == 0 || strcmp(actual, ssid) != 0) {
+                ESP_LOGW(TAG, "[service] ждали \"%s\", а подключились к \"%s\" "
+                              "— не считаю успехом", ssid, actual[0] ? actual : "?");
+                wifi_manager_disconnect();
+                vTaskDelay(pdMS_TO_TICKS(2000));
+                continue;
+            }
             char ip[16] = "";
             wifi_manager_get_ip(ip, sizeof(ip));
             ESP_LOGI(TAG, "[service] подключился к \"%s\" (%s)", ssid, ip);
@@ -532,6 +542,12 @@ static void service_connect_any(char *out_ssid, size_t out_len)
             }
         }
         if (e == ESP_OK) {
+            const char *actual = wifi_manager_get_connected_ssid();
+            if (actual[0] == 0 || strcmp(actual, HUD_DATA_SSID) != 0) {
+                ESP_LOGW(TAG, "[service] ждали \"%s\", а подключились к \"%s\"",
+                         HUD_DATA_SSID, actual[0] ? actual : "?");
+                return;
+            }
             char ip[16] = "";
             wifi_manager_get_ip(ip, sizeof(ip));
             ESP_LOGI(TAG, "[service] подключился к \"%s\" (%s)",
@@ -552,7 +568,11 @@ static void service_task(void *arg)
     bool enter = (bool)(intptr_t)arg;
 
     if (enter) {
+        /* Флаг ставим ПЕРВЫМ: net_boot_task и wifi_toggle увидят его и
+         * выйдут, не мешая нам переключать сети. */
         g_service_mode = true;
+        vTaskDelay(pdMS_TO_TICKS(1000));
+
         service_pause_background(true);
         service_ui_enter();
         service_status("поиск сети...", 0xFFFF00);
@@ -1742,8 +1762,16 @@ static void net_boot_task(void *arg)
     uint16_t n = 0;
     bool scanned = false;
 
+    /* Сервисный режим (FTP) — сеть наша, не мешаем. */
+    if (g_service_mode) {
+        ESP_LOGI(TAG, "[net] сервисный режим — сетевой старт не нужен");
+        vTaskDelete(NULL);
+        return;
+    }
+
     /* ---- Скан ОДИН раз (перезапуск станции на каждый скан ломал C6) ---- */
     for (int a = 1; a <= START_MAX_ATTEMPTS; a++) {
+        if (g_service_mode) { vTaskDelete(NULL); return; }
         ESP_LOGI(TAG, "[net] скан, попытка %d/%d", a, START_MAX_ATTEMPTS);
         scanned = wifi_manager_scan_all(recs, 32, &n);
         /* ПАУЗА 3 сек: после любой операции с wifi/C6 перед следующим
@@ -1809,6 +1837,7 @@ static void net_boot_task(void *arg)
             /* 3 попытки подключения с паузами 5 сек: C6 2.3.0 часто не
              * берёт сеть с первого раза (голодный 201 NO_AP_FOUND). */
             for (int attempt = 1; attempt <= 3; attempt++) {
+                if (g_service_mode) { vTaskDelete(NULL); return; }
                 ESP_LOGI(TAG, "[net] интернет: попытка %d/3 \"%s\"", attempt, ssid);
                 err = wifi_manager_connect_ex(ssid, pass, 15000, false);
                 if (err == ESP_OK) {
@@ -1852,6 +1881,7 @@ data_part:
      * попытку неудачной, начинал следующую — и обрывал УЖЕ РАБОЧУЮ сеть.
      * После этого HUD оставался без сети, и UDP-команды уходили в пустоту. */
     for (int attempt = 1; attempt <= START_MAX_ATTEMPTS; attempt++) {
+        if (g_service_mode) { vTaskDelete(NULL); return; }
         /* Уже в сети машины — выходим, ничего не трогаем. */
         if (net_already_in(HUD_DATA_SSID)) {
             char ip[16];
