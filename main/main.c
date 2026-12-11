@@ -461,9 +461,12 @@ static void service_connect_any(char *out_ssid, size_t out_len)
     bool scanned = false;
 
     /* 1. Отключиться от текущей сети, дать стеку успокоиться. */
-    ESP_LOGI(TAG, "[service] отключаюсь от текущей сети перед сканом");
+    ESP_LOGI(TAG, "[service] отключаюсь (state=%s)",
+             wifi_manager_state_name());
     wifi_manager_disconnect();
     vTaskDelay(pdMS_TO_TICKS(3000));
+    ESP_LOGI(TAG, "[service] после отключения (state=%s)",
+             wifi_manager_state_name());
 
     /* 2. Скан (до 3 попыток). */
     for (int attempt = 1; attempt <= 3; attempt++) {
@@ -477,7 +480,8 @@ static void service_connect_any(char *out_ssid, size_t out_len)
     }
 
     if (scanned && n > 0) {
-        ESP_LOGI(TAG, "[service] скан нашёл %u сетей", (unsigned)n);
+        ESP_LOGI(TAG, "[service] скан нашёл %u сетей (state=%s)",
+                 (unsigned)n, wifi_manager_state_name());
     } else {
         /* Скан не удался — попробуем слепо по списку: connect_ex сам
          * попытается найти сеть. Лучше попытка, чем «нет сети». */
@@ -525,9 +529,10 @@ static void service_connect_any(char *out_ssid, size_t out_len)
             snprintf(out_ssid, out_len, "%s", ssid);
             return;
         }
-        ESP_LOGW(TAG, "[service] \"%s\" не поддалась: %s", ssid, esp_err_to_name(e));
+        ESP_LOGW(TAG, "[service] \"%s\" не поддалась: %s (state=%s)",
+                 ssid, esp_err_to_name(e), wifi_manager_state_name());
         wifi_manager_disconnect();
-        vTaskDelay(pdMS_TO_TICKS(2000));
+        vTaskDelay(pdMS_TO_TICKS(3000));
     }
 
     /* 4. Машинная сеть — последней (FTP работает и без интернета). */
@@ -571,7 +576,25 @@ static void service_task(void *arg)
         /* Флаг ставим ПЕРВЫМ: net_boot_task и wifi_toggle увидят его и
          * выйдут, не мешая нам переключать сети. */
         g_service_mode = true;
-        vTaskDelay(pdMS_TO_TICKS(1000));
+        ESP_LOGI(TAG, "[service] === ВХОД В СЕРВИСНЫЙ РЕЖИМ ===");
+
+        /* net_boot_task мог быть внутри connect_ex (таймаут 15 с) — ждём,
+         * пока он закончит и отпустит станцию. Активно отключаемся, чтобы
+         * его попытка не «выиграла» гонку. */
+        for (int i = 0; i < 20; i++) {
+            wifi_state_t ws = wifi_manager_get_state();
+            if (ws != WIFI_STATE_CONNECTING && ws != WIFI_STATE_CONNECTED) {
+                break;
+            }
+            if (i == 0) {
+                ESP_LOGI(TAG, "[service] жду освобождения станции (state=%s)",
+                         wifi_manager_state_name_of(ws));
+            }
+            wifi_manager_disconnect();
+            vTaskDelay(pdMS_TO_TICKS(1000));
+        }
+        ESP_LOGI(TAG, "[service] станция свободна (state=%s)",
+                 wifi_manager_state_name());
 
         service_pause_background(true);
         service_ui_enter();
