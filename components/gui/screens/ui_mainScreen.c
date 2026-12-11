@@ -1139,8 +1139,17 @@ static void ui_event_wifi_click(lv_event_t * e) {
     /* wifi toggle: позже */
 }
 
+static gui_void_cb_t s_server_cb = NULL;
+
+void gui_set_server_cb(gui_void_cb_t cb)
+{
+    s_server_cb = cb;
+}
+
 static void ui_event_server_click(lv_event_t * e) {
-    /* ftp toggle: позже */
+    if (lv_event_get_code(e) == LV_EVENT_CLICKED && s_server_cb) {
+        s_server_cb();
+    }
 }
 
 // ============ ИНИЦИАЛИЗАЦИЯ ЭКРАНА ============

@@ -37,6 +37,7 @@ static size_t             s_tail = 0;     /* откуда читать */
 static SemaphoreHandle_t  s_mutex = NULL;
 static bool               s_sd_ready = false;
 static bool               s_running = false;
+static volatile bool      s_paused  = false;   /* сервисный режим: карту не трогаем */
 static vprintf_like_t     s_orig_vprintf = NULL;
 static uint32_t           s_dropped = 0;
 
@@ -138,9 +139,19 @@ static void rotate_if_needed(void)
     }
 }
 
+void logger_set_paused(bool paused)
+{
+    s_paused = paused;
+    if (paused) {
+        ESP_LOGI(TAG, "лог на карту приостановлен (сервисный режим)");
+    } else {
+        ESP_LOGI(TAG, "лог на карту возобновлён");
+    }
+}
+
 void logger_flush(void)
 {
-    if (!s_sd_ready) {
+    if (!s_sd_ready || s_paused) {
         return;
     }
 
@@ -170,7 +181,10 @@ static void flush_task(void *arg)
     TickType_t last = xTaskGetTickCount();
 
     while (s_running) {
-        logger_flush();
+        /* В сервисном режиме (FTP) карта занята — не пишем. */
+        if (!s_paused) {
+            logger_flush();
+        }
         if (s_dropped > 0) {
             /* Строки потеряны из-за переполнения — сообщаем в лог. */
             ESP_LOGW(TAG, "потеряно строк в буфере: %lu", (unsigned long)s_dropped);

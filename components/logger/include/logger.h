@@ -37,6 +37,12 @@ esp_err_t logger_start(void);
 /** Принудительно сбросить буфер на карту. */
 void logger_flush(void);
 
+/**
+ * Приостановить запись на карту (сервисный режим FTP).
+ * Буфер продолжает копиться в RAM, но на SD ничего не пишется.
+ */
+void logger_set_paused(bool paused);
+
 /** Смонтирована ли карта. */
 bool logger_sd_ready(void);
 

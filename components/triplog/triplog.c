@@ -38,6 +38,7 @@ static bool      s_event_pending = false;
 
 static FILE     *s_f = NULL;
 static bool      s_recording = false;
+static volatile bool s_paused = false;   /* сервисный режим: карту не трогаем */
 static bool      s_sd_ok = true;
 static uint32_t  s_rows = 0;
 static int       s_flush_cnt = 0;
@@ -193,6 +194,11 @@ static void triplog_task(void *arg)
     while (1) {
         vTaskDelay(pdMS_TO_TICKS(200));
 
+        /* В сервисном режиме (FTP) карта занята — ничего не пишем. */
+        if (s_paused) {
+            continue;
+        }
+
         triplog_sample_t s;
         bool have = false;
         bool ev = false;
@@ -308,4 +314,11 @@ void triplog_event(const char *text)
 }
 
 bool triplog_is_recording(void) { return s_recording; }
+
+void triplog_set_paused(bool paused)
+{
+    s_paused = paused;
+    ESP_LOGI(TAG, "лог поездок %s (сервисный режим)",
+             paused ? "приостановлен" : "возобновлён");
+}
 uint32_t triplog_rows(void) { return s_rows; }

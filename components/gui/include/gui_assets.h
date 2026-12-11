@@ -29,6 +29,9 @@ typedef void (*gui_void_cb_t)(void);
 /** Нажали на зону топлива (открыть шторку заправки). */
 void gui_set_refuel_cb(gui_void_cb_t cb);
 
+/** Клик по иконке сервера (правый нижний угол) — сервисный режим FTP. */
+void gui_set_server_cb(gui_void_cb_t cb);
+
 /* ---- Картинки (LVGL 9, нативный формат с альфой) ---- */
 LV_IMG_DECLARE(ui_img_speed_png);
 LV_IMG_DECLARE(ui_img_iconwifi_png);

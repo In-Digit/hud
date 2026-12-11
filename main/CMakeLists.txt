@@ -27,6 +27,7 @@ idf_component_register(
         esp_http_client
         udp_cmd
         stations
+        ftp_server
         refuel_flow
         json
         triplog

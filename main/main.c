@@ -64,6 +64,7 @@
 #include "refuel_panel.h"
 #include "refuel_flow.h"
 #include "stations.h"
+#include "ftp_server.h"
 #include "udp_cmd.h"
 #include "gui_assets.h"
 #include "esp_lvgl_port_disp.h"
@@ -356,6 +357,190 @@ static void on_refuel_confirm(refuel_mode_t mode, float liters,
         snprintf(buf, sizeof(buf), "заправка +%.0f л", liters);
     }
     triplog_event(buf);
+}
+
+/* ------------------------------------------------------------------------- */
+/*  Сервисный режим: FTP для доступа к SD-карте                              */
+/* ------------------------------------------------------------------------- */
+/*
+ * Клик по иконке сервера (правый нижний угол):
+ *   1. останавливаем ВСЮ фоновую логику (флагом, не удаляя задачи);
+ *   2. экран бледнеет, живой остаётся только иконка сервера;
+ *   3. перебор сетей: дом -> работа -> мобильный -> машинная;
+ *   4. поднимаем FTP (порт 21);
+ *   5. в статусной строке — имя сети и IP.
+ * Повторный клик — всё обратно.
+ *
+ * Почему карта в единоличном владении: логгер, трип-лог и звук остановлены,
+ * поэтому FAT никто не трогает кроме FTP. Блокировки не нужны.
+ */
+
+static volatile bool g_service_mode = false;
+static lv_obj_t *s_grey_overlay = NULL;
+
+static void service_status(const char *text, uint32_t color)
+{
+    if (bsp_display_lock(pdMS_TO_TICKS(500))) {
+        hud_view_set_status(text, color);
+        bsp_display_unlock();
+    }
+}
+
+/* Отрисовка сервисного экрана (LVGL-контекст). */
+static void service_ui_enter(void)
+{
+    if (!bsp_display_lock(pdMS_TO_TICKS(1000))) return;
+
+    /* Оверлей — на ВЕРХНИЙ слой: работает и в полном, и в облегчённом
+     * макете (они переключаются, а верхний слой общий). */
+    if (s_grey_overlay == NULL) {
+        s_grey_overlay = lv_obj_create(lv_layer_top());
+        lv_obj_remove_style_all(s_grey_overlay);
+        lv_obj_set_size(s_grey_overlay, LV_PCT(100), LV_PCT(100));
+        lv_obj_set_pos(s_grey_overlay, 0, 0);
+        lv_obj_set_style_bg_color(s_grey_overlay, lv_color_hex(0x202020), LV_PART_MAIN);
+        lv_obj_set_style_bg_opa(s_grey_overlay, LV_OPA_80, LV_PART_MAIN);
+        lv_obj_remove_flag(s_grey_overlay, LV_OBJ_FLAG_CLICKABLE);
+    }
+    lv_obj_remove_flag(s_grey_overlay, LV_OBJ_FLAG_HIDDEN);
+
+    /* Иконку сервера переносим на верхний слой — иначе оверлей её накроет
+     * и клик для выхода не дойдёт. */
+    if (ui_ImageServerOn != NULL) {
+        lv_obj_set_parent(ui_ImageServerOn, lv_layer_top());
+        lv_obj_move_foreground(ui_ImageServerOn);
+    }
+    bsp_display_unlock();
+}
+
+static void service_ui_exit(void)
+{
+    if (!bsp_display_lock(pdMS_TO_TICKS(1000))) return;
+    if (s_grey_overlay != NULL) {
+        lv_obj_add_flag(s_grey_overlay, LV_OBJ_FLAG_HIDDEN);
+    }
+    /* Иконку возвращаем на приборку. */
+    if (ui_ImageServerOn != NULL && ui_mainScreen != NULL) {
+        lv_obj_set_parent(ui_ImageServerOn, ui_mainScreen);
+        lv_obj_set_pos(ui_ImageServerOn, 930, 500);
+    }
+    bsp_display_unlock();
+}
+
+/* Остановить/возобновить всю фоновую логику. */
+static void service_pause_background(bool pause)
+{
+    if (pause) {
+        data_source_stop();
+        logger_set_paused(true);
+        triplog_set_paused(true);
+        sound_stop();
+        ESP_LOGI(TAG, "[service] фон остановлен");
+    } else {
+        logger_set_paused(false);
+        triplog_set_paused(false);
+        data_source_start(DATA_SOURCE_UDP);
+        ESP_LOGI(TAG, "[service] фон возобновлён");
+    }
+}
+
+/* Подключиться к любой доступной сети: дом -> работа -> мобильный -> машина.
+ * Возвращает SSID, к которому подключились ("" если никуда). */
+static void service_connect_any(char *out_ssid, size_t out_len)
+{
+    out_ssid[0] = 0;
+
+    static wifi_ap_record_t recs[32];
+    uint16_t n = 0;
+
+    for (int attempt = 1; attempt <= 3; attempt++) {
+        if (wifi_manager_scan_all(recs, 32, &n)) break;
+        vTaskDelay(pdMS_TO_TICKS(3000));
+    }
+    vTaskDelay(pdMS_TO_TICKS(2000));
+
+    /* Порядок: интернет-сети, затем машинная. */
+    for (int i = 0; i < HUD_INET_NET_COUNT; i++) {
+        if (!ap_list_has(recs, n, HUD_INET_NETS[i][0])) continue;
+        ESP_LOGI(TAG, "[service] пробую \"%s\"", HUD_INET_NETS[i][0]);
+        if (wifi_manager_connect_ex(HUD_INET_NETS[i][0], HUD_INET_NETS[i][1],
+                                    15000, false) == ESP_OK) {
+            snprintf(out_ssid, out_len, "%s", HUD_INET_NETS[i][0]);
+            return;
+        }
+    }
+
+    /* Машинная сеть — последней (FTP работает и без интернета). */
+    if (ap_list_has(recs, n, HUD_DATA_SSID)) {
+        ESP_LOGI(TAG, "[service] пробую \"%s\"", HUD_DATA_SSID);
+        if (wifi_manager_connect_ex(HUD_DATA_SSID, HUD_DATA_PASS,
+                                    15000, true) == ESP_OK) {
+            snprintf(out_ssid, out_len, "%s", HUD_DATA_SSID);
+            return;
+        }
+    }
+
+    ESP_LOGW(TAG, "[service] ни к одной сети не подключился");
+}
+
+/* Задача сервисного режима (Wi-Fi нельзя трогать из LVGL). */
+static void service_task(void *arg)
+{
+    bool enter = (bool)(intptr_t)arg;
+
+    if (enter) {
+        g_service_mode = true;
+        service_pause_background(true);
+        service_ui_enter();
+        service_status("поиск сети...", 0xFFFF00);
+
+        char ssid[33] = "";
+        service_connect_any(ssid, sizeof(ssid));
+
+        if (ssid[0] == 0) {
+            service_status("нет сети - FTP не поднят", 0xFF5555);
+            vTaskDelete(NULL);
+            return;
+        }
+
+        char ip[16] = "";
+        wifi_manager_get_ip(ip, sizeof(ip));
+
+        ftp_server_start();
+        vTaskDelay(pdMS_TO_TICKS(500));
+
+        char st[64];
+        snprintf(st, sizeof(st), "%s  %s", ssid, ip[0] ? ip : "нет IP");
+        service_status(st, 0x00FF66);
+        ESP_LOGI(TAG, "[service] FTP готов: %s", st);
+
+    } else {
+        ftp_server_stop();
+        service_status("возврат в работу...", 0xFFFF00);
+
+        /* Назад в сеть машины. */
+        wifi_manager_disconnect();
+        vTaskDelay(pdMS_TO_TICKS(2000));
+        wifi_manager_connect_ex(HUD_DATA_SSID, HUD_DATA_PASS, 15000, true);
+        vTaskDelay(pdMS_TO_TICKS(1500));
+
+        service_pause_background(false);
+        service_ui_exit();
+        g_service_mode = false;
+        ESP_LOGI(TAG, "[service] режим выключен");
+    }
+
+    vTaskDelete(NULL);
+}
+
+static void on_server_click(void)
+{
+    if (g_service_mode) {
+        /* Повторный клик — выходим. */
+        xTaskCreate(service_task, "service_off", 8192, (void *)(intptr_t)false, 3, NULL);
+    } else {
+        xTaskCreate(service_task, "service_on", 8192, (void *)(intptr_t)true, 3, NULL);
+    }
 }
 
 static void on_gps_click(void)
@@ -662,6 +847,12 @@ static bool clock_sync_from_internet(void);
 static void view_timer_cb(lv_timer_t *t)
 {
     (void)t;
+
+    /* Сервисный режим: экран заморожен, приборку не трогаем —
+     * статусную строку держит service_task. */
+    if (g_service_mode) {
+        return;
+    }
 
     /* Часы обновляются всегда: время не зависит от данных. */
     hud_view_set_time_valid(g_time_valid);
@@ -1791,6 +1982,7 @@ void app_main(void)
         hud_view_set_zone_cbs(on_zone_single, on_zone_double);
         hud_view_set_gps_click_cb(on_gps_click);
         hud_view_set_wifi_click_cb(on_wifi_click);
+        gui_set_server_cb(on_server_click);
         stations_init();
         refuel_panel_set_confirm_cb(on_refuel_confirm);
         refuel_panel_set_refueled_cb(on_refueled_click);

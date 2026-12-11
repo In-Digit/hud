@@ -67,6 +67,9 @@ void triplog_event(const char *text);
 /** Идёт ли запись поездки. */
 bool triplog_is_recording(void);
 
+/** Приостановить запись на карту (сервисный режим FTP). */
+void triplog_set_paused(bool paused);
+
 /** Сколько строк записано в текущей поездке (для лога). */
 uint32_t triplog_rows(void);
 
