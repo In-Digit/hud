@@ -36,6 +36,7 @@
 #include "gui_assets.h"
 #include "esp_http_client.h"
 #include "udp_cmd.h"
+#include "stations.h"
 
 static const char *TAG = "REFUEL";
 
@@ -53,7 +54,7 @@ static const char *TAG = "REFUEL";
 #define COLOR_OK      0x004400
 #define COLOR_CANCEL  0x440000
 
-typedef enum { FIELD_LITERS = 0, FIELD_ODO = 1, FIELD_PRICE = 2, FIELD_HUD_SPEED = 3, FIELD_GPS_SPEED = 4 } field_t;
+typedef enum { FIELD_LITERS = 0, FIELD_ODO = 1, FIELD_PRICE = 2 } field_t;
 
 static lv_obj_t *s_panel      = NULL;
 static lv_obj_t *s_lbl_mode   = NULL;
@@ -75,12 +76,9 @@ static field_t      s_active    = FIELD_LITERS;
 static uint32_t s_liters   = 0;    /* целые литры */
 static uint32_t s_odo_mi   = 0;    /* целые мили */
 static uint32_t s_price    = 0;    /* цена в КОПЕЙКАХ за литр (0 = не введена) */
-static uint32_t s_hud_kmh  = 0;    /* скорость по HUD (масштаб резины) */
-static uint32_t s_gps_kmh  = 0;    /* скорость по GPS */
-static lv_obj_t *s_box_hud = NULL;
-static lv_obj_t *s_box_gps = NULL;
-static lv_obj_t *s_lbl_hud = NULL;
-static lv_obj_t *s_lbl_gps = NULL;
+static int       s_station_idx = 0;  /* выбранная АЗС (индекс в списке) */
+static lv_obj_t *s_dd_station  = NULL; /* выпадающий список АЗС */
+static char      s_station_opts[STATIONS_MAX * (STATIONS_ALIAS_LEN + 1) + 8];
 
 /* ------------------------------------------------------------------------- */
 /*  Отрисовка                                                                */
@@ -170,27 +168,6 @@ static void refresh(void)
         }
     }
 
-    /* Поля скоростей (масштаб резины) — всегда видимы. */
-    if (s_lbl_hud) {
-        snprintf(buf, sizeof(buf), "%lu", (unsigned long)s_hud_kmh);
-        lv_label_set_text(s_lbl_hud, buf);
-    }
-    if (s_lbl_gps) {
-        snprintf(buf, sizeof(buf), "%lu", (unsigned long)s_gps_kmh);
-        lv_label_set_text(s_lbl_gps, buf);
-    }
-    if (s_box_hud) {
-        lv_obj_set_style_bg_color(s_box_hud,
-            lv_color_hex(s_active == FIELD_HUD_SPEED ? COLOR_ACTIVE : COLOR_FIELD), LV_PART_MAIN);
-        lv_obj_set_style_border_color(s_box_hud,
-            lv_color_hex(s_active == FIELD_HUD_SPEED ? COLOR_ACCENT : 0x203040), LV_PART_MAIN);
-    }
-    if (s_box_gps) {
-        lv_obj_set_style_bg_color(s_box_gps,
-            lv_color_hex(s_active == FIELD_GPS_SPEED ? COLOR_ACTIVE : COLOR_FIELD), LV_PART_MAIN);
-        lv_obj_set_style_border_color(s_box_gps,
-            lv_color_hex(s_active == FIELD_GPS_SPEED ? COLOR_ACCENT : 0x203040), LV_PART_MAIN);
-    }
 }
 
 /* ------------------------------------------------------------------------- */
@@ -213,14 +190,6 @@ static void input_digit(int d)
         s_price = s_price * 10 + (uint32_t)d;
         if (s_price > 9999) s_price = 9999;   /* 99.99 ₽ — предел */
         break;
-    case FIELD_HUD_SPEED:
-        s_hud_kmh = s_hud_kmh * 10 + (uint32_t)d;
-        if (s_hud_kmh > 300) s_hud_kmh = 300;
-        break;
-    case FIELD_GPS_SPEED:
-        s_gps_kmh = s_gps_kmh * 10 + (uint32_t)d;
-        if (s_gps_kmh > 300) s_gps_kmh = 300;
-        break;
     }
     refresh();
 }
@@ -231,8 +200,6 @@ static void input_backspace(void)
     case FIELD_LITERS:    s_liters  /= 10; break;
     case FIELD_ODO:       s_odo_mi  /= 10; break;
     case FIELD_PRICE:     s_price   /= 10; break;
-    case FIELD_HUD_SPEED: s_hud_kmh /= 10; break;
-    case FIELD_GPS_SPEED: s_gps_kmh /= 10; break;
     }
     refresh();
 }
@@ -243,8 +210,6 @@ static void input_clear(void)
     case FIELD_LITERS:    s_liters  = 0; break;
     case FIELD_ODO:       s_odo_mi  = 0; break;
     case FIELD_PRICE:     s_price   = 0; break;
-    case FIELD_HUD_SPEED: s_hud_kmh = 0; break;
-    case FIELD_GPS_SPEED: s_gps_kmh = 0; break;
     }
     refresh();
 }
@@ -290,20 +255,6 @@ static void on_select_price(lv_event_t *e)
 {
     if (lv_event_get_code(e) != LV_EVENT_CLICKED) return;
     s_active = FIELD_PRICE;
-    refresh();
-}
-
-static void on_select_hud_speed(lv_event_t *e)
-{
-    if (lv_event_get_code(e) != LV_EVENT_CLICKED) return;
-    s_active = FIELD_HUD_SPEED;
-    refresh();
-}
-
-static void on_select_gps_speed(lv_event_t *e)
-{
-    if (lv_event_get_code(e) != LV_EVENT_CLICKED) return;
-    s_active = FIELD_GPS_SPEED;
     refresh();
 }
 
@@ -390,16 +341,6 @@ static void on_ok(lv_event_t *e)
                  (float)s_liters, (int)full, price);
     } else {
         ESP_LOGW(TAG, "UDP-команда не ушла (%s)", esp_err_to_name(err));
-    }
-
-    /* Масштаб резины: если введены ОБЕ скорости — шлём роутеру,
-     * он сделает k = gps/hud (простая замена, без усреднения). */
-    if (s_hud_kmh > 0 && s_gps_kmh > 0) {
-        esp_err_t serr = udp_cmd_tire_calib((uint16_t)s_hud_kmh,
-                                            (uint16_t)s_gps_kmh);
-        ESP_LOGI(TAG, "калибровка резины по UDP: hud=%lu gps=%lu (%s)",
-                 (unsigned long)s_hud_kmh, (unsigned long)s_gps_kmh,
-                 serr == ESP_OK ? "отправлено" : "не ушло");
     }
 
     if (s_confirm_cb) {
@@ -517,12 +458,30 @@ esp_err_t refuel_panel_create(void)
     s_box_price  = make_field(s_panel, 30, 226, 420, 60, "ЦЕНА (₽/л)",
                               on_select_price, &s_lbl_price);
 
-    /* Поля скоростей для калибровки резины (необязательны).
-     * Ввёл обе — при ГОТОВО уйдёт на роутер как k = gps/hud. */
-    s_box_hud = make_field(s_panel, 30, 294, 420, 54, "СКОРОСТЬ ПО HUD",
-                           on_select_hud_speed, &s_lbl_hud);
-    s_box_gps = make_field(s_panel, 30, 356, 420, 54, "СКОРОСТЬ ПО GPS",
-                           on_select_gps_speed, &s_lbl_gps);
+    /* Выпадающий список АЗС: алиасы из чеков («АЗС 10029 — Петергоф, ...»).
+     * Пополняется по мере появления новых чеков. */
+    {
+        int n = stations_count();
+        s_station_opts[0] = 0;
+        size_t pos = 0;
+        for (int i = 0; i < n && i < STATIONS_MAX; i++) {
+            int w = snprintf(s_station_opts + pos, sizeof(s_station_opts) - pos,
+                             "%s%s", (i == 0) ? "" : "\n", stations_get(i));
+            if (w <= 0) break;
+            pos += (size_t)w;
+            if (pos >= sizeof(s_station_opts) - 1) break;
+        }
+
+        s_dd_station = lv_dropdown_create(s_panel);
+        lv_dropdown_set_options(s_dd_station, s_station_opts);
+        lv_dropdown_set_selected(s_dd_station, 0);
+        lv_obj_set_pos(s_dd_station, 30, 294);
+        lv_obj_set_size(s_dd_station, 420, 54);
+        lv_obj_set_style_text_font(s_dd_station, &ui_font_BaseFont16, LV_PART_MAIN);
+        lv_obj_set_style_bg_color(s_dd_station, lv_color_hex(COLOR_FIELD), LV_PART_MAIN);
+        lv_obj_set_style_text_color(s_dd_station, lv_color_hex(COLOR_ACCENT), LV_PART_MAIN);
+        s_station_idx = 0;
+    }
 
     /* ---- Кнопки режима: будничная заправка / калибровка / инициализация ----
      * Вместо старой галочки «полный бак» — две явные кнопки режима. */
@@ -588,6 +547,24 @@ void refuel_panel_show(void)
     s_mode = REFUEL_MODE_ADD;   /* по умолчанию — обычная заправка */
     s_price = 0;
     s_active = FIELD_LITERS;
+
+    /* Список АЗС мог пополниться новым чеком — перечитываем при открытии. */
+    if (s_dd_station != NULL) {
+        int n = stations_count();
+        s_station_opts[0] = 0;
+        size_t pos = 0;
+        for (int i = 0; i < n && i < STATIONS_MAX; i++) {
+            int w = snprintf(s_station_opts + pos, sizeof(s_station_opts) - pos,
+                             "%s%s", (i == 0) ? "" : "\n", stations_get(i));
+            if (w <= 0) break;
+            pos += (size_t)w;
+            if (pos >= sizeof(s_station_opts) - 1) break;
+        }
+        lv_dropdown_set_options(s_dd_station, s_station_opts);
+        if (s_station_idx >= n) s_station_idx = 0;
+        lv_dropdown_set_selected(s_dd_station, (uint32_t)s_station_idx);
+    }
+
     refresh();
 
     lv_obj_remove_flag(s_panel, LV_OBJ_FLAG_HIDDEN);

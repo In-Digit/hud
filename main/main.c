@@ -62,6 +62,7 @@
 #include "hud_state.h"
 #include "ui_config.h"
 #include "refuel_panel.h"
+#include "stations.h"
 #include "udp_cmd.h"
 #include "gui_assets.h"
 #include "esp_lvgl_port_disp.h"
@@ -1700,6 +1701,7 @@ void app_main(void)
         hud_view_set_zone_cbs(on_zone_single, on_zone_double);
         hud_view_set_gps_click_cb(on_gps_click);
         hud_view_set_wifi_click_cb(on_wifi_click);
+        stations_init();
         refuel_panel_set_confirm_cb(on_refuel_confirm);
         refuel_panel_create();
         /* Нажатие на зону топлива открывает шторку. */
