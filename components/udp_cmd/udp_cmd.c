@@ -118,7 +118,7 @@ esp_err_t udp_cmd_refuel(float liters, bool is_full,
     buf[pos++] = (uint8_t)(lit100 & 0xFF);
     buf[pos++] = (uint8_t)((lit100 >> 8) & 0xFF);
 
-    /* флаги: бит 0 = полный бак */
+    /* флаги: бит 0 = полный бак, бит 1 = init (не используется здесь) */
     buf[pos++] = is_full ? 0x01 : 0x00;
 
     /* одометр, u32 LE */
@@ -138,6 +138,35 @@ esp_err_t udp_cmd_refuel(float liters, bool is_full,
                  liters, (int)is_full, (unsigned long)odo_miles, price);
     } else {
         ESP_LOGW(TAG, "REFUEL не отправлен: %s", esp_err_to_name(err));
+    }
+    return err;
+}
+
+esp_err_t udp_cmd_tank_init(float liters)
+{
+    uint8_t buf[14];
+    size_t pos = 0;
+
+    buf[pos++] = UDP_CMD_MAGIC;
+    buf[pos++] = UDP_CMD_SRC_HUD;
+    buf[pos++] = UDP_CMD_DST_ESP;
+    buf[pos++] = s_seq++;
+    buf[pos++] = UDP_CMD_REFUEL;
+
+    uint16_t lit100 = (uint16_t)(liters * 100.0f + 0.5f);
+    buf[pos++] = (uint8_t)(lit100 & 0xFF);
+    buf[pos++] = (uint8_t)((lit100 >> 8) & 0xFF);
+
+    buf[pos++] = 0x02;   /* бит 1 = init */
+
+    buf[pos++] = 0; buf[pos++] = 0; buf[pos++] = 0; buf[pos++] = 0;  /* odo */
+    buf[pos++] = 0; buf[pos++] = 0;                                   /* price */
+
+    esp_err_t err = send_packet(buf, pos);
+    if (err == ESP_OK) {
+        ESP_LOGI(TAG, "TANK_INIT отправлен: бак = %.2f л", liters);
+    } else {
+        ESP_LOGW(TAG, "TANK_INIT не отправлен: %s", esp_err_to_name(err));
     }
     return err;
 }

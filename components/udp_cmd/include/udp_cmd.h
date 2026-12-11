@@ -16,7 +16,7 @@
  * КОМАНДЫ:
  *   0x01 REFUEL — заправка:
  *        [5..6]  liters × 100   (u16, до 655 л)
- *        [7]     flags          (бит 0 = полный бак)
+ *        [7]     flags          (бит 0 = полный бак, бит 1 = init)
  *        [8..11] odo_miles      (u32)
  *        [12..13] price × 100   (u16, 0 = неизвестна)
  *        итого 14 байт
@@ -68,6 +68,12 @@ esp_err_t udp_cmd_init(void);
  */
 esp_err_t udp_cmd_refuel(float liters, bool is_full,
                          uint32_t odo_miles, float price);
+
+/**
+ * Установить бак РОВНО в liters (инициализация, не «полный бак»).
+ * Используется «виртуальной канистрой»: поправить бак на известное значение.
+ */
+esp_err_t udp_cmd_tank_init(float liters);
 
 /**
  * Отправить калибровку масштаба резины.

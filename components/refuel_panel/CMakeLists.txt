@@ -7,4 +7,5 @@ idf_component_register(
         esp_http_client
         udp_cmd
         stations
+        refuel_flow
 )

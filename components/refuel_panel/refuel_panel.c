@@ -37,6 +37,7 @@
 #include "esp_http_client.h"
 #include "udp_cmd.h"
 #include "stations.h"
+#include "refuel_flow.h"
 
 static const char *TAG = "REFUEL";
 
@@ -68,6 +69,9 @@ static lv_obj_t *s_btn_calib  = NULL;
 static lv_obj_t *s_lbl_calib  = NULL;
 static lv_obj_t *s_btn_init   = NULL;
 static lv_obj_t *s_lbl_init   = NULL;
+static lv_obj_t *s_btn_refueled = NULL;
+static lv_obj_t *s_lbl_refueled = NULL;
+static void (*s_cb_refueled)(void) = NULL;
 
 static bool         s_visible   = false;
 static refuel_mode_t s_mode     = REFUEL_MODE_ADD;
@@ -136,6 +140,21 @@ static void refresh(void)
         lv_label_set_text(s_lbl_mode, mode_txt);
         lv_obj_set_style_text_color(s_lbl_mode,
             lv_color_hex(s_mode == REFUEL_MODE_ADD ? COLOR_ACCENT : 0x00FF66), LV_PART_MAIN);
+    }
+
+    /* Кнопка «ЗАПРАВИЛСЯ»: блокируется, пока ждём чек. */
+    if (s_btn_refueled && s_lbl_refueled) {
+        bool pending = refuel_flow_is_pending();
+        lv_label_set_text(s_lbl_refueled, pending ? "ЖДУ ЧЕК" : "ЗАПРАВИЛСЯ");
+        lv_obj_set_style_text_color(s_lbl_refueled,
+            lv_color_hex(pending ? 0x888888 : 0x00FF66), LV_PART_MAIN);
+        lv_obj_set_style_bg_color(s_btn_refueled,
+            lv_color_hex(pending ? 0x222222 : 0x003366), LV_PART_MAIN);
+        if (pending) {
+            lv_obj_remove_flag(s_btn_refueled, LV_OBJ_FLAG_CLICKABLE);
+        } else {
+            lv_obj_add_flag(s_btn_refueled, LV_OBJ_FLAG_CLICKABLE);
+        }
     }
 
     if (s_btn_calib) {
@@ -282,6 +301,22 @@ static void on_add(lv_event_t *e)
     refresh();
 }
 
+void refuel_panel_set_refueled_cb(void (*cb)(void))
+{
+    s_cb_refueled = cb;
+}
+
+/* «ЗАПРАВИЛСЯ»: человек подтвердил факт, литры пока неизвестны.
+ * main попробует забрать чек; не выйдет — займёт из канистры. */
+static void on_refueled(lv_event_t *e)
+{
+    if (lv_event_get_code(e) != LV_EVENT_CLICKED) return;
+    if (s_cb_refueled) {
+        s_cb_refueled();
+    }
+    refresh();
+}
+
 static refuel_confirm_cb_t s_confirm_cb = NULL;
 
 void refuel_panel_set_confirm_cb(refuel_confirm_cb_t cb)
@@ -330,17 +365,16 @@ static void on_ok(lv_event_t *e)
     bool full = (s_mode != REFUEL_MODE_ADD);
     float price = s_price > 0 ? (float)s_price / 100.0f : 0.0f;
 
-    /* Факт уходит РОУТЕРУ по UDP (пакет 0xBB). HTTP не сработал —
-     * UDP родной канал шины, для него всё и закладывалось.
-     * Роутер — владелец бака; подтверждение придёт пакетом 0xAA
-     * (новое fuel_in_tank), а не ответом на команду. */
-    esp_err_t err = udp_cmd_refuel((float)s_liters, full,
-                                   (uint32_t)s_odo_mi, price);
+    /* Ручной ввод — через refuel_flow: он закрывает ожидание чека
+     * (если было) и восполняет виртуальную канистру.
+     * Режимы: ADD — дозаправка; CALIB — полный бак; INIT — точное значение. */
+    bool is_init = (s_mode == REFUEL_MODE_INIT);
+    esp_err_t err = refuel_flow_on_manual((float)s_liters, full, is_init);
     if (err == ESP_OK) {
-        ESP_LOGI(TAG, "заправка отправлена по UDP: %.1f л, full=%d, цена %.2f",
-                 (float)s_liters, (int)full, price);
+        ESP_LOGI(TAG, "ручной ввод отправлен: %.1f л, full=%d init=%d, цена %.2f",
+                 (float)s_liters, (int)full, (int)is_init, price);
     } else {
-        ESP_LOGW(TAG, "UDP-команда не ушла (%s)", esp_err_to_name(err));
+        ESP_LOGW(TAG, "ручной ввод не ушёл (%s)", esp_err_to_name(err));
     }
 
     if (s_confirm_cb) {
@@ -505,6 +539,15 @@ esp_err_t refuel_panel_create(void)
 
     /* ---- Кнопки режима: будничная заправка / калибровка / инициализация ----
      * Вместо старой галочки «полный бак» — две явные кнопки режима. */
+    /* «ЗАПРАВИЛСЯ»: забрать чек и применить. Пока чек не пришёл —
+     * кнопка неактивна с надписью «жду чек». */
+    s_btn_refueled = make_key(s_panel, "", 30, 356, 420, 52, 0x003366, 0x000000,
+                              on_refueled, NULL);
+    s_lbl_refueled = lv_label_create(s_btn_refueled);
+    lv_label_set_text(s_lbl_refueled, "ЗАПРАВИЛСЯ");
+    lv_obj_center(s_lbl_refueled);
+    lv_obj_set_style_text_font(s_lbl_refueled, &ui_font_BaseFont16, LV_PART_MAIN);
+
     s_btn_calib = make_key(s_panel, "", 30, 416, 205, 52, COLOR_KEY, 0x000000,
                            on_calib, NULL);
     s_lbl_calib = lv_label_create(s_btn_calib);

@@ -62,6 +62,7 @@
 #include "hud_state.h"
 #include "ui_config.h"
 #include "refuel_panel.h"
+#include "refuel_flow.h"
 #include "stations.h"
 #include "udp_cmd.h"
 #include "gui_assets.h"
@@ -327,6 +328,14 @@ static void on_wifi_click(void)
 
 /* Заправка попадает в лог поездок — это ценное событие для анализа. */
 static hud_state_t g_state;   /* объявлено до первого использования */
+
+/* Кнопка «ЗАПРАВИЛСЯ»: задача (Wi-Fi нельзя в LVGL-контексте). */
+static void refuel_button_task(void *arg);
+static void on_refueled_click(void)
+{
+    xTaskCreate(refuel_button_task, "refuel_btn", 8192, NULL, 3, NULL);
+}
+
 static void on_refuel_confirm(refuel_mode_t mode, float liters,
                               float odo_miles, float price)
 {
@@ -695,6 +704,16 @@ static void view_timer_cb(lv_timer_t *t)
             if (!in_car) {
                 maybe_fetch_weather();
             }
+        }
+
+        /* Постфактум: экран погас, а чек за заправку ещё не забрали. */
+        static bool s_late_checked = false;
+        if (off && !s_late_checked && refuel_flow_is_pending()) {
+            s_late_checked = true;
+            xTaskCreate(refuel_button_task, "refuel_late", 8192, NULL, 2, NULL);
+        }
+        if (!off) {
+            s_late_checked = false;
         }
     }
 
@@ -1292,59 +1311,130 @@ static esp_err_t refuel_fetch_latest(int32_t *out_version, float *out_liters)
     return ESP_OK;
 }
 
-/* Отправка заправки роутеру — теперь по UDP (0xBB), как и из шторки. */
-static esp_err_t refuel_post_to_router(float liters)
-{
-    return udp_cmd_refuel(liters, false, 0, s_refuel_price_per_l);
-}
+/* ------------------------------------------------------------------------- */
+/*  Забор чека: по кнопке «ЗАПРАВИЛСЯ» и постфактум при гашении экрана      */
+/* ------------------------------------------------------------------------- */
+/*
+ * Молчаливого фонового опроса больше нет (согласовано 2026-12-12):
+ * чек забираем ТОЛЬКО по явному событию.
+ *
+ *   кнопка «ЗАПРАВИЛСЯ» -> уходим в интернет-сеть, GET latest.json
+ *       чек есть  -> применяем (refuel_flow_on_receipt)
+ *       чека нет  -> занимаем из виртуальной канистры (+20 л роутеру)
+ *   гашение экрана + есть pending -> пробуем ещё раз (постфактум)
+ */
 
-static void refuel_check_apply(void)
+/* Забрать чек и применить. Возвращает true, если чек получен и применён. */
+static bool refuel_try_fetch(float current_fuel_l)
 {
     int32_t version = 0;
     float liters = 0.0f;
     if (refuel_fetch_latest(&version, &liters) != ESP_OK) {
-        return;
+        return false;
     }
-
     if (s_refuel_seen_version == version) {
-        ESP_LOGI(TAG, "[refuel] version %ld уже обработан — пропуск", (long)version);
-        return;
+        ESP_LOGI(TAG, "[refuel] свежего чека нет (version %ld не изменился)",
+                 (long)version);
+        return false;
     }
 
-    esp_err_t err = refuel_post_to_router(liters);
+    esp_err_t err = refuel_flow_on_receipt(liters, current_fuel_l);
     if (err != ESP_OK) {
-        ESP_LOGW(TAG, "[refuel] роутер недоступен — чек %ld не применён, жду",
-                 (long)version);
-        return;   /* version НЕ сохраняем: догоним в следующий цикл */
+        ESP_LOGW(TAG, "[refuel] чек %ld не применён: %s",
+                 (long)version, esp_err_to_name(err));
+        return false;
     }
 
     refuel_version_save(version);
     s_refuel_seen_version = version;
     if (s_refuel_price_per_l > 0.0f) {
         g_state.fuelPrice = s_refuel_price_per_l;
-        ESP_LOGI(TAG, "[refuel] цена топлива: %.2f ₽/л", s_refuel_price_per_l);
+        ESP_LOGI(TAG, "[refuel] цена топлива: %.2f руб/л", s_refuel_price_per_l);
     }
     char ev[96];
-    snprintf(ev, sizeof(ev), "автозаправка по чеку +%.2f л", liters);
+    snprintf(ev, sizeof(ev), "заправка по чеку %.2f л", liters);
     triplog_event(ev);
-    ESP_LOGI(TAG, "[refuel] заправка %.2f л передана роутеру (version %ld)",
-             liters, (long)version);
+    ESP_LOGI(TAG, "[refuel] чек %.2f л применён (version %ld)", liters, (long)version);
+    return true;
 }
 
-void refuel_task(void *arg)
+/* Переключиться в интернет, выполнить fn, вернуться в сеть машины. */
+static void refuel_in_internet(void (*fn)(void))
+{
+    const char *cur = wifi_manager_get_connected_ssid();
+    bool was_in_car = (cur[0] != 0 && strcmp(cur, HUD_DATA_SSID) == 0);
+
+    if (was_in_car) {
+        ESP_LOGI(TAG, "[refuel] ухожу из Fiona-net за чеком");
+        wifi_manager_disconnect();
+        vTaskDelay(pdMS_TO_TICKS(2000));
+
+        static wifi_ap_record_t recs[32];
+        uint16_t n = 0;
+        bool ok = false;
+        if (wifi_manager_scan_all(recs, 32, &n)) {
+            vTaskDelay(pdMS_TO_TICKS(2000));
+            for (int i = 0; i < HUD_INET_NET_COUNT; i++) {
+                if (ap_list_has(recs, n, HUD_INET_NETS[i][0])) {
+                    ESP_LOGI(TAG, "[refuel] подключаюсь к \"%s\"",
+                             HUD_INET_NETS[i][0]);
+                    if (wifi_manager_connect_ex(HUD_INET_NETS[i][0],
+                                                HUD_INET_NETS[i][1],
+                                                15000, false) == ESP_OK) {
+                        ok = true;
+                        break;
+                    }
+                }
+            }
+        }
+        if (!ok) {
+            ESP_LOGW(TAG, "[refuel] интернет-сетей нет — заберём позже");
+        }
+    }
+
+    fn();
+
+    if (was_in_car) {
+        ESP_LOGI(TAG, "[refuel] возвращаюсь в Fiona-net");
+        wifi_manager_disconnect();
+        vTaskDelay(pdMS_TO_TICKS(2000));
+        wifi_manager_connect_ex(HUD_DATA_SSID, HUD_DATA_PASS, 15000, true);
+    }
+}
+
+/* Результат последней попытки забора (для задачи кнопки). */
+static volatile bool s_fetch_ok = false;
+
+static void refuel_do_fetch(void)
+{
+    s_fetch_ok = refuel_try_fetch(g_state.validFuel ? g_state.fuelValue : 0.0f);
+}
+
+/* Кнопка «ЗАПРАВИЛСЯ» (в отдельной задаче — Wi-Fi не в LVGL). */
+static void refuel_button_task(void *arg)
 {
     (void)arg;
-    ESP_LOGI(TAG, "[refuel] задача стартовала (version=%ld)", (long)s_refuel_seen_version);
-    TickType_t last = xTaskGetTickCount();
-    while (1) {
-        vTaskDelayUntil(&last, pdMS_TO_TICKS(AUTO_REFUEL_POLL_MS));
-        const char *cur = wifi_manager_get_connected_ssid();
-        bool in_car = (cur[0] != 0 && strcmp(cur, HUD_DATA_SSID) == 0);
-        if (in_car) {
-            continue;   /* машина: HP недоступен */
+    ESP_LOGI(TAG, "[refuel] нажата кнопка ЗАПРАВИЛСЯ");
+
+    /* Заём уже есть (постфактум-попытка) — только пытаемся забрать чек. */
+    bool already_pending = refuel_flow_is_pending();
+
+    s_fetch_ok = false;
+    refuel_in_internet(refuel_do_fetch);
+
+    /* Чек не пришёл и заёма ещё нет — занимаем из канистры. */
+    if (!s_fetch_ok && !already_pending && refuel_flow_canister_l() > 0.5f) {
+        if (refuel_flow_take_from_canister() == ESP_OK) {
+            ESP_LOGI(TAG, "[refuel] чека нет — заняли %.1f л из канистры",
+                     REFUEL_CANISTER_L);
         }
-        refuel_check_apply();
+    } else if (s_fetch_ok) {
+        ESP_LOGI(TAG, "[refuel] чек получен и применён");
+    } else {
+        ESP_LOGI(TAG, "[refuel] чека пока нет, заём уже был — ждём дальше");
     }
+
+    vTaskDelete(NULL);
 }
 
 /* ------------------------------------------------------------------------- */
@@ -1703,6 +1793,7 @@ void app_main(void)
         hud_view_set_wifi_click_cb(on_wifi_click);
         stations_init();
         refuel_panel_set_confirm_cb(on_refuel_confirm);
+        refuel_panel_set_refueled_cb(on_refueled_click);
         refuel_panel_create();
         /* Нажатие на зону топлива открывает шторку. */
         gui_set_refuel_cb(refuel_panel_show);
@@ -1780,7 +1871,7 @@ void app_main(void)
          * Версию последнего обработанного чека держим в NVS; пропущенный
          * номер догоним повторным GET. Опрос — раз в 10 минут. */
         refuel_version_load();
-        xTaskCreate(refuel_task, "refuel", 6144, NULL, 2, NULL);
+        refuel_flow_init();
     }
 
     /* ---- STAGE 8: финализация ---- */

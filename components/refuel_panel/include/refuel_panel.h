@@ -58,6 +58,12 @@ typedef void (*refuel_confirm_cb_t)(refuel_mode_t mode, float liters,
 void refuel_panel_set_confirm_cb(refuel_confirm_cb_t cb);
 
 /**
+ * Кнопка «ЗАПРАВИЛСЯ»: человек говорит, что заправился, но литров пока
+ * не знает. main пытается забрать чек; не вышло — занимает из канистры.
+ */
+void refuel_panel_set_refueled_cb(void (*cb)(void));
+
+/**
  * Обработка нажатий. Вызывать из основного цикла при появлении касания.
  * Возвращает true, если касание обработано шторкой (значит, его не надо
  * отдавать приборке).
