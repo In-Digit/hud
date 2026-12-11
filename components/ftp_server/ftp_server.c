@@ -31,6 +31,20 @@ typedef struct {
     bool port_received;
 } ftp_session_ctx_t;
 
+/* Собрать путь: абсолютный аргумент используется как есть,
+ * относительный — от текущего каталога. */
+static void make_path(const char *cwd, const char *arg,
+                      char *out, size_t out_len)
+{
+    if (arg == NULL || arg[0] == 0) {
+        snprintf(out, out_len, "%s", cwd);
+    } else if (arg[0] == '/') {
+        snprintf(out, out_len, "%s", arg);          /* уже абсолютный */
+    } else {
+        snprintf(out, out_len, "%s/%s", cwd, arg);
+    }
+}
+
 static void send_response(int fd, const char *msg) {
     int len = strlen(msg);
     send(fd, msg, len, 0);
@@ -99,13 +113,12 @@ static void ftp_session(int control_fd) {
         }
         else if (strncasecmp(cmd_buf, "CWD ", 4) == 0) {
             char target[MAX_PATH_LEN];
-            const char *arg = cmd_buf + 4;
-            if (arg[0] == '/') {
-                strncpy(target, arg, sizeof(target)-1);
-                target[sizeof(target)-1] = '\0';
-            } else {
-                snprintf(target, sizeof(target), "%s/%s", ctx.cwd, arg);
+            /* Защита: не выпускаем за пределы карты. */
+            if (strstr(cmd_buf + 4, "..") != NULL) {
+                send_response(control_fd, "550 Bad path\r\n");
+                continue;
             }
+            make_path(ctx.cwd, cmd_buf + 4, target, sizeof(target));
             struct stat st;
             if (stat(target, &st) == 0 && S_ISDIR(st.st_mode)) {
                 strcpy(ctx.cwd, target);
@@ -147,7 +160,7 @@ static void ftp_session(int control_fd) {
         }
         else if (strncasecmp(cmd_buf, "SIZE ", 5) == 0) {
             char filepath[MAX_PATH_LEN];
-            snprintf(filepath, sizeof(filepath), "%s/%s", ctx.cwd, cmd_buf+5);
+            make_path(ctx.cwd, cmd_buf + 5, filepath, sizeof(filepath));
             struct stat st;
             if (stat(filepath, &st) == 0 && S_ISREG(st.st_mode)) {
                 char resp[64];
@@ -159,7 +172,7 @@ static void ftp_session(int control_fd) {
         }
         else if (strncasecmp(cmd_buf, "MDTM ", 5) == 0) {
             char filepath[MAX_PATH_LEN];
-            snprintf(filepath, sizeof(filepath), "%s/%s", ctx.cwd, cmd_buf+5);
+            make_path(ctx.cwd, cmd_buf + 5, filepath, sizeof(filepath));
             struct stat st;
             if (stat(filepath, &st) == 0) {
                 char timestr[32];
@@ -270,7 +283,11 @@ static void ftp_session(int control_fd) {
         }
         else if (strncasecmp(cmd_buf, "RETR ", 5) == 0) {
             char filepath[MAX_PATH_LEN];
-            snprintf(filepath, sizeof(filepath), "%s/%s", ctx.cwd, cmd_buf+5);
+            if (strstr(cmd_buf + 5, "..") != NULL) {
+                send_response(control_fd, "550 Bad path\r\n");
+                continue;
+            }
+            make_path(ctx.cwd, cmd_buf + 5, filepath, sizeof(filepath));
             FILE *f = fopen(filepath, "rb");
             if (f) {
                 send_response(control_fd, "150 Opening data connection\r\n");
@@ -310,7 +327,7 @@ static void ftp_session(int control_fd) {
         }
         else if (strncasecmp(cmd_buf, "STOR ", 5) == 0) {
             char filepath[MAX_PATH_LEN];
-            snprintf(filepath, sizeof(filepath), "%s/%s", ctx.cwd, cmd_buf+5);
+            make_path(ctx.cwd, cmd_buf + 5, filepath, sizeof(filepath));
             FILE *f = fopen(filepath, "wb");
             if (f) {
                 send_response(control_fd, "150 Opening data connection\r\n");
