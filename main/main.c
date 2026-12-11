@@ -445,39 +445,102 @@ static void service_pause_background(bool pause)
 }
 
 /* Подключиться к любой доступной сети: дом -> работа -> мобильный -> машина.
- * Возвращает SSID, к которому подключились ("" если никуда). */
+ * Возвращает SSID в out_ssid ("" если никуда).
+ *
+ * ВАЖНО: перед сканом ОТКЛЮЧАЕМСЯ от текущей сети. HUD в этот момент уже
+ * сидит в Fiona-net, а скан на esp_hosted при активном соединении отбивается
+ * (ESP_ERR_WIFI_STATE) — тогда список сетей пуст и мы «не находим» то,
+ * что реально в эфире.
+ */
 static void service_connect_any(char *out_ssid, size_t out_len)
 {
     out_ssid[0] = 0;
 
     static wifi_ap_record_t recs[32];
     uint16_t n = 0;
+    bool scanned = false;
 
+    /* 1. Отключиться от текущей сети, дать стеку успокоиться. */
+    ESP_LOGI(TAG, "[service] отключаюсь от текущей сети перед сканом");
+    wifi_manager_disconnect();
+    vTaskDelay(pdMS_TO_TICKS(3000));
+
+    /* 2. Скан (до 3 попыток). */
     for (int attempt = 1; attempt <= 3; attempt++) {
-        if (wifi_manager_scan_all(recs, 32, &n)) break;
+        ESP_LOGI(TAG, "[service] скан, попытка %d/3", attempt);
+        scanned = wifi_manager_scan_all(recs, 32, &n);
         vTaskDelay(pdMS_TO_TICKS(3000));
+        if (scanned && n > 0) {
+            break;
+        }
+        scanned = false;
     }
-    vTaskDelay(pdMS_TO_TICKS(2000));
 
-    /* Порядок: интернет-сети, затем машинная. */
+    if (scanned && n > 0) {
+        ESP_LOGI(TAG, "[service] скан нашёл %u сетей", (unsigned)n);
+    } else {
+        /* Скан не удался — попробуем слепо по списку: connect_ex сам
+         * попытается найти сеть. Лучше попытка, чем «нет сети». */
+        ESP_LOGW(TAG, "[service] скан не дал результата — пробую слепо");
+        n = 0;
+    }
+
+    /* 3. Интернет-сети по приоритету. */
     for (int i = 0; i < HUD_INET_NET_COUNT; i++) {
-        if (!ap_list_has(recs, n, HUD_INET_NETS[i][0])) continue;
-        ESP_LOGI(TAG, "[service] пробую \"%s\"", HUD_INET_NETS[i][0]);
-        if (wifi_manager_connect_ex(HUD_INET_NETS[i][0], HUD_INET_NETS[i][1],
-                                    15000, false) == ESP_OK) {
-            snprintf(out_ssid, out_len, "%s", HUD_INET_NETS[i][0]);
+        const char *ssid = HUD_INET_NETS[i][0];
+        const char *pass = HUD_INET_NETS[i][1];
+
+        if (n > 0 && !ap_list_has(recs, n, ssid)) {
+            ESP_LOGI(TAG, "[service] \"%s\" не в эфире — пропуск", ssid);
+            continue;
+        }
+
+        ESP_LOGI(TAG, "[service] пробую \"%s\"", ssid);
+        esp_err_t e = wifi_manager_connect_ex(ssid, pass, 15000, false);
+
+        /* Гонка: таймаут мог выстрелить за миллисекунды до «connected». */
+        if (e != ESP_OK) {
+            const char *cur = wifi_manager_get_connected_ssid();
+            if (cur[0] != 0 && strcmp(cur, ssid) == 0) {
+                ESP_LOGW(TAG, "[service] \"%s\": connect_ex дал %s, но сеть "
+                              "поднялась — считаю успехом", ssid, esp_err_to_name(e));
+                e = ESP_OK;
+            }
+        }
+
+        if (e == ESP_OK) {
+            char ip[16] = "";
+            wifi_manager_get_ip(ip, sizeof(ip));
+            ESP_LOGI(TAG, "[service] подключился к \"%s\" (%s)", ssid, ip);
+            snprintf(out_ssid, out_len, "%s", ssid);
             return;
         }
+        ESP_LOGW(TAG, "[service] \"%s\" не поддалась: %s", ssid, esp_err_to_name(e));
+        wifi_manager_disconnect();
+        vTaskDelay(pdMS_TO_TICKS(2000));
     }
 
-    /* Машинная сеть — последней (FTP работает и без интернета). */
-    if (ap_list_has(recs, n, HUD_DATA_SSID)) {
+    /* 4. Машинная сеть — последней (FTP работает и без интернета). */
+    if (n == 0 || ap_list_has(recs, n, HUD_DATA_SSID)) {
         ESP_LOGI(TAG, "[service] пробую \"%s\"", HUD_DATA_SSID);
-        if (wifi_manager_connect_ex(HUD_DATA_SSID, HUD_DATA_PASS,
-                                    15000, true) == ESP_OK) {
+        esp_err_t e = wifi_manager_connect_ex(HUD_DATA_SSID, HUD_DATA_PASS,
+                                              15000, true);
+        if (e != ESP_OK) {
+            const char *cur = wifi_manager_get_connected_ssid();
+            if (cur[0] != 0 && strcmp(cur, HUD_DATA_SSID) == 0) {
+                e = ESP_OK;
+            }
+        }
+        if (e == ESP_OK) {
+            char ip[16] = "";
+            wifi_manager_get_ip(ip, sizeof(ip));
+            ESP_LOGI(TAG, "[service] подключился к \"%s\" (%s)",
+                     HUD_DATA_SSID, ip);
             snprintf(out_ssid, out_len, "%s", HUD_DATA_SSID);
             return;
         }
+        ESP_LOGW(TAG, "[service] \"%s\" не поддалась: %s",
+                 HUD_DATA_SSID, esp_err_to_name(e));
     }
 
     ESP_LOGW(TAG, "[service] ни к одной сети не подключился");
