@@ -21,6 +21,9 @@ import os
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
+# Корень FTP на HUD. Сервер стартует в /sdcard (см. components/ftp_server).
+REMOTE_ROOT = "/sdcard"
+
 # Конфиг рядом со скриптом — чтобы IP и папка запоминались.
 CONFIG_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                            "fiona_ftp_config.json")
@@ -170,7 +173,7 @@ class FionaSync:
     def _show_root(self):
         """Показать, что лежит в корне карты — сразу видно, что связь живая."""
         try:
-            names = self._list("/")
+            names = self._list(REMOTE_ROOT)
             self.log(f"  в корне: {', '.join(names) if names else '(пусто)'}")
         except Exception as e:
             self.log(f"  (листинг не удался: {e})")
@@ -246,16 +249,16 @@ class FionaSync:
         self._guard(self._download_root)
 
     def download_logs(self):
-        self._guard(lambda local: self._download_tree("/logs", local))
+        self._guard(lambda local: self._download_tree(REMOTE_ROOT + "/logs", local))
 
     def download_trips(self):
-        self._guard(lambda local: self._download_tree("/TRIPS", local))
+        self._guard(lambda local: self._download_tree(REMOTE_ROOT + "/TRIPS", local))
 
     def _download_root(self, local):
         self.log("=== скачивание всей карты ===")
         os.makedirs(local, exist_ok=True)
-        for name, is_dir in self._list_dirs("/"):
-            remote = "/" + name
+        for name, is_dir in self._list_dirs(REMOTE_ROOT):
+            remote = REMOTE_ROOT + "/" + name
             target = os.path.join(local, name)
             if is_dir:
                 self._download_tree(remote, target)
@@ -298,7 +301,7 @@ class FionaSync:
         try:
             self.progress.start()
             self.log(f"=== заливка {local} на карту ===")
-            self._upload_tree(local, "")
+            self._upload_tree(local, REMOTE_ROOT)
             self.progress.stop()
             messagebox.showinfo("Готово", "Заливка завершена")
         except Exception as e:
@@ -308,7 +311,7 @@ class FionaSync:
     def _upload_tree(self, local_dir, remote_dir):
         for item in sorted(os.listdir(local_dir)):
             full = os.path.join(local_dir, item)
-            remote = (remote_dir.rstrip("/") + "/" + item) if remote_dir else "/" + item
+            remote = (remote_dir.rstrip("/") + "/" + item) if remote_dir else REMOTE_ROOT + "/" + item
             if os.path.isdir(full):
                 try:
                     self.ftp.mkd(remote)
