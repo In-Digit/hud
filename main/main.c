@@ -489,7 +489,10 @@ static void service_connect_any(char *out_ssid, size_t out_len)
         n = 0;
     }
 
-    /* 3. Интернет-сети по приоритету. */
+    /* 3. Интернет-сети по приоритету.
+     * C6 на слабом сигнале часто отбивает первую попытку (reason=205
+     * CONNECTION_FAIL) и подключается со второй-третьей. Даём по 3 попытки
+     * на сеть и проверяем ФАКТ после каждой. */
     for (int i = 0; i < HUD_INET_NET_COUNT; i++) {
         const char *ssid = HUD_INET_NETS[i][0];
         const char *pass = HUD_INET_NETS[i][1];
@@ -499,69 +502,76 @@ static void service_connect_any(char *out_ssid, size_t out_len)
             continue;
         }
 
-        ESP_LOGI(TAG, "[service] пробую \"%s\"", ssid);
-        esp_err_t e = wifi_manager_connect_ex(ssid, pass, 15000, false);
+        for (int attempt = 1; attempt <= 3; attempt++) {
+            ESP_LOGI(TAG, "[service] \"%s\" попытка %d/3", ssid, attempt);
+            esp_err_t e = wifi_manager_connect_ex(ssid, pass, 20000, false);
 
-        /* Гонка: таймаут мог выстрелить за миллисекунды до «connected». */
-        if (e != ESP_OK) {
-            const char *cur = wifi_manager_get_connected_ssid();
-            if (cur[0] != 0 && strcmp(cur, ssid) == 0) {
-                ESP_LOGW(TAG, "[service] \"%s\": connect_ex дал %s, но сеть "
-                              "поднялась — считаю успехом", ssid, esp_err_to_name(e));
-                e = ESP_OK;
-            }
-        }
-
-        /* Проверяем ФАКТ: connect_ex мог вернуть OK по чужому событию
-         * (параллельная задача успела подключиться к другой сети). */
-        if (e == ESP_OK) {
+            /* Проверяем ФАКТ, а не только код возврата: connect_ex мог
+             * выйти по таймауту за миллисекунды до события CONNECTED. */
             const char *actual = wifi_manager_get_connected_ssid();
-            if (actual[0] == 0 || strcmp(actual, ssid) != 0) {
-                ESP_LOGW(TAG, "[service] ждали \"%s\", а подключились к \"%s\" "
-                              "— не считаю успехом", ssid, actual[0] ? actual : "?");
-                wifi_manager_disconnect();
-                vTaskDelay(pdMS_TO_TICKS(2000));
-                continue;
+            if (actual[0] != 0 && strcmp(actual, ssid) == 0) {
+                char ip[16] = "";
+                wifi_manager_get_ip(ip, sizeof(ip));
+                if (ip[0] != 0 && strcmp(ip, "0.0.0.0") != 0) {
+                    ESP_LOGI(TAG, "[service] подключился к \"%s\" (%s)", ssid, ip);
+                    snprintf(out_ssid, out_len, "%s", ssid);
+                    return;
+                }
             }
-            char ip[16] = "";
-            wifi_manager_get_ip(ip, sizeof(ip));
-            ESP_LOGI(TAG, "[service] подключился к \"%s\" (%s)", ssid, ip);
-            snprintf(out_ssid, out_len, "%s", ssid);
-            return;
+
+            ESP_LOGW(TAG, "[service] \"%s\" попытка %d не вышла: %s (state=%s)",
+                     ssid, attempt, esp_err_to_name(e), wifi_manager_state_name());
+
+            /* Даём стеку шанс: он мог ещё подключаться. */
+            vTaskDelay(pdMS_TO_TICKS(3000));
+
+            actual = wifi_manager_get_connected_ssid();
+            if (actual[0] != 0 && strcmp(actual, ssid) == 0) {
+                char ip[16] = "";
+                wifi_manager_get_ip(ip, sizeof(ip));
+                ESP_LOGI(TAG, "[service] \"%s\" подключился с задержкой (%s)",
+                         ssid, ip[0] ? ip : "нет IP");
+                snprintf(out_ssid, out_len, "%s", ssid);
+                return;
+            }
+
+            wifi_manager_disconnect();
+            vTaskDelay(pdMS_TO_TICKS(2000));
         }
-        ESP_LOGW(TAG, "[service] \"%s\" не поддалась: %s (state=%s)",
-                 ssid, esp_err_to_name(e), wifi_manager_state_name());
-        wifi_manager_disconnect();
-        vTaskDelay(pdMS_TO_TICKS(3000));
     }
 
     /* 4. Машинная сеть — последней (FTP работает и без интернета). */
     if (n == 0 || ap_list_has(recs, n, HUD_DATA_SSID)) {
-        ESP_LOGI(TAG, "[service] пробую \"%s\"", HUD_DATA_SSID);
-        esp_err_t e = wifi_manager_connect_ex(HUD_DATA_SSID, HUD_DATA_PASS,
-                                              15000, true);
-        if (e != ESP_OK) {
-            const char *cur = wifi_manager_get_connected_ssid();
-            if (cur[0] != 0 && strcmp(cur, HUD_DATA_SSID) == 0) {
-                e = ESP_OK;
-            }
-        }
-        if (e == ESP_OK) {
+        for (int attempt = 1; attempt <= 3; attempt++) {
+            ESP_LOGI(TAG, "[service] \"%s\" попытка %d/3", HUD_DATA_SSID, attempt);
+            esp_err_t e = wifi_manager_connect_ex(HUD_DATA_SSID, HUD_DATA_PASS,
+                                                  20000, true);
             const char *actual = wifi_manager_get_connected_ssid();
-            if (actual[0] == 0 || strcmp(actual, HUD_DATA_SSID) != 0) {
-                ESP_LOGW(TAG, "[service] ждали \"%s\", а подключились к \"%s\"",
-                         HUD_DATA_SSID, actual[0] ? actual : "?");
+            if (actual[0] != 0 && strcmp(actual, HUD_DATA_SSID) == 0) {
+                char ip[16] = "";
+                wifi_manager_get_ip(ip, sizeof(ip));
+                if (ip[0] != 0 && strcmp(ip, "0.0.0.0") != 0) {
+                    ESP_LOGI(TAG, "[service] подключился к \"%s\" (%s)",
+                             HUD_DATA_SSID, ip);
+                    snprintf(out_ssid, out_len, "%s", HUD_DATA_SSID);
+                    return;
+                }
+            }
+            ESP_LOGW(TAG, "[service] \"%s\" попытка %d не вышла: %s",
+                     HUD_DATA_SSID, attempt, esp_err_to_name(e));
+            vTaskDelay(pdMS_TO_TICKS(3000));
+            actual = wifi_manager_get_connected_ssid();
+            if (actual[0] != 0 && strcmp(actual, HUD_DATA_SSID) == 0) {
+                char ip[16] = "";
+                wifi_manager_get_ip(ip, sizeof(ip));
+                snprintf(out_ssid, out_len, "%s", HUD_DATA_SSID);
+                ESP_LOGI(TAG, "[service] \"%s\" подключился с задержкой (%s)",
+                         HUD_DATA_SSID, ip[0] ? ip : "нет IP");
                 return;
             }
-            char ip[16] = "";
-            wifi_manager_get_ip(ip, sizeof(ip));
-            ESP_LOGI(TAG, "[service] подключился к \"%s\" (%s)",
-                     HUD_DATA_SSID, ip);
-            snprintf(out_ssid, out_len, "%s", HUD_DATA_SSID);
-            return;
+            wifi_manager_disconnect();
+            vTaskDelay(pdMS_TO_TICKS(2000));
         }
-        ESP_LOGW(TAG, "[service] \"%s\" не поддалась: %s",
-                 HUD_DATA_SSID, esp_err_to_name(e));
     }
 
     ESP_LOGW(TAG, "[service] ни к одной сети не подключился");
