@@ -185,15 +185,14 @@ static lv_display_t *g_disp      = NULL;
 static bool          g_light_ui  = false;
 
 /* Зеркало экрана — три состояния по кругу (клик по центру):
- *   0 NORMAL  — как есть;
+ *   0 NORMAL — как есть;
  *   1 MIRROR_Y — отражение по вертикали (текущий режим HUD);
- *   2 MIRROR_XY — по обеим осям (то есть поворот на 180°);
- *   дальше снова 0.
- * Зачем: HUD под лобовое может стоять и так, и так — переключаем на месте. */
+ *   2 MIRROR_X — отражение по горизонтали;
+ *   дальше снова 0. */
 typedef enum {
     MIRROR_NORMAL = 0,
     MIRROR_Y,
-    MIRROR_XY,
+    MIRROR_X,
     MIRROR_STATES_COUNT
 } mirror_mode_t;
 
@@ -202,8 +201,8 @@ static mirror_mode_t g_mirror = MIRROR_NORMAL;
 /* Применить режим зеркала к дисплею и подсветке. */
 static void apply_mirror(void)
 {
-    bool mx = (g_mirror == MIRROR_XY);
-    bool my = (g_mirror == MIRROR_Y) || (g_mirror == MIRROR_XY);
+    bool mx = (g_mirror == MIRROR_X);
+    bool my = (g_mirror == MIRROR_Y);
 
     if (g_disp != NULL) {
         lvgl_port_disp_set_mirror(g_disp, mx, my);
@@ -211,14 +210,14 @@ static void apply_mirror(void)
     /* В HUD (любое зеркало) яркость всегда 100%: отражение теряет свет. */
     backlight_set_hud(g_mirror != MIRROR_NORMAL);
 
-    static const char *names[] = { "НОРМА", "зеркало Y", "зеркало X+Y (180°)" };
+    static const char *names[] = { "НОРМА", "зеркало Y", "зеркало X" };
     ESP_LOGI(TAG, "зеркало: %s (x=%d y=%d)", names[g_mirror], (int)mx, (int)my);
 }
 
 /* Обработчики зоны в центре. */
 static void on_zone_single(void)
 {
-    /* По кругу: норма -> зеркало Y -> зеркало X+Y (180°) -> норма. */
+    /* По кругу: норма -> зеркало Y -> зеркало X -> норма. */
     g_mirror = (mirror_mode_t)((g_mirror + 1) % MIRROR_STATES_COUNT);
     apply_mirror();
 }
@@ -1684,7 +1683,7 @@ void app_main(void)
      */
     g_disp = disp;
     ESP_LOGI(TAG, "зеркало: старт в НОРМЕ (клик по центру — по кругу: "
-                  "норма -> Y -> X+Y -> норма)");
+                  "норма -> Y -> X -> норма)");
     apply_mirror();
 
     /* ---- Яркость и датчик освещённости ---- */
