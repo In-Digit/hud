@@ -480,6 +480,21 @@ esp_err_t refuel_panel_create(void)
         lv_obj_set_style_text_font(s_dd_station, &ui_font_BaseFont16, LV_PART_MAIN);
         lv_obj_set_style_bg_color(s_dd_station, lv_color_hex(COLOR_FIELD), LV_PART_MAIN);
         lv_obj_set_style_text_color(s_dd_station, lv_color_hex(COLOR_ACCENT), LV_PART_MAIN);
+
+        /* ВАЖНО: всплывающий СПИСОК — отдельный объект, он НЕ наследует
+         * шрифт кнопки. Без этого русские названия АЗС рисуются
+         * квадратиками (шрифт списка — montserrat, без кириллицы). */
+        lv_obj_t *dd_list = lv_dropdown_get_list(s_dd_station);
+        if (dd_list != NULL) {
+            lv_obj_set_style_text_font(dd_list, &ui_font_BaseFont16, LV_PART_MAIN);
+            lv_obj_set_style_text_font(dd_list, &ui_font_BaseFont16, LV_PART_SELECTED);
+            lv_obj_set_style_bg_color(dd_list, lv_color_hex(COLOR_BG), LV_PART_MAIN);
+            lv_obj_set_style_bg_opa(dd_list, LV_OPA_COVER, LV_PART_MAIN);
+            lv_obj_set_style_text_color(dd_list, lv_color_hex(COLOR_TEXT), LV_PART_MAIN);
+            lv_obj_set_style_text_color(dd_list, lv_color_hex(0x00FF66), LV_PART_SELECTED);
+            lv_obj_set_style_bg_color(dd_list, lv_color_hex(COLOR_ACTIVE), LV_PART_SELECTED);
+        }
+
         s_station_idx = 0;
     }
 
