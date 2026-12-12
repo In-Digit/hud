@@ -8,6 +8,7 @@
 
 #include <string.h>
 #include <time.h>
+#include <math.h>
 
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
@@ -21,7 +22,7 @@ static const char *TAG = "TRIP";
 
 #define NVS_NS    "hud"
 #define NVS_KEY   "trip"
-#define SCHEMA_V  1
+#define SCHEMA_V  2
 
 /* Порог «мотор работает» — как в drive_state (ENGINE_RPM_MIN = 650),
  * но здесь мы получаем готовый флаг engine, поэтому константа не нужна. */
@@ -59,6 +60,22 @@ typedef struct {
     bool     engine;          /* мотор работал на прошлом тике */
     bool     in_drive;        /* заезд идёт */
     int32_t  off_sec;         /* секунд с остановки мотора */
+
+    /* ---- Защита от неверных баз ----
+     * Если база пробега не выставлена (0 или мусор), dist_m считался бы
+     * от нуля счётчика — то есть от всей жизни машины (895 км вместо 15).
+     * Тогда средняя скорость выходила дикой (выше максимальной).
+     * Флаг ставится при старте поездки/заезда и снимается при закрытии. */
+    bool     bases_valid;
+    bool     drive_bases_valid;
+
+    /* ---- Ручная поездка ----
+     * Начата кнопкой — закрывается ТОЛЬКО кнопкой. Автозакрытие по
+     * 15 минутам простоя к ней не применяется. */
+    bool     manual;
+
+    /* Последняя известная цена топлива, ₽/л (0 = неизвестна). */
+    float    fuel_price;
 } trip_state_t;
 
 static trip_state_t s_st;
@@ -192,7 +209,11 @@ static void fill_stats(trip_stats_t *o, bool for_drive)
     uint64_t start_fuel = for_drive ? s_st.drive_start_fuel_ml : s_st.start_fuel_ml;
     uint64_t start_dist = for_drive ? s_st.drive_start_dist_m  : s_st.start_dist_m;
 
-    if (!s_counters_ok || s_fuel_ml < start_fuel || s_dist_m < start_dist) {
+    /* Базы должны быть выставлены: иначе dist_m посчитался бы от нуля
+     * счётчика (вся жизнь машины), и средняя скорость вышла бы дикой. */
+    bool bases_ok = for_drive ? s_st.drive_bases_valid : s_st.bases_valid;
+    if (!bases_ok || !s_counters_ok ||
+        s_fuel_ml < start_fuel || s_dist_m < start_dist) {
         return;   /* данные недостоверны — не показываем ерунду */
     }
 
@@ -215,10 +236,34 @@ static void fill_stats(trip_stats_t *o, bool for_drive)
         o->duration_sec = o->engine_sec;
     }
 
-    /* Средняя — по времени в движении, иначе стоянки занизят её. */
+    /* ---- Средняя скорость ----
+     * Считаем как пробег / время в движении. Средняя ФИЗИЧЕСКИ не может
+     * быть выше максимальной — если получилось так, значит данные
+     * рассогласованы (обычно кривая база пробега). Подрезаем и пишем
+     * предупреждение, чтобы не показывать абсурд на приборке. */
     if (o->moving_sec > 0) {
         o->avg_speed = ((float)dist_m / 1000.0f) /
                        ((float)o->moving_sec / 3600.0f);
+
+        if (o->max_speed > 0 && o->avg_speed > (float)o->max_speed) {
+            static int64_t s_warn_us = 0;
+            int64_t now_us = esp_timer_get_time();
+            if (now_us - s_warn_us > 10LL * 1000000LL) {
+                s_warn_us = now_us;
+                ESP_LOGW(TAG, "средняя %.1f > максимальной %lu — "
+                              "рассогласование (dist=%lu м, moving=%lu с, "
+                              "start_dist=%llu) — подрезаю",
+                         (double)o->avg_speed, (unsigned long)o->max_speed,
+                         (unsigned long)dist_m, (unsigned long)o->moving_sec,
+                         (unsigned long long)start_dist);
+            }
+            o->avg_speed = (float)o->max_speed;
+        }
+    }
+
+    /* ---- Стоимость поездки по последней известной цене ---- */
+    if (s_st.fuel_price > 0.01f) {
+        o->cost = (float)o->fuel_ml / 1000.0f * s_st.fuel_price;
     }
 
     /* л/100 км */
@@ -243,6 +288,7 @@ static void start_trip_locked(void)
     s_st.idle_sec      = 0;
     s_st.stops         = 0;
     s_st.active        = true;
+    s_st.bases_valid   = true;
     s_acc_engine = 0.0;
     s_acc_moving = 0.0;
     s_acc_idle   = 0.0;
@@ -267,6 +313,7 @@ static void start_drive_locked(void)
     s_st.drive_moving_sec    = 0;
     s_st.drive_idle_sec      = 0;
     s_st.in_drive            = true;
+    s_st.drive_bases_valid   = true;
     s_acc_d_engine = 0.0;
     s_acc_d_moving = 0.0;
     s_acc_d_idle   = 0.0;
@@ -290,9 +337,14 @@ static void close_trip_locked(void)
     s_st.in_drive = false;
     s_st.number++;        /* следующая поездка — новый номер */
 
-    /* Точки старта обнуляем: при следующем старте возьмём актуальные. */
+    /* Точки старта обнуляем: при следующем старте возьмём актуальные.
+     * bases_valid снимаем — иначе статистика считалась бы от нуля. */
     s_st.start_fuel_ml = 0;
     s_st.start_dist_m  = 0;
+    s_st.bases_valid   = false;
+    s_st.drive_bases_valid = false;
+    s_st.in_drive      = false;
+    s_st.manual        = false;
 
     save();
 }
@@ -375,8 +427,11 @@ void trip_tick(bool engine, int speed,
              * поездка закрывалась в 10 раз раньше срока. */
             s_st.off_sec += (int32_t)dt_sec;
 
-            /* Мотор молчал 15 минут — поездка закончена. */
-            if (s_st.off_sec >= TRIP_STOP_MINUTES * 60) {
+            /* Мотор молчал 15 минут — поездка закончена.
+             * НО: РУЧНУЮ поездку автоматически не закрываем никогда.
+             * Человек начал её кнопкой — пусть кнопкой и закончит. */
+            if (!s_st.manual &&
+                s_st.off_sec >= TRIP_STOP_MINUTES * 60) {
                 close_trip_locked();
                 need_save = false;   /* close_trip уже сохранил */
             }
@@ -467,6 +522,74 @@ uint32_t trip_start_utc(void)
     return s_st.start_utc;
 }
 
+esp_err_t trip_start_manual(void)
+{
+    if (s_lock == NULL) return ESP_ERR_INVALID_STATE;
+    if (xSemaphoreTake(s_lock, pdMS_TO_TICKS(200)) != pdTRUE) {
+        return ESP_ERR_TIMEOUT;
+    }
+
+    /* Если уже идёт поездка — закрываем её и начинаем новую. */
+    if (s_st.active) {
+        ESP_LOGW(TAG, "ручной старт: закрываю поездку #%lu",
+                 (unsigned long)s_st.number);
+        s_st.active = false;
+        s_st.in_drive = false;
+        s_st.number++;
+    }
+
+    start_trip_locked();
+    s_st.manual = true;          /* закрыть можно только вручную */
+
+    /* Заезд тоже начинаем сразу — человек нажал кнопку осознанно. */
+    start_drive_locked();
+
+    ESP_LOGW(TAG, "РУЧНАЯ поездка #%lu начата (автозакрытие отключено)",
+             (unsigned long)s_st.number);
+
+    xSemaphoreGive(s_lock);
+    return ESP_OK;
+}
+
+void trip_finish_manual(void)
+{
+    if (s_lock == NULL) return;
+    if (xSemaphoreTake(s_lock, pdMS_TO_TICKS(200)) != pdTRUE) {
+        return;
+    }
+
+    if (!s_st.active) {
+        ESP_LOGW(TAG, "завершать нечего — поездка не идёт");
+        xSemaphoreGive(s_lock);
+        return;
+    }
+
+    ESP_LOGW(TAG, "РУЧНОЕ завершение поездки #%lu",
+             (unsigned long)s_st.number);
+    close_trip_locked();
+
+    xSemaphoreGive(s_lock);
+}
+
+bool trip_is_manual(void)
+{
+    return s_st.manual;
+}
+
+void trip_set_fuel_price(float price_per_l)
+{
+    if (price_per_l < 0.0f) return;
+
+    if (s_lock && xSemaphoreTake(s_lock, pdMS_TO_TICKS(100)) == pdTRUE) {
+        if (fabsf(s_st.fuel_price - price_per_l) > 0.001f) {
+            s_st.fuel_price = price_per_l;
+            ESP_LOGI(TAG, "цена топлива для стоимости: %.2f руб/л",
+                     (double)price_per_l);
+        }
+        xSemaphoreGive(s_lock);
+    }
+}
+
 void trip_reset(void)
 {
     if (s_lock == NULL) return;
@@ -486,6 +609,9 @@ void trip_reset(void)
     s_st.in_drive = false;
     s_st.number++;
     s_st.drive_no = 0;
+    s_st.manual   = false;
+    s_st.bases_valid       = false;
+    s_st.drive_bases_valid = false;
 
     s_st.engine_sec = 0;
     s_st.moving_sec = 0;

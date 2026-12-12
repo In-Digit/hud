@@ -347,6 +347,11 @@ static void on_refueled_click(void)
 static void on_refuel_confirm(refuel_mode_t mode, float liters,
                               float odo_miles, float price)
 {
+    /* Цена из ручного ввода — для расчёта стоимости поездки. */
+    if (price > 0.0f) {
+        trip_set_fuel_price(price);
+    }
+
     /* Цену фиксируем в состоянии — по ней считаем стоимость поездок. */
     if (price > 0.0f) {
         g_state.fuelPrice = price;
@@ -1793,6 +1798,7 @@ static bool refuel_try_fetch(float current_fuel_l)
     s_refuel_seen_version = version;
     if (s_refuel_price_per_l > 0.0f) {
         g_state.fuelPrice = s_refuel_price_per_l;
+        trip_set_fuel_price(s_refuel_price_per_l);
         ESP_LOGI(TAG, "[refuel] цена топлива: %.2f руб/л", s_refuel_price_per_l);
     }
     char ev[96];
@@ -2291,6 +2297,9 @@ void app_main(void)
         stations_init();
         tires_init();
         trip_init();
+        if (g_state.fuelPrice > 0.0f) {
+            trip_set_fuel_price(g_state.fuelPrice);
+        }
         refuel_panel_set_confirm_cb(on_refuel_confirm);
         refuel_panel_set_refueled_cb(on_refueled_click);
         refuel_panel_create();

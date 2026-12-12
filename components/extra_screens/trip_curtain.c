@@ -50,6 +50,9 @@ static lv_obj_t *s_v_trip_l100 = NULL;
 static lv_obj_t *s_v_trip_fuel = NULL;
 static lv_obj_t *s_v_trip_move = NULL;
 static lv_obj_t *s_v_trip_idle = NULL;
+static lv_obj_t *s_v_trip_cost = NULL;
+static lv_obj_t *s_lbl_manual  = NULL;
+static lv_obj_t *s_btn_start   = NULL;
 
 /* Заезд */
 static lv_obj_t *s_v_drive_dur = NULL;
@@ -68,6 +71,34 @@ static lv_obj_t *mk_text(lv_obj_t *parent, const char *text, int x, int y,
     lv_obj_set_style_text_font(l, font, LV_PART_MAIN);
     lv_obj_set_style_text_color(l, lv_color_hex(color), LV_PART_MAIN);
     return l;
+}
+
+/* Кнопка с текстом. */
+static lv_obj_t *mk_text_button(lv_obj_t *parent, const char *text,
+                                int x, int y, int w, int h,
+                                uint32_t bg, uint32_t fg,
+                                lv_event_cb_t cb)
+{
+    lv_obj_t *btn = lv_obj_create(parent);
+    lv_obj_remove_style_all(btn);
+    lv_obj_remove_flag(btn, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_size(btn, w, h);
+    lv_obj_set_pos(btn, x, y);
+    lv_obj_set_style_bg_color(btn, lv_color_hex(bg), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(btn, LV_OPA_COVER, LV_PART_MAIN);
+    lv_obj_set_style_radius(btn, 10, LV_PART_MAIN);
+    lv_obj_add_flag(btn, LV_OBJ_FLAG_CLICKABLE);
+    if (cb) {
+        lv_obj_add_event_cb(btn, cb, LV_EVENT_CLICKED, NULL);
+    }
+
+    lv_obj_t *lbl = lv_label_create(btn);
+    lv_label_set_text(lbl, text);
+    lv_obj_center(lbl);
+    lv_obj_set_style_text_font(lbl, &ui_font_BaseFont20, LV_PART_MAIN);
+    lv_obj_set_style_text_color(lbl, lv_color_hex(fg), LV_PART_MAIN);
+
+    return btn;
 }
 
 /* Строка «подпись — значение» в колонке. */
@@ -147,6 +178,29 @@ static void on_close(lv_event_t *e)
 /*  Обновление                                                               */
 /* ------------------------------------------------------------------------- */
 
+/* НАЧАТЬ поездку вручную. */
+static void on_trip_start(lv_event_t *e)
+{
+    if (lv_event_get_code(e) != LV_EVENT_CLICKED) {
+        return;
+    }
+    if (trip_start_manual() == ESP_OK) {
+        ESP_LOGW(TAG, "поездка начата вручную");
+    }
+    trip_curtain_update();
+}
+
+/* ЗАВЕРШИТЬ поездку вручную. */
+static void on_trip_finish(lv_event_t *e)
+{
+    if (lv_event_get_code(e) != LV_EVENT_CLICKED) {
+        return;
+    }
+    trip_finish_manual();
+    ESP_LOGW(TAG, "поездка завершена вручную");
+    trip_curtain_update();
+}
+
 void trip_curtain_update(void)
 {
     if (s_curtain == NULL || lv_obj_has_flag(s_curtain, LV_OBJ_FLAG_HIDDEN)) {
@@ -163,10 +217,13 @@ void trip_curtain_update(void)
     snprintf(buf, sizeof(buf), "ПОЕЗДКА #%lu", (unsigned long)trip_number());
     set_val(s_lbl_title, buf);
 
+    bool manual = trip_is_manual();
+
     if (trip_is_active()) {
         if (t.valid) {
-            snprintf(buf, sizeof(buf), "идёт · заезд %lu",
-                     (unsigned long)trip_drive_number());
+            snprintf(buf, sizeof(buf), "идёт · заезд %lu%s",
+                     (unsigned long)trip_drive_number(),
+                     manual ? " · РУЧНАЯ" : "");
         } else {
             snprintf(buf, sizeof(buf), "идёт · ждём данные роутера");
         }
@@ -176,6 +233,25 @@ void trip_curtain_update(void)
         lv_obj_set_style_text_color(s_lbl_status, lv_color_hex(C_DIM), LV_PART_MAIN);
     }
     set_val(s_lbl_status, buf);
+
+    /* Ручная поездка: предупреждаем, что сама не закроется. */
+    if (s_lbl_manual) {
+        if (manual) {
+            lv_label_set_text(s_lbl_manual, "закроется только кнопкой");
+            lv_obj_set_style_text_color(s_lbl_manual, lv_color_hex(0xFFAA00), LV_PART_MAIN);
+        } else {
+            lv_label_set_text(s_lbl_manual, "");
+        }
+    }
+
+    /* Кнопка НАЧАТЬ нужна только когда поездки нет. */
+    if (s_btn_start) {
+        if (trip_is_active()) {
+            lv_obj_add_flag(s_btn_start, LV_OBJ_FLAG_HIDDEN);
+        } else {
+            lv_obj_remove_flag(s_btn_start, LV_OBJ_FLAG_HIDDEN);
+        }
+    }
 
     /* ---- Время старта ---- */
     uint32_t start = trip_start_utc();
@@ -219,6 +295,13 @@ void trip_curtain_update(void)
 
         fmt_dur(buf, sizeof(buf), t.idle_sec);
         set_val(s_v_trip_idle, buf);
+
+        if (t.cost > 0.5f) {
+            snprintf(buf, sizeof(buf), "%.0f руб", (double)t.cost);
+        } else {
+            snprintf(buf, sizeof(buf), "—");
+        }
+        set_val(s_v_trip_cost, buf);
     } else {
         set_val(s_v_trip_dur, "—");
         set_val(s_v_trip_dist, "—");
@@ -228,6 +311,7 @@ void trip_curtain_update(void)
         set_val(s_v_trip_fuel, "—");
         set_val(s_v_trip_move, "—");
         set_val(s_v_trip_idle, "—");
+        set_val(s_v_trip_cost, "—");
     }
 
     /* ---- Заезд ---- */
@@ -282,12 +366,15 @@ lv_obj_t *create_trip_details_curtain(void)
     s_lbl_start = mk_text(s_curtain, "", 30, 76,
                           &ui_font_BaseFont16, C_DIM);
 
+    s_lbl_manual = mk_text(s_curtain, "", 400, 50,
+                           &ui_font_BaseFont16, 0xFFAA00);
+
     /* ---- Левая колонка: ПОЕЗДКА ---- */
     lv_obj_t *lp = lv_obj_create(s_curtain);
     lv_obj_remove_style_all(lp);
     lv_obj_remove_flag(lp, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_set_pos(lp, 30, 116);
-    lv_obj_set_size(lp, 470, 400);
+    lv_obj_set_size(lp, 470, 360);
     lv_obj_set_style_bg_color(lp, lv_color_hex(C_ROW_BG), LV_PART_MAIN);
     lv_obj_set_style_bg_opa(lp, LV_OPA_COVER, LV_PART_MAIN);
     lv_obj_set_style_radius(lp, 12, LV_PART_MAIN);
@@ -296,7 +383,7 @@ lv_obj_t *create_trip_details_curtain(void)
     mk_text(lp, "ПОЕЗДКА", 0, 0, &ui_font_BaseFont16, C_ACCENT);
 
     int y = 44;
-    const int step = 42;
+    const int step = 38;   /* 8 строк должны влезть в панель до кнопок */
     mk_row(lp, 0, y, 430, "Длительность", &s_v_trip_dur);       y += step;
     mk_row(lp, 0, y, 430, "Пробег",       &s_v_trip_dist);      y += step;
     mk_row(lp, 0, y, 430, "Средняя",      &s_v_trip_avg);       y += step;
@@ -311,7 +398,7 @@ lv_obj_t *create_trip_details_curtain(void)
     lv_obj_remove_style_all(rp);
     lv_obj_remove_flag(rp, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_set_pos(rp, 524, 116);
-    lv_obj_set_size(rp, 470, 240);
+    lv_obj_set_size(rp, 470, 290);
     lv_obj_set_style_bg_color(rp, lv_color_hex(C_ROW_BG), LV_PART_MAIN);
     lv_obj_set_style_bg_opa(rp, LV_OPA_COVER, LV_PART_MAIN);
     lv_obj_set_style_radius(rp, 12, LV_PART_MAIN);
@@ -323,25 +410,27 @@ lv_obj_t *create_trip_details_curtain(void)
     mk_row(rp, 0, y, 430, "Длительность", &s_v_drive_dur);   y += step;
     mk_row(rp, 0, y, 430, "Пробег",       &s_v_drive_dist);  y += step;
     mk_row(rp, 0, y, 430, "Средняя",      &s_v_drive_avg);   y += step;
-    mk_row(rp, 0, y, 430, "Израсходовано",&s_v_drive_fuel);
+    mk_row(rp, 0, y, 430, "Израсходовано",&s_v_drive_fuel);   y += step;
+    mk_row(rp, 0, y, 430, "Стоимость",    &s_v_trip_cost);
 
-    /* ---- Кнопка закрытия ---- */
-    lv_obj_t *btn = lv_obj_create(s_curtain);
-    lv_obj_remove_style_all(btn);
-    lv_obj_remove_flag(btn, LV_OBJ_FLAG_SCROLLABLE);
-    lv_obj_set_size(btn, 300, 70);
-    lv_obj_set_pos(btn, (w - 300) / 2, h - 110);
-    lv_obj_set_style_bg_color(btn, lv_color_hex(0x442222), LV_PART_MAIN);
-    lv_obj_set_style_bg_opa(btn, LV_OPA_COVER, LV_PART_MAIN);
-    lv_obj_set_style_radius(btn, 10, LV_PART_MAIN);
-    lv_obj_add_flag(btn, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_add_event_cb(btn, on_close, LV_EVENT_CLICKED, NULL);
+    /* ---- Нижний ряд кнопок ---- */
+    const int by = h - 104;
+    const int bh = 66;
 
-    lv_obj_t *btn_lbl = lv_label_create(btn);
-    lv_label_set_text(btn_lbl, "ЗАКРЫТЬ");
-    lv_obj_center(btn_lbl);
-    lv_obj_set_style_text_font(btn_lbl, &ui_font_BaseFont20, LV_PART_MAIN);
-    lv_obj_set_style_text_color(btn_lbl, lv_color_hex(0xFF8888), LV_PART_MAIN);
+    /* НАЧАТЬ: видна только когда поездки нет. */
+    s_btn_start = mk_text_button(s_curtain, "НАЧАТЬ ПОЕЗДКУ",
+                                 30, by, 300, bh,
+                                 0x004400, 0x00FF66, on_trip_start);
+
+    /* ЗАВЕРШИТЬ: закрывает текущую поездку вручную. */
+    mk_text_button(s_curtain, "ЗАВЕРШИТЬ ПОЕЗДКУ",
+                   350, by, 320, bh,
+                   0x443300, 0xFFAA00, on_trip_finish);
+
+    /* ЗАКРЫТЬ: просто убрать шторку, поездку не трогает. */
+    mk_text_button(s_curtain, "ЗАКРЫТЬ",
+                   690, by, 300, bh,
+                   0x442222, 0xFF8888, on_close);
 
     lv_obj_add_flag(s_curtain, LV_OBJ_FLAG_HIDDEN);
     ESP_LOGI(TAG, "шторка поездки создана");
