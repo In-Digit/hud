@@ -39,6 +39,7 @@
 #include "esp_private/startup_internal.h"
 #include "esp_system.h"
 #include "esp_timer.h"
+#include "esp_crt_bundle.h"
 #include "nvs_flash.h"
 
 #include "lvgl.h"
@@ -2148,6 +2149,53 @@ static void test_ftp_only(void)
     }
 
     ESP_LOGW(TAG, "[test] ### FTP ГОТОВ: %s  %s ###", TEST_FTP_SSID, ip);
+
+    /* ---- HTTPS-тест ----
+     * Раньше TLS-рукопожатие через SDIO роняло связку
+     * (H_SDIO_DRV: Unrecoverable host sdio state), из-за чего погода и
+     * заправка были переведены на HTTP. Причина — тот же баг EHM-250:
+     * 258 = ESP_ERR_INVALID_ARG на выравнивании DMA, а не таймаут.
+     * Проверяем: если HTTPS проходит, ограничение снято.
+     *
+     * Делаем несколько запросов подряд — один может проскочить случайно
+     * (free list мемпула LIFO), нужен поток. */
+    vTaskDelay(pdMS_TO_TICKS(3000));
+    ESP_LOGW(TAG, "[test] === HTTPS-ТЕСТ (5 запросов) ===");
+
+    for (int i = 1; i <= 5; i++) {
+        esp_http_client_config_t cfg = {
+            .url = "https://api.open-meteo.com/v1/forecast"
+                   "?latitude=59.72&longitude=30.41&current=temperature_2m",
+            .timeout_ms = 15000,
+            .buffer_size = 1024,
+            .crt_bundle_attach = esp_crt_bundle_attach,
+        };
+
+        esp_http_client_handle_t cli = esp_http_client_init(&cfg);
+        if (cli == NULL) {
+            ESP_LOGE(TAG, "[https] %d/5: init failed", i);
+            continue;
+        }
+
+        int64_t t0 = esp_timer_get_time();
+        esp_err_t err = esp_http_client_perform(cli);
+        int status = esp_http_client_get_status_code(cli);
+        int64_t dt_ms = (esp_timer_get_time() - t0) / 1000;
+
+        if (err == ESP_OK && status == 200) {
+            ESP_LOGW(TAG, "[https] %d/5: OK (HTTP %d, %lld мс)",
+                     i, status, (long long)dt_ms);
+        } else {
+            ESP_LOGE(TAG, "[https] %d/5: FAIL %s (HTTP %d, %lld мс)",
+                     i, esp_err_to_name(err), status, (long long)dt_ms);
+        }
+        esp_http_client_cleanup(cli);
+
+        /* Дать SDIO передохнуть между запросами. */
+        vTaskDelay(pdMS_TO_TICKS(1000));
+    }
+
+    ESP_LOGW(TAG, "[test] === HTTPS-ТЕСТ завершён ===");
 
     /* ---- Дальше ничего: только FTP живёт ---- */
     while (1) {

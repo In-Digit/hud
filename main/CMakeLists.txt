@@ -25,6 +25,7 @@ idf_component_register(
         location
         weather
         esp_http_client
+        mbedtls
         udp_cmd
         stations
         ftp_server
