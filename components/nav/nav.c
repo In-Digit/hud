@@ -10,6 +10,8 @@
 
 #include "esp_log.h"
 
+#include "ui_mainScreen.h"
+
 static const char *TAG = "NAV";
 
 static void on_gesture(lv_event_t *e);
@@ -348,7 +350,17 @@ static void canvas_create(void)
         return;
     }
 
-    s_canvas = lv_obj_create(lv_layer_top());
+    /* ВАЖНО: холст — ребёнок ПРИБОРКИ, а не lv_layer_top().
+     *
+     * Почему: шторки живут на lv_layer_top(). Если холст тоже там, порядок
+     * детей в этом слое пересоздаётся при перерисовке, и холст оказывается
+     * выше шторки — съедает касания её полей (нельзя выбрать поле ввода).
+     * move_foreground() не помогал: порядок сбивался снова.
+     *
+     * Ребёнок приборки гарантированно НИЖЕ верхнего слоя, значит шторки
+     * всегда над холстом. Это и есть нужное поведение по построению,
+     * без всяких поднятий и скрытий. */
+    s_canvas = lv_obj_create(ui_mainScreen);
     lv_obj_remove_style_all(s_canvas);
     lv_obj_remove_flag(s_canvas, LV_OBJ_FLAG_SCROLLABLE);
     /* НЕ ставим GESTURE_BUBBLE — иначе жест уйдёт на верхний слой. */
