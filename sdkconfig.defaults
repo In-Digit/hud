@@ -21,7 +21,7 @@ CONFIG_SPIRAM=y
 CONFIG_SPIRAM_SPEED_200M=y
 CONFIG_SPIRAM_XIP_FROM_PSRAM=y
 CONFIG_CACHE_L2_CACHE_256KB=y
-# CONFIG_CACHE_L2_CACHE_LINE_128B is not set
+CONFIG_CACHE_L2_CACHE_LINE_128B=y
 
 # ---------------------------------------------------------------------------
 # Политика распределения памяти — КРИТИЧНО для esp_hosted.

@@ -6,8 +6,14 @@ dependencies:
     public: true
 
   # Wi-Fi на P4 нет: стек живёт в C6, обмен по SDIO через esp_hosted.
-  # Версии зафиксированы по рабочему dashboard — не поднимать вслепую.
+  #
+  # 2.13.0 обязательна: в 2.12.x баг EHM-250 — TX-мемпул со страйдом
+  # 1600 байт в PSRAM не проходит проверку выравнивания DMA при
+  # L2 cache line 128B (1600 % 128 = 64). Каждый второй пакет
+  # отбрасывается с 258 = ESP_ERR_INVALID_ARG -> "Unrecoverable host
+  # sdio state". Любой поток данных (FTP, HTTPS) ронял связку.
+  # Исправлено в 2.13.0. Подробности: esp-hosted-mcu#219.
   espressif/esp_hosted:
-    version: "2.12.12"
+    version: "2.13.0"
   espressif/esp_wifi_remote:
     version: "1.6.3"
