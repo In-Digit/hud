@@ -28,6 +28,7 @@
 #include <stdlib.h>
 #include <time.h>
 #include <sys/time.h>
+#include <sys/stat.h>
 
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -1963,8 +1964,206 @@ data_part:
 /*  Точка входа                                                              */
 /* ------------------------------------------------------------------------- */
 
+/* =========================================================================
+ *  МИНИМАЛЬНЫЙ ТЕСТ FTP (ветка test/pre-stage)
+ * =========================================================================
+ * Только LVGL + Wi-Fi + FTP. Ничего больше: ни телеметрии, ни логгера на
+ * карту, ни трип-лога, ни звука, ни ушей/микрофона, ни автозаправки.
+ *
+ * Цель: проверить, работает ли FTP сам по себе, без параллельных потоков.
+ * Если заработает — значит виноват один из фоновых процессов.
+ * Если упадёт — значит дело в самой связке SDIO/FAT.
+ * ======================================================================= */
+#define TEST_FTP_SSID  HUD_INET_NETS[0][0]   /* дом: Tri-AL */
+#define TEST_FTP_PASS  HUD_INET_NETS[0][1]
+
+static void test_ftp_only(void)
+{
+    ESP_LOGW(TAG, "##################################################");
+    ESP_LOGW(TAG, "###  ТЕСТ: только LVGL + Wi-Fi + FTP           ###");
+    ESP_LOGW(TAG, "##################################################");
+
+    /* ---- NVS ---- */
+    esp_err_t ret = nvs_flash_init();
+    if (ret == ESP_ERR_NVS_NO_FREE_PAGES || ret == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+        nvs_flash_erase();
+        nvs_flash_init();
+    }
+    ESP_LOGI(TAG, "[test] NVS ok");
+
+    /* ---- Дисплей + LVGL ---- */
+    bsp_display_brightness_init();
+    bsp_display_brightness_set(100);
+
+    lvgl_port_cfg_t lvgl_cfg = ESP_LVGL_PORT_INIT_CONFIG();
+    lvgl_cfg.task_stack = 10240;
+
+    bsp_display_cfg_t disp_cfg = {
+        .lvgl_port_cfg = lvgl_cfg,
+        .buffer_size   = BSP_LCD_H_RES * BSP_LCD_V_RES,
+        .double_buffer = false,
+        .flags = {
+            .buff_dma    = false,
+            .buff_spiram = true,
+            .sw_rotate   = true,
+        },
+    };
+
+    lv_display_t *disp = bsp_display_start_with_config(&disp_cfg);
+    if (disp == NULL) {
+        ESP_LOGE(TAG, "[test] display FAILED");
+        while (1) vTaskDelay(pdMS_TO_TICKS(5000));
+    }
+    bsp_display_backlight_on();
+    ESP_LOGI(TAG, "[test] display ok, heap int=%u psram=%u",
+             (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
+             (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM));
+
+    /* ---- Простая надпись на экране ---- */
+    if (bsp_display_lock(pdMS_TO_TICKS(5000))) {
+        lv_obj_t *scr = lv_screen_active();
+        lv_obj_set_style_bg_color(scr, lv_color_hex(0x101820), LV_PART_MAIN);
+        lv_obj_set_style_bg_opa(scr, LV_OPA_COVER, LV_PART_MAIN);
+
+        lv_obj_t *lbl = lv_label_create(scr);
+        lv_label_set_text(lbl, "FTP TEST\nподключение...");
+        lv_obj_set_style_text_color(lbl, lv_color_hex(0x00FF66), LV_PART_MAIN);
+        lv_obj_set_style_text_font(lbl, &lv_font_montserrat_32, LV_PART_MAIN);
+        lv_obj_center(lbl);
+        bsp_display_unlock();
+        ESP_LOGI(TAG, "[test] экран готов");
+    }
+
+    /* ---- Wi-Fi: прямо к домашней сети ---- */
+    ESP_LOGI(TAG, "[test] wifi init...");
+    if (wifi_manager_init() != ESP_OK) {
+        ESP_LOGE(TAG, "[test] wifi init FAILED");
+        while (1) vTaskDelay(pdMS_TO_TICKS(5000));
+    }
+
+    /* Несколько попыток: C6 на первом коннекте часто отбивает
+     * (reason=4 AUTH_EXPIRE, reason=205 CONNECTION_FAIL). */
+    esp_err_t e = ESP_FAIL;
+    for (int attempt = 1; attempt <= 5; attempt++) {
+        ESP_LOGI(TAG, "[test] подключение к \"%s\", попытка %d/5",
+                 TEST_FTP_SSID, attempt);
+        e = wifi_manager_connect_ex(TEST_FTP_SSID, TEST_FTP_PASS, 20000, false);
+
+        const char *cur = wifi_manager_get_connected_ssid();
+        if (cur[0] != 0 && strcmp(cur, TEST_FTP_SSID) == 0) {
+            char tmp[16] = "";
+            wifi_manager_get_ip(tmp, sizeof(tmp));
+            if (tmp[0] != 0 && strcmp(tmp, "0.0.0.0") != 0) {
+                e = ESP_OK;
+                ESP_LOGI(TAG, "[test] подключился (попытка %d)", attempt);
+                break;
+            }
+        }
+        ESP_LOGW(TAG, "[test] попытка %d не вышла: %s (state=%s)",
+                 attempt, esp_err_to_name(e), wifi_manager_state_name());
+        vTaskDelay(pdMS_TO_TICKS(4000));
+        /* Проверка после паузы — стек мог ещё подключаться. */
+        cur = wifi_manager_get_connected_ssid();
+        if (cur[0] != 0 && strcmp(cur, TEST_FTP_SSID) == 0) {
+            char tmp[16] = "";
+            wifi_manager_get_ip(tmp, sizeof(tmp));
+            if (tmp[0] != 0 && strcmp(tmp, "0.0.0.0") != 0) {
+                e = ESP_OK;
+                ESP_LOGI(TAG, "[test] подключился с задержкой (попытка %d)", attempt);
+                break;
+            }
+        }
+        wifi_manager_disconnect();
+        vTaskDelay(pdMS_TO_TICKS(2000));
+    }
+
+    char ip[16] = "";
+    wifi_manager_get_ip(ip, sizeof(ip));
+
+    if (e != ESP_OK || ip[0] == 0) {
+        ESP_LOGE(TAG, "[test] НЕ подключился: %s (ip=%s)",
+                 esp_err_to_name(e), ip);
+        if (bsp_display_lock(pdMS_TO_TICKS(2000))) {
+            lv_obj_t *scr = lv_screen_active();
+            lv_obj_clean(scr);
+            lv_obj_t *l = lv_label_create(scr);
+            lv_label_set_text(l, "НЕТ СЕТИ");
+            lv_obj_set_style_text_color(l, lv_color_hex(0xFF3333), LV_PART_MAIN);
+            lv_obj_set_style_text_font(l, &lv_font_montserrat_32, LV_PART_MAIN);
+            lv_obj_center(l);
+            bsp_display_unlock();
+        }
+        while (1) vTaskDelay(pdMS_TO_TICKS(5000));
+    }
+
+    ESP_LOGI(TAG, "[test] сеть: %s ip=%s rssi=%d",
+             TEST_FTP_SSID, ip, (int)wifi_manager_get_rssi());
+
+    /* ---- SD-карта ----
+     * В обычной прошивке её монтирует логгер, но в тесте логгера нет.
+     * Без монтирования FTP видит пустую ФС: stat("/sdcard") не работает,
+     * и CWD отвечает 550. */
+    ESP_LOGI(TAG, "[test] монтирую SD...");
+    esp_err_t sderr = bsp_sdcard_mount();
+    if (sderr != ESP_OK) {
+        ESP_LOGE(TAG, "[test] SD не смонтирована: %s", esp_err_to_name(sderr));
+        if (bsp_display_lock(pdMS_TO_TICKS(2000))) {
+            lv_obj_t *scr = lv_screen_active();
+            lv_obj_clean(scr);
+            lv_obj_t *l = lv_label_create(scr);
+            lv_label_set_text(l, "НЕТ SD-КАРТЫ");
+            lv_obj_set_style_text_color(l, lv_color_hex(0xFF3333), LV_PART_MAIN);
+            lv_obj_set_style_text_font(l, &lv_font_montserrat_32, LV_PART_MAIN);
+            lv_obj_center(l);
+            bsp_display_unlock();
+        }
+        while (1) vTaskDelay(pdMS_TO_TICKS(5000));
+    }
+
+    /* Проверим, что карта реально читается. */
+    {
+        struct stat st;
+        if (stat("/sdcard", &st) == 0 && S_ISDIR(st.st_mode)) {
+            ESP_LOGI(TAG, "[test] SD смонтирована, /sdcard доступен");
+        } else {
+            ESP_LOGE(TAG, "[test] /sdcard НЕ доступен после монтирования!");
+        }
+    }
+
+    /* ---- FTP ---- */
+    ftp_server_start();
+    vTaskDelay(pdMS_TO_TICKS(500));
+
+    if (bsp_display_lock(pdMS_TO_TICKS(2000))) {
+        lv_obj_t *scr = lv_screen_active();
+        lv_obj_clean(scr);
+        lv_obj_t *l = lv_label_create(scr);
+        char buf[64];
+        snprintf(buf, sizeof(buf), "FTP ГОТОВ\n%s\n%s", TEST_FTP_SSID, ip);
+        lv_label_set_text(l, buf);
+        lv_obj_set_style_text_color(l, lv_color_hex(0x00FF66), LV_PART_MAIN);
+        lv_obj_set_style_text_font(l, &lv_font_montserrat_32, LV_PART_MAIN);
+        lv_obj_center(l);
+        bsp_display_unlock();
+    }
+
+    ESP_LOGW(TAG, "[test] ### FTP ГОТОВ: %s  %s ###", TEST_FTP_SSID, ip);
+
+    /* ---- Дальше ничего: только FTP живёт ---- */
+    while (1) {
+        vTaskDelay(pdMS_TO_TICKS(10000));
+        ESP_LOGI(TAG, "[test] жив, heap int=%u psram=%u",
+                 (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
+                 (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM));
+    }
+}
+
 void app_main(void)
 {
+    /* ВЕТКА test/pre-stage: минимальный тест FTP. См. test_ftp_only(). */
+    test_ftp_only();
+    return;
+
     /* =====================================================================
      * Диагностическая сборка: каждый шаг помечен в логе.
      * Если экран тёмный — лог скажет, на каком шаге умерли.
