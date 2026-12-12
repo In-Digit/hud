@@ -27,3 +27,9 @@ probe/*/build*/
 probe/*/sdkconfig
 probe/*/dependencies.lock
 probe/*/managed_components/
+
+# Скачанная копия SD-карты (sync.py кладёт сюда дамп карты).
+# В git нужен ТОЛЬКО один файл — ui_config.json (в 8.3: UI_CON~1.JSO),
+# он часть конфигурации проекта. Остальное — данные с карты, не код.
+SD-Card/*
+!SD-Card/UI_CON~1.JSO
