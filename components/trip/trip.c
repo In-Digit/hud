@@ -127,6 +127,40 @@ static void load(void)
             s_st.in_drive = false;
             s_st.off_sec = 0;
 
+            /* ---- Санитарная проверка времени ----
+             * Прошлый баг (аккумуляция «+1 сек за вызов таймера» вместо
+             * реальной дельты) раздувал time-поля в 10 раз и эти значения
+             * ушли в NVS. Пробег и расход от времени не зависят — они
+             * верны и сохранены. Время же проверяем на правдоподобность:
+             * мотор не мог работать дольше, чем прошло с момента старта.
+             *
+             * Если engine_sec > 2 × (сейчас − старт) — данные от старого
+             * бага: обнуляем ТОЛЬКО время, пробег/расход не трогаем. */
+            uint32_t now_utc = (uint32_t)time(NULL);
+            uint32_t elapsed = (s_st.start_utc != 0 && now_utc > s_st.start_utc)
+                               ? (now_utc - s_st.start_utc) : 0;
+            if (elapsed > 60 && s_st.engine_sec > elapsed * 2) {
+                ESP_LOGW(TAG, "время в NVS раздуто (engine=%lu c при elapsed=%lu c) "
+                              "— данные старого бага, обнуляю время "
+                              "(пробег/расход сохранены)",
+                         (unsigned long)s_st.engine_sec, (unsigned long)elapsed);
+                s_st.engine_sec = 0;
+                s_st.moving_sec = 0;
+                s_st.idle_sec   = 0;
+                s_st.drive_engine_sec = 0;
+                s_st.drive_moving_sec = 0;
+                s_st.drive_idle_sec   = 0;
+
+                /* Длительность считается от start_utc, а время — с нуля.
+                 * Чтобы числа не противоречили друг другу (длительность
+                 * 1ч34м при «в движении 0 мин»), перезапускаем отсчёт:
+                 * старт = сейчас. Пробег и расход НЕ трогаем — их базы
+                 * (start_dist_m / start_fuel_ml) остаются, поэтому
+                 * накопленные километры и литры сохранятся. */
+                s_st.start_utc        = now_utc;
+                s_st.drive_start_utc  = now_utc;
+            }
+
             /* Аккумуляторы времени стартуют от сохранённых секунд —
              * иначе первый тик после загрузки затёр бы накопленное. */
             s_acc_engine   = (double)s_st.engine_sec;
@@ -436,13 +470,44 @@ uint32_t trip_start_utc(void)
 void trip_reset(void)
 {
     if (s_lock == NULL) return;
-    if (xSemaphoreTake(s_lock, pdMS_TO_TICKS(100)) == pdTRUE) {
-        ESP_LOGW(TAG, "принудительный сброс поездки #%lu",
-                 (unsigned long)s_st.number);
-        s_st.active = false;
-        s_st.in_drive = false;
-        s_st.number++;
-        save();
-        xSemaphoreGive(s_lock);
+    if (xSemaphoreTake(s_lock, pdMS_TO_TICKS(100)) != pdTRUE) {
+        return;
     }
+
+    ESP_LOGW(TAG, "СБРОС поездки #%lu (заезд %lu): пробег %.1f км, топливо %.2f л",
+             (unsigned long)s_st.number, (unsigned long)s_st.drive_no,
+             (double)(s_dist_m - s_st.start_dist_m) / 1000.0,
+             (double)(s_fuel_ml - s_st.start_fuel_ml) / 1000.0);
+
+    /* Сбрасываем и поездку, и заезд, и ВСЕ накопители времени.
+     * Аккумуляторы тоже обнуляем — иначе следующий старт начнёт
+     * отсчёт от старых значений. */
+    s_st.active   = false;
+    s_st.in_drive = false;
+    s_st.number++;
+    s_st.drive_no = 0;
+
+    s_st.engine_sec = 0;
+    s_st.moving_sec = 0;
+    s_st.idle_sec   = 0;
+    s_st.max_speed  = 0;
+    s_st.stops      = 0;
+    s_st.off_sec    = 0;
+
+    s_st.drive_engine_sec = 0;
+    s_st.drive_moving_sec = 0;
+    s_st.drive_idle_sec   = 0;
+    s_st.drive_max_speed  = 0;
+
+    s_acc_engine   = 0.0;
+    s_acc_moving   = 0.0;
+    s_acc_idle     = 0.0;
+    s_acc_d_engine = 0.0;
+    s_acc_d_moving = 0.0;
+    s_acc_d_idle   = 0.0;
+
+    s_last_tick_us = 0;
+
+    save();
+    xSemaphoreGive(s_lock);
 }

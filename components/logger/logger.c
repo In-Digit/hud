@@ -139,6 +139,35 @@ static void rotate_if_needed(void)
     }
 }
 
+long logger_file_size(void)
+{
+    return file_size(LOG_FILE);
+}
+
+esp_err_t logger_clear(void)
+{
+    if (!s_sd_ready) {
+        ESP_LOGW(TAG, "сброс лога: карты нет");
+        return ESP_ERR_INVALID_STATE;
+    }
+
+    /* Сначала чистим кольцевой буфер: иначе задача сброса тут же
+     * запишет накопленное обратно в файл. */
+    if (s_mutex && xSemaphoreTake(s_mutex, pdMS_TO_TICKS(500)) == pdTRUE) {
+        s_head = 0;
+        s_tail = 0;
+        s_dropped = 0;
+        xSemaphoreGive(s_mutex);
+    }
+
+    long before = file_size(LOG_FILE);
+    remove(LOG_FILE_OLD);
+    remove(LOG_FILE);
+
+    ESP_LOGW(TAG, "лог сброшен (было %ld байт)", before);
+    return ESP_OK;
+}
+
 void logger_set_paused(bool paused)
 {
     s_paused = paused;

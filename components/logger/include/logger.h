@@ -49,6 +49,16 @@ bool logger_sd_ready(void);
 /** Путь к текущему файлу лога (или NULL). */
 const char *logger_file_path(void);
 
+/**
+ * Сбросить лог: очистить буфер в RAM и удалить файлы на карте.
+ * Нужно, когда файл разросся и хочется начать с чистого листа.
+ * @return ESP_OK — очищено (или карты нет), иначе ошибка.
+ */
+esp_err_t logger_clear(void);
+
+/** Размер текущего файла лога в байтах (-1 — файла нет). */
+long logger_file_size(void);
+
 #ifdef __cplusplus
 }
 #endif

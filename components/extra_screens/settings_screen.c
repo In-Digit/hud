@@ -27,6 +27,8 @@
 #include "tires.h"
 #include "udp_cmd.h"
 #include "refuel_flow.h"
+#include "logger.h"
+#include "trip.h"
 
 static const char *TAG = "SETTINGS";
 
@@ -40,6 +42,7 @@ static const char *TAG = "SETTINGS";
 #define C_OK_FG   0x00FF66
 #define C_WARN    0x442200
 #define C_WARN_FG 0xFFAA00
+#define C_DIM     0x556677
 
 /* ---- Какое поле вводим ---- */
 typedef enum {
@@ -58,6 +61,7 @@ static lv_obj_t *s_box_gps    = NULL;
 static lv_obj_t *s_lbl_hud    = NULL;
 static lv_obj_t *s_lbl_gps    = NULL;
 static lv_obj_t *s_lbl_pend   = NULL;
+static lv_obj_t *s_lbl_log    = NULL;
 static lv_obj_t *s_box_liters = NULL;
 static lv_obj_t *s_lbl_liters = NULL;
 static lv_obj_t *s_box_odo    = NULL;
@@ -173,6 +177,19 @@ static void refresh(void)
         snprintf(buf, sizeof(buf), "%lu", (unsigned long)s_init_odo);
         lv_label_set_text(s_lbl_odo, buf);
     }
+    if (s_lbl_log) {
+        long sz = logger_file_size();
+        if (sz < 0) {
+            lv_label_set_text(s_lbl_log, "нет файла");
+        } else if (sz > 1024 * 1024) {
+            snprintf(buf, sizeof(buf), "%.1f МБ", (double)sz / (1024.0 * 1024.0));
+            lv_label_set_text(s_lbl_log, buf);
+        } else {
+            snprintf(buf, sizeof(buf), "%ld КБ", sz / 1024);
+            lv_label_set_text(s_lbl_log, buf);
+        }
+    }
+
     if (s_lbl_pend) {
         if (refuel_flow_is_pending()) {
             lv_label_set_text(s_lbl_pend, "ЖДЁМ ЧЕК");
@@ -422,6 +439,39 @@ static void on_init_apply(lv_event_t *e)
 }
 
 /* ========================================================================= */
+/*  Сбросы                                                                   */
+/* ========================================================================= */
+
+/* Сброс лога на карте: файл растёт постоянно, иногда надо начать заново. */
+static void on_log_reset(lv_event_t *e)
+{
+    if (lv_event_get_code(e) != LV_EVENT_CLICKED) {
+        return;
+    }
+
+    esp_err_t err = logger_clear();
+    if (err == ESP_OK) {
+        ESP_LOGW(TAG, "лог на карте сброшен");
+    } else {
+        ESP_LOGW(TAG, "лог не сброшен: %s", esp_err_to_name(err));
+    }
+    refresh();
+}
+
+/* Сброс текущей поездки: обнулить счётчики времени и начать заново.
+ * Пробег и расход в роутере НЕ трогаются — они владельца, не наши. */
+static void on_trip_reset(lv_event_t *e)
+{
+    if (lv_event_get_code(e) != LV_EVENT_CLICKED) {
+        return;
+    }
+
+    trip_reset();
+    ESP_LOGW(TAG, "поездка сброшена вручную");
+    refresh();
+}
+
+/* ========================================================================= */
 /*  Создание экрана                                                          */
 /* ========================================================================= */
 
@@ -502,6 +552,16 @@ lv_obj_t *settings_screen_create(void)
 
     mk_button(s_scr, "ЗАПИСАТЬ В РОУТЕР", 530, 396, 460, 60,
               C_OK, C_OK_FG, on_init_apply, NULL);
+
+    /* ================= СБРОСЫ (нижняя полоса) ================= */
+
+    mk_label(s_scr, "ЛОГ", 30, 476, &ui_font_BaseFont16, C_TEXT);
+    s_lbl_log = mk_label(s_scr, "—", 80, 476, &ui_font_BaseFont16, C_DIM);
+    mk_button(s_scr, "СБРОСИТЬ ЛОГИ", 30, 502, 220, 58,
+              C_WARN, C_WARN_FG, on_log_reset, NULL);
+
+    mk_button(s_scr, "СБРОСИТЬ ПОЕЗДКУ", 280, 502, 260, 58,
+              C_WARN, C_WARN_FG, on_trip_reset, NULL);
 
     /* ================= КЛАВИАТУРА (поверх, скрыта) ================= */
 
