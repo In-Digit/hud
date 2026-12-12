@@ -93,7 +93,6 @@ bool nav_curtain_active(void)
     if (NAV_CURTAINS[s_curtain].dir == LV_DIR_TOP) {
         if (!refuel_panel_is_visible()) {
             s_curtain = -1;      /* закрылась сама — синхронизируем */
-            canvas_set_active(true);
             return false;
         }
         return true;
@@ -101,7 +100,6 @@ bool nav_curtain_active(void)
     lv_obj_t *o = NAV_CURTAINS[s_curtain].obj;
     if (o != NULL && lv_obj_has_flag(o, LV_OBJ_FLAG_HIDDEN)) {
         s_curtain = -1;
-        canvas_set_active(true);
         return false;
     }
     return true;
@@ -125,7 +123,6 @@ void nav_curtain_close(void)
 
     ESP_LOGI(TAG, "шторка закрыта (%s)", c->dir == LV_DIR_TOP ? "верх" : "низ");
     s_curtain = -1;
-    canvas_set_active(true);
 }
 
 static void curtain_open(lv_dir_t dir)
@@ -155,15 +152,18 @@ static void curtain_open(lv_dir_t dir)
             trip_curtain_show();
         }
 
-        /* Холст СКРЫВАЕМ полностью, пока шторка открыта.
+        /* Холст НЕ ТРОГАЕМ.
          *
-         * Одного move_foreground недостаточно: холст — тоже ребёнок
-         * lv_layer_top(), и порядок пересоздаётся при каждой перерисовке.
-         * Надёжно только убрать его совсем — тогда касания гарантированно
-         * доходят до полей шторки. Жесты при открытой шторке всё равно
-         * игнорируются (см. on_gesture), так что холст не нужен. */
-        canvas_set_active(false);
-
+         * Он ребёнок ПРИБОРКИ (ui_mainScreen), а шторки живут на
+         * lv_layer_top() — верхний слой всегда выше любого экрана.
+         * Значит шторка над холстом по построению, касания её полей
+         * доходят, и скрывать холст не нужно.
+         *
+         * Раньше здесь стояло canvas_set_active(false) — от времён, когда
+         * холст был на том же верхнем слое. После переноса холста на
+         * приборку это стало ВРЕДНЫМ: шторка закрывается своей кнопкой,
+         * nav об этом не узнаёт, холст остаётся скрытым — и свайпы
+         * перестают работать навсегда, до перезагрузки. */
         if (c->dir == LV_DIR_TOP) {
             refuel_panel_raise();
         } else if (c->obj != NULL) {
