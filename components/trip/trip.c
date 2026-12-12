@@ -70,6 +70,27 @@ static uint64_t s_fuel_ml = 0;
 static uint64_t s_dist_m  = 0;
 static bool     s_counters_ok = false;
 
+/* ---- Время ----
+ * trip_tick вызывается из таймера приборки (100 мс), а НЕ раз в секунду.
+ * Раньше каждый вызов прибавлял +1 сек — время раздувалось в 10 раз:
+ * «в движении 6ч42мин» при реальных 40 минутах, средняя скорость 5 км/ч
+ * при максимуме 101. Теперь считаем РЕАЛЬНУЮ дельту между тиками.
+ *
+ * Дробные части копим в аккумуляторах и раз в тик переносим в целые
+ * секунды состояния (uint32 в NVS). После загрузки из NVS аккумуляторы
+ * инициализируются сохранёнными значениями. */
+static int64_t s_last_tick_us = 0;
+static double  s_acc_engine   = 0.0;
+static double  s_acc_moving   = 0.0;
+static double  s_acc_idle     = 0.0;
+static double  s_acc_d_engine = 0.0;
+static double  s_acc_d_moving = 0.0;
+static double  s_acc_d_idle   = 0.0;
+
+/* Максимальная дельта одного тика: если пауза больше (сервисный режим,
+ * подвисание) — считаем не более 5 сек, чтобы не наврать. */
+#define TRIP_MAX_DT_SEC  5.0
+
 /* ------------------------------------------------------------------------- */
 /*  NVS                                                                      */
 /* ------------------------------------------------------------------------- */
@@ -105,6 +126,15 @@ static void load(void)
             s_st.engine = false;
             s_st.in_drive = false;
             s_st.off_sec = 0;
+
+            /* Аккумуляторы времени стартуют от сохранённых секунд —
+             * иначе первый тик после загрузки затёр бы накопленное. */
+            s_acc_engine   = (double)s_st.engine_sec;
+            s_acc_moving   = (double)s_st.moving_sec;
+            s_acc_idle     = (double)s_st.idle_sec;
+            s_acc_d_engine = (double)s_st.drive_engine_sec;
+            s_acc_d_moving = (double)s_st.drive_moving_sec;
+            s_acc_d_idle   = (double)s_st.drive_idle_sec;
 
             ESP_LOGI(TAG, "состояние восстановлено: поездка #%lu, заезд %lu",
                      (unsigned long)s_st.number, (unsigned long)s_st.drive_no);
@@ -179,6 +209,9 @@ static void start_trip_locked(void)
     s_st.idle_sec      = 0;
     s_st.stops         = 0;
     s_st.active        = true;
+    s_acc_engine = 0.0;
+    s_acc_moving = 0.0;
+    s_acc_idle   = 0.0;
 
     s_st.drive_no = 0;
 
@@ -200,6 +233,9 @@ static void start_drive_locked(void)
     s_st.drive_moving_sec    = 0;
     s_st.drive_idle_sec      = 0;
     s_st.in_drive            = true;
+    s_acc_d_engine = 0.0;
+    s_acc_d_moving = 0.0;
+    s_acc_d_idle   = 0.0;
 
     ESP_LOGI(TAG, "заезд %lu начат (поездка #%lu)",
              (unsigned long)s_st.drive_no, (unsigned long)s_st.number);
@@ -243,6 +279,16 @@ void trip_tick(bool engine, int speed,
 
     bool need_save = false;
 
+    /* ---- Реальная дельта времени между тиками ---- */
+    int64_t now_us = esp_timer_get_time();
+    double dt_sec = 0.0;
+    if (s_last_tick_us != 0) {
+        dt_sec = (double)(now_us - s_last_tick_us) / 1000000.0;
+        if (dt_sec < 0.0)  dt_sec = 0.0;
+        if (dt_sec > TRIP_MAX_DT_SEC) dt_sec = TRIP_MAX_DT_SEC;
+    }
+    s_last_tick_us = now_us;
+
     if (engine) {
         /* Мотор работает. */
         if (!s_st.active) {
@@ -254,16 +300,22 @@ void trip_tick(bool engine, int speed,
 
         s_st.off_sec = 0;
 
-        /* Накопление времени. */
-        s_st.engine_sec++;
-        s_st.drive_engine_sec++;
+        /* Накопление времени — РЕАЛЬНЫМИ секундами, а не «+1 за вызов». */
+        s_acc_engine   += dt_sec;
+        s_acc_d_engine += dt_sec;
         if (speed > 3) {
-            s_st.moving_sec++;
-            s_st.drive_moving_sec++;
+            s_acc_moving += dt_sec;
+            s_acc_d_moving += dt_sec;
         } else {
-            s_st.idle_sec++;
-            s_st.drive_idle_sec++;
+            s_acc_idle += dt_sec;
+            s_acc_d_idle += dt_sec;
         }
+        s_st.engine_sec         = (uint32_t)s_acc_engine;
+        s_st.drive_engine_sec   = (uint32_t)s_acc_d_engine;
+        s_st.moving_sec         = (uint32_t)s_acc_moving;
+        s_st.drive_moving_sec   = (uint32_t)s_acc_d_moving;
+        s_st.idle_sec           = (uint32_t)s_acc_idle;
+        s_st.drive_idle_sec     = (uint32_t)s_acc_d_idle;
 
         /* Максимумы. */
         if ((uint32_t)speed > s_st.max_speed) {
@@ -284,7 +336,10 @@ void trip_tick(bool engine, int speed,
         }
 
         if (s_st.active) {
-            s_st.off_sec++;
+            /* off_sec тоже копим реальной дельтой: раньше +1 за вызов
+             * (100 мс) превращало 15 минут простоя в 1.5 минуты —
+             * поездка закрывалась в 10 раз раньше срока. */
+            s_st.off_sec += (int32_t)dt_sec;
 
             /* Мотор молчал 15 минут — поездка закончена. */
             if (s_st.off_sec >= TRIP_STOP_MINUTES * 60) {
