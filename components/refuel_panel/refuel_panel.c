@@ -369,7 +369,8 @@ static void on_ok(lv_event_t *e)
      * (если было) и восполняет виртуальную канистру.
      * Режимы: ADD — дозаправка; CALIB — полный бак; INIT — точное значение. */
     bool is_init = (s_mode == REFUEL_MODE_INIT);
-    esp_err_t err = refuel_flow_on_manual((float)s_liters, full, is_init);
+    esp_err_t err = refuel_flow_on_manual((float)s_liters, full, is_init,
+                                          (uint32_t)s_odo_mi);
     if (err == ESP_OK) {
         ESP_LOGI(TAG, "ручной ввод отправлен: %.1f л, full=%d init=%d, цена %.2f",
                  (float)s_liters, (int)full, (int)is_init, price);

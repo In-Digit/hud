@@ -1,5 +1,5 @@
 idf_component_register(
-    SRCS "extra_screens.c" "logs_screen.c" "settings_screen.c"
+    SRCS "extra_screens.c" "logs_screen.c" "settings_screen.c" "trip_curtain.c"
     INCLUDE_DIRS "include"
     REQUIRES
         gui
@@ -13,4 +13,5 @@ idf_component_register(
         tires
         udp_cmd
         refuel_flow
+        trip
 )

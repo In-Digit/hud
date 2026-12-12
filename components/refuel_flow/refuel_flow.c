@@ -170,7 +170,8 @@ esp_err_t refuel_flow_on_receipt(float liters, float current_fuel_l)
     return err;
 }
 
-esp_err_t refuel_flow_on_manual(float liters, bool is_full, bool is_init)
+esp_err_t refuel_flow_on_manual(float liters, bool is_full, bool is_init,
+                                uint32_t odo_miles)
 {
     if (s_mutex) xSemaphoreTake(s_mutex, portMAX_DELAY);
 
@@ -184,11 +185,18 @@ esp_err_t refuel_flow_on_manual(float liters, bool is_full, bool is_init)
     save();
     if (s_mutex) xSemaphoreGive(s_mutex);
 
+    /* ВАЖНО: одометр передаём в РОУТЕР — он владелец. Раньше он терялся:
+     * шторка вводила мили, но refuel_flow_on_manual их не принимала,
+     * и одометр никогда не обновлялся (бит 34 оставался сентинелом). */
     esp_err_t err;
     if (is_init) {
+        /* init ставит бак точно; одометр (если задан) — отдельной командой. */
         err = udp_cmd_tank_init(liters);
+        if (odo_miles > 0) {
+            udp_cmd_refuel(0.0f, false, odo_miles, 0.0f);
+        }
     } else {
-        err = udp_cmd_refuel(liters, is_full, 0, 0.0f);
+        err = udp_cmd_refuel(liters, is_full, odo_miles, 0.0f);
     }
 
     if (was_pending) {

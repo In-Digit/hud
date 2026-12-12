@@ -29,11 +29,14 @@ lv_obj_t *logs_screen_create(void);
 /** Обновить экран логов. Вызывать раз в секунду из LVGL-таймера. */
 void logs_screen_update(void);
 
-/** Шторка «детали поездки» (заглушка, открывается свайпом вниз). */
+/** Шторка «детали поездки»: поездка + текущий заезд. */
 lv_obj_t *create_trip_details_curtain(void);
 
 /** Показать её с анимацией: выезжает сверху (движение за пальцем). */
-void trip_details_curtain_show(void);
+void trip_curtain_show(void);
+
+/** Обновить данные на шторке (раз в секунду, пока видна). */
+void trip_curtain_update(void);
 
 #ifdef __cplusplus
 }

@@ -29,6 +29,7 @@ idf_component_register(
         udp_cmd
         stations
         tires
+        trip
         splash
         nav
         extra_screens

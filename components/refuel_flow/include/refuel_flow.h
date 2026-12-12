@@ -68,8 +68,10 @@ esp_err_t refuel_flow_on_receipt(float liters, float current_fuel_l);
  *                значение бака)
  * @param is_full полный бак
  * @param is_init установить бак ровно в liters
+ * @param odo_miles одометр в милях (0 = не введён)
  */
-esp_err_t refuel_flow_on_manual(float liters, bool is_full, bool is_init);
+esp_err_t refuel_flow_on_manual(float liters, bool is_full, bool is_init,
+                                uint32_t odo_miles);
 
 /** Сбросить состояние (для отладки). */
 void refuel_flow_reset(void);

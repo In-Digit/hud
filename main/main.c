@@ -67,6 +67,7 @@
 #include "refuel_flow.h"
 #include "stations.h"
 #include "tires.h"
+#include "trip.h"
 #include "splash.h"
 #include "nav.h"
 #include "extra_screens.h"
@@ -1176,19 +1177,50 @@ static void view_timer_cb(lv_timer_t *t)
     sync_external_to_state(&g_state);
 
     /* ---- Запас хода ----
-     * Без мозга бак считаем сами (якорь), значит и запас можем:
-     * км = литры * 100 / (л/100). Если расхода нет — по среднему 10.
-     */
+     * км = литры × 100 / (л/100). Расход берём по приоритету:
+     *   1. окно от роутера (последние километры) — самое честное;
+     *   2. средний за текущую поездку — если окна ещё нет;
+     *   3. 12 л/100 — осторожный дефолт (город, зима).
+     *
+     * Раньше дефолт был 10 л/100 и запас получался оптимистичным:
+     * при баке 38 л это 380 км, хотя в городе реально ~300. */
     {
         int range_km = 0;
         bool range_ok = false;
+
         if (g_state.validFuel && g_state.fuelValue > 0.5f) {
-            float l100 = 10.0f;   /* средний, если нет данных */
+            float l100 = 0.0f;
+            const char *src = "?";
+
             if (g_state.validL100 && g_state.l100kmValue > 0.5f) {
                 l100 = g_state.l100kmValue;
+                src = "окно";
+            } else {
+                /* Нет окна — берём средний за поездку. */
+                trip_stats_t ts;
+                trip_get_stats(&ts);
+                if (ts.valid && ts.l100 > 0.5f && ts.l100 < 40.0f) {
+                    l100 = ts.l100;
+                    src = "поездка";
+                }
             }
+
+            if (l100 <= 0.5f) {
+                l100 = 12.0f;   /* осторожный дефолт */
+                src = "дефолт";
+            }
+
             range_km = (int)(g_state.fuelValue * 100.0f / l100);
             range_ok = true;
+
+            /* Диагностика раз в минуту: откуда взялся расход. */
+            static int64_t s_range_log_us = 0;
+            int64_t now_us = esp_timer_get_time();
+            if (now_us - s_range_log_us > 60LL * 1000000LL) {
+                s_range_log_us = now_us;
+                ESP_LOGI(TAG, "запас: %.1f л / %.1f л/100 (%s) = %d км",
+                         (double)g_state.fuelValue, (double)l100, src, range_km);
+            }
         }
         hud_view_set_range(range_km, range_ok);
     }
@@ -1282,6 +1314,21 @@ static void view_timer_cb(lv_timer_t *t)
                 .engine    = engine,
             };
             triplog_feed(&ts);
+        }
+
+        /* Учёт поездки: дельты монотонных счётчиков роутера.
+         * Состояние в NVS — переживает перезагрузку HUD. */
+        trip_tick(engine, spd, g_state.fuelConsumedMl, g_state.distanceM,
+                  g_state.validFuel && g_state.odoKm > 0);
+
+        /* Шторка поездки обновляем раз в секунду, пока видна. */
+        {
+            static int64_t s_trip_ui_us = 0;
+            int64_t now_us = esp_timer_get_time();
+            if (now_us - s_trip_ui_us >= 1000000LL) {
+                s_trip_ui_us = now_us;
+                trip_curtain_update();
+            }
         }
 
         /* Координаты меняем только при смене точки, не каждый тик. */
@@ -2238,6 +2285,7 @@ void app_main(void)
         gui_set_server_cb(on_server_click);
         stations_init();
         tires_init();
+        trip_init();
         refuel_panel_set_confirm_cb(on_refuel_confirm);
         refuel_panel_set_refueled_cb(on_refueled_click);
         refuel_panel_create();

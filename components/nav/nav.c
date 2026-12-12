@@ -45,7 +45,7 @@ static const nav_screen_def_t NAV_SCREENS[] = {
  *  ШТОРКИ (оверлеи на верхнем слое)
  * ========================================================================= */
 extern lv_obj_t *create_trip_details_curtain(void);
-extern void trip_details_curtain_show(void);
+extern void trip_curtain_show(void);
 extern void refuel_panel_raise(void);
 
 typedef struct {
@@ -147,7 +147,7 @@ static void curtain_open(lv_dir_t dir)
             }
             /* Показ с анимацией: шторка выезжает сверху (свайп вниз),
              * позицию и видимость выставляет сама. */
-            trip_details_curtain_show();
+            trip_curtain_show();
         }
 
         /* Шторка должна быть ПОВЕРХ холста — иначе он съест клики
