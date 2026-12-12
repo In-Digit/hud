@@ -91,6 +91,7 @@ bool nav_curtain_active(void)
     if (NAV_CURTAINS[s_curtain].dir == LV_DIR_TOP) {
         if (!refuel_panel_is_visible()) {
             s_curtain = -1;      /* закрылась сама — синхронизируем */
+            canvas_set_active(true);
             return false;
         }
         return true;
@@ -98,6 +99,7 @@ bool nav_curtain_active(void)
     lv_obj_t *o = NAV_CURTAINS[s_curtain].obj;
     if (o != NULL && lv_obj_has_flag(o, LV_OBJ_FLAG_HIDDEN)) {
         s_curtain = -1;
+        canvas_set_active(true);
         return false;
     }
     return true;
@@ -121,6 +123,7 @@ void nav_curtain_close(void)
 
     ESP_LOGI(TAG, "шторка закрыта (%s)", c->dir == LV_DIR_TOP ? "верх" : "низ");
     s_curtain = -1;
+    canvas_set_active(true);
 }
 
 static void curtain_open(lv_dir_t dir)
@@ -150,8 +153,15 @@ static void curtain_open(lv_dir_t dir)
             trip_curtain_show();
         }
 
-        /* Шторка должна быть ПОВЕРХ холста — иначе он съест клики
-         * по её кнопкам. */
+        /* Холст СКРЫВАЕМ полностью, пока шторка открыта.
+         *
+         * Одного move_foreground недостаточно: холст — тоже ребёнок
+         * lv_layer_top(), и порядок пересоздаётся при каждой перерисовке.
+         * Надёжно только убрать его совсем — тогда касания гарантированно
+         * доходят до полей шторки. Жесты при открытой шторке всё равно
+         * игнорируются (см. on_gesture), так что холст не нужен. */
+        canvas_set_active(false);
+
         if (c->dir == LV_DIR_TOP) {
             refuel_panel_raise();
         } else if (c->obj != NULL) {

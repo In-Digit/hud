@@ -260,6 +260,7 @@ static void on_select_liters(lv_event_t *e)
 {
     if (lv_event_get_code(e) != LV_EVENT_CLICKED) return;
     s_active = FIELD_LITERS;
+    ESP_LOGI(TAG, "выбрано поле: ЛИТРЫ");
     refresh();
 }
 
@@ -267,6 +268,7 @@ static void on_select_odo(lv_event_t *e)
 {
     if (lv_event_get_code(e) != LV_EVENT_CLICKED) return;
     s_active = FIELD_ODO;
+    ESP_LOGI(TAG, "выбрано поле: ОДОМЕТР");
     refresh();
 }
 
@@ -274,6 +276,7 @@ static void on_select_price(lv_event_t *e)
 {
     if (lv_event_get_code(e) != LV_EVENT_CLICKED) return;
     s_active = FIELD_PRICE;
+    ESP_LOGI(TAG, "выбрано поле: ЦЕНА");
     refresh();
 }
 
