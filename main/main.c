@@ -412,6 +412,13 @@ static void service_ui_enter(void)
         lv_obj_set_parent(ui_ImageServerOn, lv_layer_top());
         lv_obj_move_foreground(ui_ImageServerOn);
     }
+
+    /* Строка статуса (SSID + IP) тоже поверх оверлея — иначе не читается.
+     * Переносим на верхний слой и двигаем вперёд. */
+    if (ui_LabelDashStatusDown != NULL) {
+        lv_obj_set_parent(ui_LabelDashStatusDown, lv_layer_top());
+        lv_obj_move_foreground(ui_LabelDashStatusDown);
+    }
     bsp_display_unlock();
 }
 
@@ -425,6 +432,12 @@ static void service_ui_exit(void)
     if (ui_ImageServerOn != NULL && ui_mainScreen != NULL) {
         lv_obj_set_parent(ui_ImageServerOn, ui_mainScreen);
         lv_obj_set_pos(ui_ImageServerOn, 930, 500);
+    }
+
+    /* Строку статуса возвращаем. */
+    if (ui_LabelDashStatusDown != NULL && ui_mainScreen != NULL) {
+        lv_obj_set_parent(ui_LabelDashStatusDown, ui_mainScreen);
+        lv_obj_set_align(ui_LabelDashStatusDown, LV_ALIGN_BOTTOM_MID);
     }
     bsp_display_unlock();
 }

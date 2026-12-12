@@ -19,6 +19,8 @@
 
 #include "esp_log.h"
 #include "esp_timer.h"
+#include "nvs.h"
+#include "nvs_flash.h"
 
 static const char *TAG = "TRIP";
 
@@ -43,6 +45,7 @@ static bool      s_sd_ok = true;
 static uint32_t  s_rows = 0;
 static int       s_flush_cnt = 0;
 static int64_t   s_engine_off_start = 0;   /* мкс, 0 = мотор работает */
+static uint32_t  s_trip_seq = 0;            /* сквозной счётчик поездок (NVS) */
 static int64_t   s_last_row_us = 0;
 
 /* ------------------------------------------------------------------------- */
@@ -123,9 +126,8 @@ static bool open_trip(void)
     gmtime_r(&local, &t);
 
     char path[128];
-    snprintf(path, sizeof(path), TRIPLOG_DIR "/%04d%02d%02d-%02d%02d%02d.csv",
-             t.tm_year + 1900, t.tm_mon + 1, t.tm_mday,
-             t.tm_hour, t.tm_min, t.tm_sec);
+    snprintf(path, sizeof(path), TRIPLOG_DIR "/TRIP%04lu.CSV",
+             (unsigned long)s_trip_seq);
 
     s_f = fopen(path, "w");
     if (s_f == NULL) {
@@ -133,11 +135,27 @@ static bool open_trip(void)
         return false;
     }
 
+    /* Время ВНУТРИ файла (имя больше дату не несёт): строка-заголовок. */
+    fprintf(s_f,
+            "# TRIP%04lu.START=%04d-%02d-%02d %02d:%02d:%02d\n",
+            (unsigned long)s_trip_seq,
+            t.tm_year + 1900, t.tm_mon + 1, t.tm_mday,
+            t.tm_hour, t.tm_min, t.tm_sec);
+
     /* Заголовок: kind, чтобы данные и события читались одинаково. */
     fprintf(s_f,
             "время;kind;скорость;обороты;ож;за_бортом;напряжение;"
             "топливо;л_ч;л_100;одометр;режим;примечание\n");
     fflush(s_f);
+
+    /* Инкремент и сохранение счётчика — сразу, чтобы не потерять. */
+    s_trip_seq++;
+    nvs_handle_t nh;
+    if (nvs_open("hud", NVS_READWRITE, &nh) == ESP_OK) {
+        nvs_set_u32(nh, "trip_seq", s_trip_seq);
+        nvs_commit(nh);
+        nvs_close(nh);
+    }
 
     s_rows = 0;
     s_flush_cnt = 0;
@@ -280,12 +298,23 @@ esp_err_t triplog_init(void)
         }
     }
 
+    /* Счётчик поездок — сквозной, в NVS. При первом запуске = 1. */
+    nvs_handle_t h;
+    if (nvs_open("hud", NVS_READONLY, &h) == ESP_OK) {
+        nvs_get_u32(h, "trip_seq", &s_trip_seq);
+        nvs_close(h);
+    }
+    if (s_trip_seq == 0) {
+        s_trip_seq = 1;
+    }
+
     if (xTaskCreate(triplog_task, "triplog", TASK_STACK, NULL,
                     TASK_PRIO, NULL) != pdPASS) {
         return ESP_ERR_NO_MEM;
     }
 
-    ESP_LOGI(TAG, "лог поездок готов (%s)", TRIPLOG_DIR);
+    ESP_LOGI(TAG, "лог поездок готов (%s), счётчик=%lu",
+             TRIPLOG_DIR, (unsigned long)s_trip_seq);
     return ESP_OK;
 }
 
