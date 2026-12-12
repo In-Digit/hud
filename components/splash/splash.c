@@ -22,10 +22,6 @@ static const char *TAG = "SPLASH";
 /* Как часто проверять готовность (мс). */
 #define READY_POLL_MS   250
 
-/* Предохранитель: если «готово» так и не пришло — снимаем заставку сами.
- * Иначе при отсутствии сети экран останется на заставке навсегда. */
-#define SPLASH_MAX_MS   (30 * 1000)
-
 static lv_obj_t *s_screen   = NULL;
 static lv_obj_t *s_backdrop = NULL;   /* чёрная подложка под картинками */
 static lv_obj_t *s_img[2] = { NULL, NULL };   /* два слоя под две картинки */
@@ -65,22 +61,20 @@ static void start_pulse(lv_obj_t *img, uint32_t delay_ms, uint32_t repeat_delay_
 
 /* ------------------------------------------------------------------------- */
 
-/* Проверка «пора убирать» — крутится в LVGL-контексте. */
+/* Проверка «пора убирать» — крутится в LVGL-контексте.
+ *
+ * БЕЗ ПРЕДОХРАНИТЕЛЯ ПО ВРЕМЕНИ (решение 2026-12-12): система всё равно
+ * зависит от роутера — без сети машины работать нечему. Если сети нет,
+ * честнее показать заставку и ждать, чем снять её и показать мёртвую
+ * приборку без данных. Ждём сколько нужно. */
 static void poll_timer_cb(lv_timer_t *t)
 {
     (void)t;
 
-    /* Предохранитель по времени. */
-    int64_t elapsed_ms = (esp_timer_get_time() - s_start_us) / 1000;
-    if (elapsed_ms >= SPLASH_MAX_MS) {
-        ESP_LOGW(TAG, "заставка висит %lld мс — снимаю принудительно",
-                 (long long)elapsed_ms);
-        splash_hide();
-        return;
-    }
-
     if (s_ready_cb != NULL && s_ready_cb()) {
-        ESP_LOGI(TAG, "система готова — убираю заставку");
+        int64_t elapsed_ms = (esp_timer_get_time() - s_start_us) / 1000;
+        ESP_LOGI(TAG, "система готова — убираю заставку (ждали %lld мс)",
+                 (long long)elapsed_ms);
         splash_hide();
     }
 }

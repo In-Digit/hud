@@ -382,10 +382,18 @@ static void on_refuel_confirm(refuel_mode_t mode, float liters,
 
 static volatile bool g_service_mode = false;
 
+/* Сеть машины поднята: с этого момента играем стартовый звук и снимаем
+ * заставку. Раньше звук играл сразу после READY — не дождавшись сети,
+ * и на фоне заставки это выглядело нестройно. */
+static volatile bool g_car_net_ready = false;
+
 /* Заставка держится, пока не подключимся к сети машины.
  * Это единственный признак «система на месте и работает». */
 static bool splash_ready(void)
 {
+    if (g_car_net_ready) {
+        return true;
+    }
     const char *cur = wifi_manager_get_connected_ssid();
     return (cur[0] != 0 && strcmp(cur, HUD_DATA_SSID) == 0);
 }
@@ -454,16 +462,20 @@ static void service_ui_exit(void)
 }
 
 /* Остановить/возобновить всю фоновую логику. */
+/* Остановить/возобновить фоновую логику.
+ *
+ * ВАЖНО про логгер: пауза ставится НЕ здесь, а позже — прямо перед
+ * подъёмом FTP (см. service_task). До этого карту никто не трогает,
+ * и лог нужен: без него падение в поиске сети оставляло пустой файл
+ * (именно так мы потеряли диагностику 2026-12-12). */
 static void service_pause_background(bool pause)
 {
     if (pause) {
         data_source_stop();
-        logger_set_paused(true);
         triplog_set_paused(true);
         sound_stop();
-        ESP_LOGI(TAG, "[service] фон остановлен");
+        ESP_LOGI(TAG, "[service] фон остановлен (логгер пока пишет)");
     } else {
-        logger_set_paused(false);
         triplog_set_paused(false);
         data_source_start(DATA_SOURCE_UDP);
         ESP_LOGI(TAG, "[service] фон возобновлён");
@@ -633,15 +645,23 @@ static void service_task(void *arg)
                  wifi_manager_state_name());
 
         service_pause_background(true);
+
+        ESP_LOGI(TAG, "[service] шаг: ui_enter");
         service_ui_enter();
+
+        ESP_LOGI(TAG, "[service] шаг: status");
         service_status("поиск сети...", 0xFFFF00);
 
         /* Пока идёт поиск сети и подъём FTP — показываем заставку.
          * Это долгая операция (до 20 с), и лучше видеть, что идёт работа. */
+        ESP_LOGI(TAG, "[service] шаг: заставка");
         if (bsp_display_lock(pdMS_TO_TICKS(2000))) {
             splash_show_busy();
             bsp_display_unlock();
+        } else {
+            ESP_LOGW(TAG, "[service] display_lock не получен");
         }
+        ESP_LOGI(TAG, "[service] шаг: поиск сети");
 
         char ssid[33] = "";
         service_connect_any(ssid, sizeof(ssid));
@@ -656,6 +676,11 @@ static void service_task(void *arg)
         char ip[16] = "";
         wifi_manager_get_ip(ip, sizeof(ip));
 
+        /* Карту сейчас начнёт трогать FTP — с этого момента логгер
+         * на карту не пишет. Ставим паузу максимально поздно. */
+        ESP_LOGI(TAG, "[service] пауза логгера перед FTP");
+        logger_set_paused(true);
+
         ftp_server_start();
         vTaskDelay(pdMS_TO_TICKS(500));
 
@@ -669,6 +694,7 @@ static void service_task(void *arg)
 
     } else {
         ftp_server_stop();
+        logger_set_paused(false);   /* FTP остановлен — карта свободна */
         service_status("возврат в работу...", 0xFFFF00);
 
         /* Выход тоже небыстрый: отключиться, найти сеть машины, подключиться.
@@ -1889,7 +1915,10 @@ static void net_boot_task(void *arg)
         ESP_LOGI(TAG, "[net] уже подключены к \"%s\" — не трогаю", cur);
 
         if (strcmp(cur, HUD_DATA_SSID) == 0) {
-            ESP_LOGI(TAG, "[net] это сеть машины — старт завершён");
+            /* Уже в сети машины — это тоже готовность: ставим флаг,
+             * иначе стартовый звук будет ждать зря (ветка выходит раньше). */
+            g_car_net_ready = true;
+            ESP_LOGI(TAG, "[net] это сеть машины — старт завершён, звук разблокирован");
             vTaskDelete(NULL);
             return;
         }
@@ -2013,6 +2042,12 @@ data_part:
         vTaskDelay(pdMS_TO_TICKS(10000));
     }
 
+    /* Сеть машины поднята — сообщаем остальным. */
+    if (net_already_in(HUD_DATA_SSID)) {
+        g_car_net_ready = true;
+        ESP_LOGI(TAG, "[net] сеть машины ГОТОВА — звук и заставка разблокированы");
+    }
+
     ESP_LOGI(TAG, "[net] фоновый старт завершён");
     vTaskDelete(NULL);
 }
@@ -2021,6 +2056,38 @@ data_part:
 /*  Точка входа                                                              */
 /* ------------------------------------------------------------------------- */
 
+
+/* Стартовый звук: ждём подключения к сети машины (максимум 60 сек —
+ * дальше играем всё равно, чтобы не молчать при отсутствии сети). */
+static void boot_sound_task(void *arg)
+{
+    (void)arg;
+
+    /* Ждём ФАКТ подключения к сети машины — БЕЗ таймаута (решение
+     * 2026-12-12): без роутера системе работать нечему, поэтому звук —
+     * признак «сеть есть, можно работать». Сеть поднимается иногда
+     * мгновенно, иногда дольше — ждём сколько нужно.
+     *
+     * Проверяем и флаг, и реальный SSID: net_boot_task может крутиться
+     * в повторах и не выставить флаг. */
+    int64_t t0 = esp_timer_get_time();
+    while (!g_car_net_ready && !net_already_in(HUD_DATA_SSID)) {
+        vTaskDelay(pdMS_TO_TICKS(500));
+    }
+
+    int64_t waited_ms = (esp_timer_get_time() - t0) / 1000;
+    ESP_LOGI(TAG, "[boot] сеть машины есть (ждали %lld мс) — играю стартовый звук",
+             (long long)waited_ms);
+
+    sound_set_volume(SOUND_VOL_BOOT);
+    sound_play(0, true);
+
+    /* Через 3 секунды (BOOT отыграет) — вернуть рабочую громкость. */
+    vTaskDelay(pdMS_TO_TICKS(3000));
+    sound_set_volume(SOUND_VOL_NORMAL);
+
+    vTaskDelete(NULL);
+}
 
 void app_main(void)
 {
@@ -2280,15 +2347,14 @@ void app_main(void)
 
     ESP_LOGI(TAG, "[9/9] ### Fiona-HUD %s READY ###", HUD_VERSION);
 
-    /* ---- BOOT: 50% громкости, потом обратно на 25% ----
-     * Динамик на плате очень громкий, поэтому стартовый звук тише не сделать
+    /* ---- BOOT-звук: играем, когда подключились к сети машины ----
+     * Динамик на плате очень громкий, поэтому стартовый звук громче
      * (его надо услышать), а рабочие уведомления — тише.
+     *
+     * Звук ждёт сеть: раньше он играл сразу после READY, на фоне заставки
+     * и ещё не поднятой сети — нестройно. Теперь ждём g_car_net_ready.
      */
-    sound_set_volume(SOUND_VOL_BOOT);
-    sound_play(0, true);
-    /* Через 3 секунды (BOOT отыграет) — вернуть рабочую громкость. */
-    vTaskDelay(pdMS_TO_TICKS(3000));
-    sound_set_volume(SOUND_VOL_NORMAL);
+    xTaskCreate(boot_sound_task, "boot_snd", 4096, NULL, 2, NULL);
 
     /* Дальше живём: этап 3 добавит приём потока шлюза. */
     while (1) {
