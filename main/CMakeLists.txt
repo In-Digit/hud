@@ -28,6 +28,7 @@ idf_component_register(
         mbedtls
         udp_cmd
         stations
+        splash
         ftp_server
         refuel_flow
         json

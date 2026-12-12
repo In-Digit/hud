@@ -20491,3 +20491,3031 @@ I (43751) WIFI: state: connected -> disconnected (manual
 I (43978) ESP32_P4_EV: Setting LCD backlight: 23%
 I (44047) WIFI: отключено вручную
 I (44581) ESP32_P4_EV: Setting LCD backlight: 24%
+g LCD backlight: 26%
+I (225525) ESP32_P4_EV: Setting LCD backlight: 25%
+W (225801) LOGFS: потеряно строк в буфере: 153
+I (225925) ESP32_P4_EV: Setting LCD backlight: 24%
+I (226727) ESP32_P4_EV: Setting LCD backlight: 25%
+W (226801) LOGFS: потеряно строк в буфере: 102
+I (227527) ESP32_P4_EV: Setting LCD backlight: 24%
+I (227727) ESP32_P4_EV: Setting LCD backlight: 23%
+W (227801) LOGFS: потеряно строк в буфере: 102
+I (228131) ESP32_P4_EV: Setting LCD backlight: 24%
+I (228331) ESP32_P4_EV: Setting LCD backlight: 23%
+I (228531) ESP32_P4_EV: Setting LCD backlight: 24%
+I (228734) ESP32_P4_EV: Setting LCD backlight: 23%
+W (228801) LOGFS: потеряно строк в буфере: 204
+I (228966) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (228966) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #7 age=185236ms err=0
+I (228970) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (229134) ESP32_P4_EV: Setting LCD backlight: 22%
+I (229334) ESP32_P4_EV: Setting LCD backlight: 23%
+W (229801) LOGFS: потеряно строк в буфере: 345
+I (230136) ESP32_P4_EV: Setting LCD backlight: 24%
+I (230336) ESP32_P4_EV: Setting LCD backlight: 25%
+W (230801) LOGFS: потеряно строк в буфере: 102
+I (231138) ESP32_P4_EV: Setting LCD backlight: 24%
+I (231539) ESP32_P4_EV: Setting LCD backlight: 23%
+W (231801) LOGFS: потеряно строк в буфере: 102
+I (231943) ESP32_P4_EV: Setting LCD backlight: 24%
+I (232543) ESP32_P4_EV: Setting LCD backlight: 23%
+I (232743) ESP32_P4_EV: Setting LCD backlight: 24%
+W (232801) LOGFS: потеряно строк в буфере: 153
+I (232943) ESP32_P4_EV: Setting LCD backlight: 25%
+I (233145) ESP32_P4_EV: Setting LCD backlight: 24%
+I (233349) ESP32_P4_EV: Setting LCD backlight: 25%
+W (233801) LOGFS: потеряно строк в буфере: 153
+I (233953) ESP32_P4_EV: Setting LCD backlight: 24%
+I (233976) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (233976) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #7 age=190246ms err=0
+I (233982) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (234755) ESP32_P4_EV: Setting LCD backlight: 23%
+W (234801) LOGFS: потеряно строк в буфере: 345
+I (235155) ESP32_P4_EV: Setting LCD backlight: 22%
+I (235355) ESP32_P4_EV: Setting LCD backlight: 24%
+W (235801) LOGFS: потеряно строк в буфере: 102
+I (235959) ESP32_P4_EV: Setting LCD backlight: 25%
+I (236159) ESP32_P4_EV: Setting LCD backlight: 24%
+I (236559) ESP32_P4_EV: Setting LCD backlight: 23%
+I (236759) ESP32_P4_EV: Setting LCD backlight: 24%
+W (236801) LOGFS: потеряно строк в буфере: 204
+I (236959) ESP32_P4_EV: Setting LCD backlight: 23%
+I (237159) ESP32_P4_EV: Setting LCD backlight: 24%
+I (237359) ESP32_P4_EV: Setting LCD backlight: 25%
+I (237762) ESP32_P4_EV: Setting LCD backlight: 24%
+W (237801) LOGFS: потеряно строк в буфере: 204
+I (238162) ESP32_P4_EV: Setting LCD backlight: 25%
+I (238362) ESP32_P4_EV: Setting LCD backlight: 24%
+W (238801) LOGFS: потеряно строк в буфере: 102
+I (238963) ESP32_P4_EV: Setting LCD backlight: 23%
+I (238986) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (238986) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #7 age=195256ms err=0
+I (238990) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (239163) ESP32_P4_EV: Setting LCD backlight: 24%
+I (239766) ESP32_P4_EV: Setting LCD backlight: 25%
+W (239801) LOGFS: потеряно строк в буфере: 396
+I (239967) ESP32_P4_EV: Setting LCD backlight: 24%
+I (240367) ESP32_P4_EV: Setting LCD backlight: 23%
+I (240768) ESP32_P4_EV: Setting LCD backlight: 22%
+W (240801) LOGFS: потеряно строк в буфере: 153
+I (241168) ESP32_P4_EV: Setting LCD backlight: 23%
+I (241571) ESP32_P4_EV: Setting LCD backlight: 25%
+I (241771) ESP32_P4_EV: Setting LCD backlight: 24%
+W (241801) LOGFS: потеряно строк в буфере: 153
+I (241971) BACKLIGHT: датчик=894 (сглаж.)=893 яркость=24% hud=0
+I (242571) ESP32_P4_EV: Setting LCD backlight: 25%
+I (242771) ESP32_P4_EV: Setting LCD backlight: 26%
+W (242801) LOGFS: потеряно строк в буфере: 184
+I (242971) ESP32_P4_EV: Setting LCD backlight: 25%
+I (243171) ESP32_P4_EV: Setting LCD backlight: 24%
+I (243776) ESP32_P4_EV: Setting LCD backlight: 23%
+W (243801) LOGFS: потеряно строк в буфере: 153
+I (243976) ESP32_P4_EV: Setting LCD backlight: 24%
+I (243996) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (243999) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #7 age=200269ms err=0
+I (244003) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (244176) ESP32_P4_EV: Setting LCD backlight: 23%
+I (244579) ESP32_P4_EV: Setting LCD backlight: 24%
+W (244801) LOGFS: потеряно строк в буфере: 396
+I (244979) ESP32_P4_EV: Setting LCD backlight: 25%
+I (245379) ESP32_P4_EV: Setting LCD backlight: 24%
+W (245801) LOGFS: потеряно строк в буфере: 102
+I (246183) ESP32_P4_EV: Setting LCD backlight: 23%
+I (246789) ESP32_P4_EV: Setting LCD backlight: 24%
+W (246801) LOGFS: потеряно строк в буфере: 102
+I (246989) ESP32_P4_EV: Setting LCD backlight: 23%
+I (247389) ESP32_P4_EV: Setting LCD backlight: 24%
+I (247589) ESP32_P4_EV: Setting LCD backlight: 25%
+W (247801) LOGFS: потеряно строк в буфере: 153
+I (248792) ESP32_P4_EV: Setting LCD backlight: 24%
+W (248801) LOGFS: потеряно строк в буфере: 51
+I (249009) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (249009) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #7 age=205279ms err=0
+I (249014) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (249192) ESP32_P4_EV: Setting LCD backlight: 23%
+I (249594) ESP32_P4_EV: Setting LCD backlight: 24%
+I (249794) ESP32_P4_EV: Setting LCD backlight: 23%
+W (249801) LOGFS: потеряно строк в буфере: 396
+I (249999) ESP32_P4_EV: Setting LCD backlight: 24%
+I (250403) ESP32_P4_EV: Setting LCD backlight: 25%
+W (250801) LOGFS: потеряно строк в буфере: 102
+I (251003) ESP32_P4_EV: Setting LCD backlight: 24%
+I (251203) ESP32_P4_EV: Setting LCD backlight: 23%
+I (251403) ESP32_P4_EV: Setting LCD backlight: 24%
+W (251801) LOGFS: потеряно строк в буфере: 153
+I (251805) ESP32_P4_EV: Setting LCD backlight: 26%
+W (252801) LOGFS: потеряно строк в буфере: 51
+I (252805) ESP32_P4_EV: Setting LCD backlight: 25%
+I (253005) ESP32_P4_EV: Setting LCD backlight: 24%
+I (253205) ESP32_P4_EV: Setting LCD backlight: 23%
+I (253605) ESP32_P4_EV: Setting LCD backlight: 25%
+W (253801) LOGFS: потеряно строк в буфере: 204
+I (254010) ESP32_P4_EV: Setting LCD backlight: 26%
+I (254019) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (254019) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #7 age=210289ms err=0
+I (254027) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (254210) ESP32_P4_EV: Setting LCD backlight: 25%
+W (254801) LOGFS: потеряно строк в буфере: 345
+I (254812) ESP32_P4_EV: Setting LCD backlight: 24%
+I (255012) ESP32_P4_EV: Setting LCD backlight: 23%
+W (255801) LOGFS: потеряно строк в буфере: 102
+I (255812) ESP32_P4_EV: Setting LCD backlight: 24%
+I (256416) ESP32_P4_EV: Setting LCD backlight: 25%
+W (256801) LOGFS: потеряно строк в буфере: 102
+I (256821) ESP32_P4_EV: Setting LCD backlight: 26%
+I (257621) ESP32_P4_EV: Setting LCD backlight: 25%
+W (257801) LOGFS: потеряно строк в буфере: 102
+I (258021) ESP32_P4_EV: Setting LCD backlight: 24%
+I (258221) ESP32_P4_EV: Setting LCD backlight: 25%
+W (258801) LOGFS: потеряно строк в буфере: 102
+I (259022) ESP32_P4_EV: Setting LCD backlight: 24%
+I (259029) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (259029) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #7 age=215299ms err=0
+I (259033) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (259222) ESP32_P4_EV: Setting LCD backlight: 25%
+W (259801) LOGFS: потеряно строк в буфере: 345
+I (259824) ESP32_P4_EV: Setting LCD backlight: 24%
+W (260801) LOGFS: потеряно строк в буфере: 51
+I (261628) ESP32_P4_EV: Setting LCD backlight: 23%
+W (261801) LOGFS: потеряно строк в буфере: 51
+I (261828) ESP32_P4_EV: Setting LCD backlight: 24%
+I (262436) ESP32_P4_EV: Setting LCD backlight: 25%
+I (262636) ESP32_P4_EV: Setting LCD backlight: 24%
+I (262740) FTP: FTP server stopped
+W (262801) LOGFS: потеряно строк в буфере: 188
+I (262864) RPC_WRAP: ESP Event: Station mode: Disconnected
+W (262864) WIFI: disconnected (reason=8, total=5)
+I (262864) WIFI: state: connected -> disconnected (manual
+I (263036) ESP32_P4_EV: Setting LCD backlight: 25%
+I (263161) WIFI: отключено вручную
+I (263236) ESP32_P4_EV: Setting LCD backlight: 24%
+I (263436) ESP32_P4_EV: Setting LCD backlight: 26%
+W (263801) LOGFS: потеряно строк в буфере: 371
+I (264042) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (264042) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #7 age=220312ms err=0
+I (264046) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (264242) ESP32_P4_EV: Setting LCD backlight: 25%
+W (264801) LOGFS: потеряно строк в буфере: 294
+I (265161) WIFI: connecting to "Fiona-net" (auto-reconnect=1)...
+I (265201) WIFI: state: disconnected -> connecting (esp_wifi_connect
+I (265205) RPC_WRAP: ESP Event: wifi station started
+I (265442) ESP32_P4_EV: Setting LCD backlight: 24%
+I (265642) ESP32_P4_EV: Setting LCD backlight: 25%
+W (265801) LOGFS: потеряно строк в буфере: 289
+I (265843) ESP32_P4_EV: Setting LCD backlight: 24%
+I (266043) ESP32_P4_EV: Setting LCD backlight: 25%
+I (266443) ESP32_P4_EV: Setting LCD backlight: 26%
+W (266801) LOGFS: потеряно строк в буфере: 153
+I (266843) ESP32_P4_EV: Setting LCD backlight: 25%
+I (267043) ESP32_P4_EV: Setting LCD backlight: 26%
+I (267245) ESP32_P4_EV: Setting LCD backlight: 27%
+I (267645) ESP32_P4_EV: Setting LCD backlight: 26%
+W (267801) LOGFS: потеряно строк в буфере: 204
+I (267845) ESP32_P4_EV: Setting LCD backlight: 25%
+I (268201) H_API: esp_wifi_remote_connect
+I (268249) ESP32_P4_EV: Setting LCD backlight: 24%
+I (268449) ESP32_P4_EV: Setting LCD backlight: 25%
+I (268654) ESP32_P4_EV: Setting LCD backlight: 24%
+W (268801) LOGFS: потеряно строк в буфере: 246
+I (268854) ESP32_P4_EV: Setting LCD backlight: 25%
+I (269052) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (269054) ESP32_P4_EV: Setting LCD backlight: 24%
+I (269052) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #7 age=225322ms err=0
+I (269060) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (269460) ESP32_P4_EV: Setting LCD backlight: 23%
+I (269660) ESP32_P4_EV: Setting LCD backlight: 24%
+W (269801) LOGFS: потеряно строк в буфере: 447
+I (269865) ESP32_P4_EV: Setting LCD backlight: 23%
+I (270065) ESP32_P4_EV: Setting LCD backlight: 24%
+I (270465) ESP32_P4_EV: Setting LCD backlight: 25%
+I (270666) ESP32_P4_EV: Setting LCD backlight: 24%
+W (270801) LOGFS: потеряно строк в буфере: 204
+I (270866) ESP32_P4_EV: Setting LCD backlight: 25%
+I (270937) RPC_WRAP: ESP Event: Station mode: Disconnected
+W (270937) WIFI: disconnected (reason=8, total=6)
+I (270937) WIFI: state: connecting -> disconnected (will retry in background
+I (271066) ESP32_P4_EV: Setting LCD backlight: 24%
+I (271266) ESP32_P4_EV: Setting LCD backlight: 23%
+I (271670) ESP32_P4_EV: Setting LCD backlight: 24%
+W (271801) LOGFS: потеряно строк в буфере: 390
+I (271870) ESP32_P4_EV: Setting LCD backlight: 23%
+I (272070) ESP32_P4_EV: Setting LCD backlight: 22%
+I (272070) BACKLIGHT: датчик=869 (сглаж.)=879 яркость=22% hud=0
+I (272671) ESP32_P4_EV: Setting LCD backlight: 21%
+W (272801) LOGFS: потеряно строк в буфере: 235
+I (273071) ESP32_P4_EV: Setting LCD backlight: 22%
+I (273273) ESP32_P4_EV: Setting LCD backlight: 23%
+I (273674) ESP32_P4_EV: Setting LCD backlight: 24%
+W (273801) LOGFS: потеряно строк в буфере: 153
+I (274067) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (274067) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #7 age=230337ms err=0
+I (274074) ESP32_P4_EV: Setting LCD backlight: 23%
+I (274071) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (274281) ESP32_P4_EV: Setting LCD backlight: 24%
+I (274691) ESP32_P4_EV: Setting LCD backlight: 23%
+W (274801) LOGFS: потеряно строк в буфере: 396
+I (274891) ESP32_P4_EV: Setting LCD backlight: 24%
+I (275291) ESP32_P4_EV: Setting LCD backlight: 25%
+W (275801) LOGFS: потеряно строк в буфере: 102
+I (275891) ESP32_P4_EV: Setting LCD backlight: 24%
+I (276091) ESP32_P4_EV: Setting LCD backlight: 25%
+I (276291) ESP32_P4_EV: Setting LCD backlight: 24%
+W (276801) LOGFS: потеряно строк в буфере: 153
+I (276891) ESP32_P4_EV: Setting LCD backlight: 23%
+W (277801) LOGFS: потеряно строк в буфере: 51
+I (278293) ESP32_P4_EV: Setting LCD backlight: 24%
+I (278493) ESP32_P4_EV: Setting LCD backlight: 23%
+I (278701) ESP32_P4_EV: Setting LCD backlight: 24%
+W (278801) LOGFS: потеряно строк в буфере: 153
+I (278902) ESP32_P4_EV: Setting LCD backlight: 25%
+I (279081) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (279081) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #7 age=235351ms err=0
+I (279085) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (279102) ESP32_P4_EV: Setting LCD backlight: 24%
+I (279704) ESP32_P4_EV: Setting LCD backlight: 23%
+W (279801) LOGFS: потеряно строк в буфере: 396
+I (280308) ESP32_P4_EV: Setting LCD backlight: 22%
+I (280508) ESP32_P4_EV: Setting LCD backlight: 23%
+I (280708) ESP32_P4_EV: Setting LCD backlight: 22%
+W (280801) LOGFS: потеряно строк в буфере: 153
+I (280918) ESP32_P4_EV: Setting LCD backlight: 21%
+I (280942) WIFI: reconnect attempt...
+I (280942) WIFI: state: disconnected -> connecting (retry
+I (280943) H_API: esp_wifi_remote_connect
+I (281118) ESP32_P4_EV: Setting LCD backlight: 22%
+I (281318) ESP32_P4_EV: Setting LCD backlight: 23%
+W (281801) LOGFS: потеряно строк в буфере: 291
+I (281918) ESP32_P4_EV: Setting LCD backlight: 22%
+I (282118) ESP32_P4_EV: Setting LCD backlight: 21%
+I (282318) ESP32_P4_EV: Setting LCD backlight: 22%
+I (282518) ESP32_P4_EV: Setting LCD backlight: 23%
+W (282801) LOGFS: потеряно строк в буфере: 204
+W (283212) WIFI: connect timeout (15000 ms)
+I (283319) ESP32_P4_EV: Setting LCD backlight: 22%
+I (283517) RPC_WRAP: ESP Event: Station mode: Connected
+I (283517) esp_wifi_remote: esp_wifi_internal_reg_rxcb: sta: 0x480beeb0
+I (283518) WIFI: STA connected к "Fiona-net"
+I (283522) ESP32_P4_EV: Setting LCD backlight: 23%
+I (283728) ESP32_P4_EV: Setting LCD backlight: 22%
+W (283801) LOGFS: потеряно строк в буфере: 371
+I (284091) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (284091) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #7 age=240361ms err=0
+I (284095) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (284331) ESP32_P4_EV: Setting LCD backlight: 24%
+I (284531) ESP32_P4_EV: Setting LCD backlight: 23%
+I (284712) LOGFS: лог на карту возобновлён
+I (284712) TRIP: лог поездок возобновлён (сервисный режим)
+I (284714) DATA: источник: UDP :5000
+I (284715) DATA: UDP: слушаю :5000
+I (284718) HUD: [service] фон возобновлён
+I (284730) HUD: [service] режим выключен
+I (284731) ESP32_P4_EV: Setting LCD backlight: 24%
+I (284962) esp_netif_handlers: sta ip: 192.168.4.2, mask: 255.255.255.0, gw: 192.168.4.1
+I (284962) WIFI: state: connecting -> connected
+W (284962) LOGFS: потеряно строк в буфере: 750
+I (284963) WIFI: got IP: 192.168.4.2
+I (285590) ESP32_P4_EV: Setting LCD backlight: 23%
+I (285993) ESP32_P4_EV: Setting LCD backlight: 24%
+I (287002) ESP32_P4_EV: Setting LCD backlight: 25%
+I (287410) ESP32_P4_EV: Setting LCD backlight: 24%
+I (287614) ESP32_P4_EV: Setting LCD backlight: 25%
+I (287819) ESP32_P4_EV: Setting LCD backlight: 24%
+I (288220) ESP32_P4_EV: Setting LCD backlight: 25%
+I (288825) ESP32_P4_EV: Setting LCD backlight: 24%
+I (289025) ESP32_P4_EV: Setting LCD backlight: 23%
+I (289111) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (289121) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #24 age=148ms err=0
+I (289130) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (289225) ESP32_P4_EV: Setting LCD backlight: 24%
+I (290030) ESP32_P4_EV: Setting LCD backlight: 23%
+I (290234) ESP32_P4_EV: Setting LCD backlight: 24%
+I (290439) ESP32_P4_EV: Setting LCD backlight: 23%
+I (290655) ESP32_P4_EV: Setting LCD backlight: 24%
+I (290862) ESP32_P4_EV: Setting LCD backlight: 23%
+I (291464) ESP32_P4_EV: Setting LCD backlight: 24%
+I (291866) ESP32_P4_EV: Setting LCD backlight: 23%
+I (292066) ESP32_P4_EV: Setting LCD backlight: 22%
+I (292266) ESP32_P4_EV: Setting LCD backlight: 23%
+I (292880) ESP32_P4_EV: Setting LCD backlight: 24%
+I (293080) ESP32_P4_EV: Setting LCD backlight: 23%
+I (293485) ESP32_P4_EV: Setting LCD backlight: 22%
+I (293687) ESP32_P4_EV: Setting LCD backlight: 23%
+I (293890) ESP32_P4_EV: Setting LCD backlight: 24%
+I (294133) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (294133) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #42 age=653ms err=0
+I (294136) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (294490) ESP32_P4_EV: Setting LCD backlight: 25%
+I (294695) ESP32_P4_EV: Setting LCD backlight: 24%
+I (295304) ESP32_P4_EV: Setting LCD backlight: 25%
+I (295923) ESP32_P4_EV: Setting LCD backlight: 24%
+I (296135) ESP32_P4_EV: Setting LCD backlight: 23%
+I (296345) ESP32_P4_EV: Setting LCD backlight: 24%
+I (297382) ESP32_P4_EV: Setting LCD backlight: 23%
+I (297782) ESP32_P4_EV: Setting LCD backlight: 24%
+I (297986) ESP32_P4_EV: Setting LCD backlight: 23%
+I (298603) ESP32_P4_EV: Setting LCD backlight: 24%
+I (299144) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (299144) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #58 age=137ms err=0
+I (299148) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (299631) ESP32_P4_EV: Setting LCD backlight: 23%
+I (300036) ESP32_P4_EV: Setting LCD backlight: 22%
+I (300237) ESP32_P4_EV: Setting LCD backlight: 24%
+I (300437) ESP32_P4_EV: Setting LCD backlight: 25%
+I (300641) ESP32_P4_EV: Setting LCD backlight: 24%
+I (301300) HUD: усталость: 0.00 ч, некомфортно, точка: Ломоносов, 867 км
+I (301656) ESP32_P4_EV: Setting LCD backlight: 25%
+I (302060) ESP32_P4_EV: Setting LCD backlight: 26%
+I (302265) BACKLIGHT: датчик=914 (сглаж.)=910 яркость=26% hud=0
+I (302683) ESP32_P4_EV: Setting LCD backlight: 25%
+I (302903) ESP32_P4_EV: Setting LCD backlight: 24%
+I (304156) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (304156) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #77 age=440ms err=0
+I (304159) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (304735) ESP32_P4_EV: Setting LCD backlight: 23%
+I (304947) ESP32_P4_EV: Setting LCD backlight: 24%
+I (305360) ESP32_P4_EV: Setting LCD backlight: 23%
+I (305562) ESP32_P4_EV: Setting LCD backlight: 24%
+I (306565) ESP32_P4_EV: Setting LCD backlight: 25%
+I (307170) ESP32_P4_EV: Setting LCD backlight: 24%
+I (307977) ESP32_P4_EV: Setting LCD backlight: 23%
+I (308784) ESP32_P4_EV: Setting LCD backlight: 24%
+I (309196) ESP32_P4_EV: Setting LCD backlight: 25%
+I (309185) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (309198) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #92 age=259ms err=0
+I (309204) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (309401) ESP32_P4_EV: Setting LCD backlight: 24%
+I (309810) ESP32_P4_EV: Setting LCD backlight: 25%
+I (310010) ESP32_P4_EV: Setting LCD backlight: 24%
+I (310210) ESP32_P4_EV: Setting LCD backlight: 25%
+I (310410) ESP32_P4_EV: Setting LCD backlight: 26%
+I (310610) ESP32_P4_EV: Setting LCD backlight: 25%
+I (312035) ESP32_P4_EV: Setting LCD backlight: 24%
+I (312865) ESP32_P4_EV: Setting LCD backlight: 23%
+I (313269) ESP32_P4_EV: Setting LCD backlight: 22%
+I (313876) ESP32_P4_EV: Setting LCD backlight: 24%
+I (314210) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (314210) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #111 age=457ms err=0
+I (314214) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (314686) ESP32_P4_EV: Setting LCD backlight: 23%
+I (314889) ESP32_P4_EV: Setting LCD backlight: 24%
+I (316114) ESP32_P4_EV: Setting LCD backlight: 25%
+I (316533) ESP32_P4_EV: Setting LCD backlight: 26%
+I (316953) ESP32_P4_EV: Setting LCD backlight: 25%
+I (317559) ESP32_P4_EV: Setting LCD backlight: 26%
+I (317764) ESP32_P4_EV: Setting LCD backlight: 25%
+I (318589) ESP32_P4_EV: Setting LCD backlight: 26%
+I (319204) ESP32_P4_EV: Setting LCD backlight: 27%
+I (319220) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (319220) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #127 age=38ms err=0
+I (319223) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (319409) ESP32_P4_EV: Setting LCD backlight: 26%
+I (320417) ESP32_P4_EV: Setting LCD backlight: 25%
+I (320825) ESP32_P4_EV: Setting LCD backlight: 24%
+I (321235) ESP32_P4_EV: Setting LCD backlight: 25%
+I (321437) ESP32_P4_EV: Setting LCD backlight: 24%
+I (321645) ESP32_P4_EV: Setting LCD backlight: 23%
+I (322055) ESP32_P4_EV: Setting LCD backlight: 24%
+I (322463) ESP32_P4_EV: Setting LCD backlight: 25%
+I (322663) ESP32_P4_EV: Setting LCD backlight: 26%
+I (322864) ESP32_P4_EV: Setting LCD backlight: 25%
+I (323065) ESP32_P4_EV: Setting LCD backlight: 24%
+I (323270) ESP32_P4_EV: Setting LCD backlight: 23%
+I (323885) ESP32_P4_EV: Setting LCD backlight: 25%
+I (324230) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (324230) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #147 age=32ms err=0
+I (324233) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (324489) ESP32_P4_EV: Setting LCD backlight: 24%
+I (324900) ESP32_P4_EV: Setting LCD backlight: 25%
+I (325510) ESP32_P4_EV: Setting LCD backlight: 24%
+I (326340) ESP32_P4_EV: Setting LCD backlight: 25%
+I (326545) ESP32_P4_EV: Setting LCD backlight: 24%
+I (326750) ESP32_P4_EV: Setting LCD backlight: 25%
+I (326960) ESP32_P4_EV: Setting LCD backlight: 24%
+I (327169) ESP32_P4_EV: Setting LCD backlight: 23%
+I (327369) ESP32_P4_EV: Setting LCD backlight: 24%
+I (327575) ESP32_P4_EV: Setting LCD backlight: 23%
+I (327778) ESP32_P4_EV: Setting LCD backlight: 24%
+I (328397) ESP32_P4_EV: Setting LCD backlight: 23%
+I (328809) ESP32_P4_EV: Setting LCD backlight: 24%
+I (329221) ESP32_P4_EV: Setting LCD backlight: 23%
+I (329265) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (329265) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #167 age=49ms err=0
+I (329268) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (329832) ESP32_P4_EV: Setting LCD backlight: 24%
+I (330036) ESP32_P4_EV: Setting LCD backlight: 23%
+I (330447) ESP32_P4_EV: Setting LCD backlight: 24%
+I (330650) ESP32_P4_EV: Setting LCD backlight: 25%
+I (330860) ESP32_P4_EV: Setting LCD backlight: 24%
+I (331065) ESP32_P4_EV: Setting LCD backlight: 25%
+I (331468) ESP32_P4_EV: Setting LCD backlight: 26%
+I (331675) ESP32_P4_EV: Setting LCD backlight: 25%
+I (332292) BACKLIGHT: датчик=883 (сглаж.)=900 яркость=25% hud=0
+I (332495) ESP32_P4_EV: Setting LCD backlight: 24%
+I (333319) ESP32_P4_EV: Setting LCD backlight: 25%
+I (334275) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (334275) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #187 age=41ms err=0
+I (334278) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (334538) ESP32_P4_EV: Setting LCD backlight: 24%
+I (334738) ESP32_P4_EV: Setting LCD backlight: 25%
+I (335340) ESP32_P4_EV: Setting LCD backlight: 26%
+I (336150) ESP32_P4_EV: Setting LCD backlight: 27%
+I (336569) ESP32_P4_EV: Setting LCD backlight: 26%
+I (336988) ESP32_P4_EV: Setting LCD backlight: 25%
+I (337192) ESP32_P4_EV: Setting LCD backlight: 24%
+I (337394) ESP32_P4_EV: Setting LCD backlight: 25%
+I (337596) ESP32_P4_EV: Setting LCD backlight: 24%
+I (338001) ESP32_P4_EV: Setting LCD backlight: 25%
+I (338805) ESP32_P4_EV: Setting LCD backlight: 26%
+I (339009) ESP32_P4_EV: Setting LCD backlight: 25%
+I (339310) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (339321) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #199 age=2117ms err=0
+I (339325) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (339425) ESP32_P4_EV: Setting LCD backlight: 26%
+I (339628) ESP32_P4_EV: Setting LCD backlight: 25%
+I (339835) ESP32_P4_EV: Setting LCD backlight: 26%
+I (340648) ESP32_P4_EV: Setting LCD backlight: 25%
+I (340858) ESP32_P4_EV: Setting LCD backlight: 26%
+I (341272) ESP32_P4_EV: Setting LCD backlight: 27%
+I (341472) ESP32_P4_EV: Setting LCD backlight: 26%
+I (341679) ESP32_P4_EV: Setting LCD backlight: 27%
+I (341881) ESP32_P4_EV: Setting LCD backlight: 26%
+I (342085) ESP32_P4_EV: Setting LCD backlight: 25%
+I (342285) ESP32_P4_EV: Setting LCD backlight: 26%
+I (343308) ESP32_P4_EV: Setting LCD backlight: 25%
+I (343722) ESP32_P4_EV: Setting LCD backlight: 26%
+I (343924) ESP32_P4_EV: Setting LCD backlight: 25%
+I (344335) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (344337) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #221 age=66ms err=0
+I (344341) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (344753) ESP32_P4_EV: Setting LCD backlight: 26%
+I (344964) ESP32_P4_EV: Setting LCD backlight: 25%
+I (345784) ESP32_P4_EV: Setting LCD backlight: 24%
+I (345990) ESP32_P4_EV: Setting LCD backlight: 25%
+I (346596) ESP32_P4_EV: Setting LCD backlight: 24%
+I (347616) ESP32_P4_EV: Setting LCD backlight: 25%
+I (347823) ESP32_P4_EV: Setting LCD backlight: 26%
+I (348032) ESP32_P4_EV: Setting LCD backlight: 25%
+I (348235) ESP32_P4_EV: Setting LCD backlight: 26%
+I (349357) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (349367) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #234 age=1924ms err=0
+I (349371) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (349467) ESP32_P4_EV: Setting LCD backlight: 25%
+I (349876) ESP32_P4_EV: Setting LCD backlight: 26%
+I (350080) ESP32_P4_EV: Setting LCD backlight: 25%
+I (350283) ESP32_P4_EV: Setting LCD backlight: 24%
+I (350483) ESP32_P4_EV: Setting LCD backlight: 25%
+I (350884) ESP32_P4_EV: Setting LCD backlight: 24%
+I (351084) ESP32_P4_EV: Setting LCD backlight: 23%
+I (351284) ESP32_P4_EV: Setting LCD backlight: 24%
+I (351886) ESP32_P4_EV: Setting LCD backlight: 23%
+I (352089) ESP32_P4_EV: Setting LCD backlight: 24%
+I (353923) ESP32_P4_EV: Setting LCD backlight: 25%
+I (354124) ESP32_P4_EV: Setting LCD backlight: 26%
+I (354330) ESP32_P4_EV: Setting LCD backlight: 25%
+I (354377) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (354377) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #255 age=176ms err=0
+I (354380) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (354546) ESP32_P4_EV: Setting LCD backlight: 26%
+I (354752) ESP32_P4_EV: Setting LCD backlight: 25%
+I (355365) ESP32_P4_EV: Setting LCD backlight: 26%
+I (355769) ESP32_P4_EV: Setting LCD backlight: 25%
+I (356175) ESP32_P4_EV: Setting LCD backlight: 26%
+I (356775) ESP32_P4_EV: Setting LCD backlight: 27%
+I (356975) ESP32_P4_EV: Setting LCD backlight: 26%
+I (357180) ESP32_P4_EV: Setting LCD backlight: 25%
+I (357382) ESP32_P4_EV: Setting LCD backlight: 26%
+I (357789) ESP32_P4_EV: Setting LCD backlight: 25%
+I (357995) ESP32_P4_EV: Setting LCD backlight: 26%
+I (358199) ESP32_P4_EV: Setting LCD backlight: 25%
+I (358405) ESP32_P4_EV: Setting LCD backlight: 26%
+I (358824) ESP32_P4_EV: Setting LCD backlight: 27%
+I (359033) ESP32_P4_EV: Setting LCD backlight: 26%
+I (359243) ESP32_P4_EV: Setting LCD backlight: 25%
+I (359387) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (359387) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #269 age=1705ms err=0
+I (359391) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (359458) ESP32_P4_EV: Setting LCD backlight: 26%
+I (360058) ESP32_P4_EV: Setting LCD backlight: 25%
+I (360658) ESP32_P4_EV: Setting LCD backlight: 26%
+I (360863) ESP32_P4_EV: Setting LCD backlight: 25%
+I (361064) ESP32_P4_EV: Setting LCD backlight: 26%
+I (361676) ESP32_P4_EV: Setting LCD backlight: 25%
+I (362283) ESP32_P4_EV: Setting LCD backlight: 26%
+I (362486) BACKLIGHT: датчик=942 (сглаж.)=915 яркость=26% hud=0
+I (362690) ESP32_P4_EV: Setting LCD backlight: 27%
+I (363905) ESP32_P4_EV: Setting LCD backlight: 26%
+I (364405) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (364417) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #289 age=178ms err=0
+I (364419) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (365149) ESP32_P4_EV: Setting LCD backlight: 27%
+I (366173) ESP32_P4_EV: Setting LCD backlight: 26%
+I (366374) ESP32_P4_EV: Setting LCD backlight: 25%
+I (366576) ESP32_P4_EV: Setting LCD backlight: 24%
+I (366776) ESP32_P4_EV: Setting LCD backlight: 25%
+I (367184) ESP32_P4_EV: Setting LCD backlight: 26%
+I (368203) ESP32_P4_EV: Setting LCD backlight: 25%
+I (368603) ESP32_P4_EV: Setting LCD backlight: 24%
+I (369003) ESP32_P4_EV: Setting LCD backlight: 25%
+I (369203) ESP32_P4_EV: Setting LCD backlight: 26%
+I (369426) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (369426) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #309 age=172ms err=0
+I (369430) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (369808) ESP32_P4_EV: Setting LCD backlight: 25%
+I (370840) ESP32_P4_EV: Setting LCD backlight: 26%
+I (371044) ESP32_P4_EV: Setting LCD backlight: 25%
+I (371250) ESP32_P4_EV: Setting LCD backlight: 24%
+I (371655) ESP32_P4_EV: Setting LCD backlight: 25%
+I (371863) ESP32_P4_EV: Setting LCD backlight: 26%
+I (372673) ESP32_P4_EV: Setting LCD backlight: 25%
+I (373474) ESP32_P4_EV: Setting LCD backlight: 26%
+I (373678) ESP32_P4_EV: Setting LCD backlight: 27%
+I (374462) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (374474) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #329 age=302ms err=0
+I (374475) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (374679) ESP32_P4_EV: Setting LCD backlight: 26%
+I (374885) ESP32_P4_EV: Setting LCD backlight: 25%
+I (375689) ESP32_P4_EV: Setting LCD backlight: 24%
+I (376491) ESP32_P4_EV: Setting LCD backlight: 25%
+I (377518) ESP32_P4_EV: Setting LCD backlight: 24%
+I (377724) ESP32_P4_EV: Setting LCD backlight: 25%
+I (378125) ESP32_P4_EV: Setting LCD backlight: 24%
+I (378330) ESP32_P4_EV: Setting LCD backlight: 26%
+I (379380) ESP32_P4_EV: Setting LCD backlight: 25%
+I (379488) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (379488) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #349 age=299ms err=0
+I (379492) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (379781) ESP32_P4_EV: Setting LCD backlight: 24%
+I (380188) ESP32_P4_EV: Setting LCD backlight: 25%
+I (380793) ESP32_P4_EV: Setting LCD backlight: 24%
+I (380996) ESP32_P4_EV: Setting LCD backlight: 25%
+I (381401) ESP32_P4_EV: Setting LCD backlight: 24%
+I (381604) ESP32_P4_EV: Setting LCD backlight: 25%
+I (382825) ESP32_P4_EV: Setting LCD backlight: 24%
+I (383230) ESP32_P4_EV: Setting LCD backlight: 25%
+I (383836) ESP32_P4_EV: Setting LCD backlight: 24%
+I (384042) ESP32_P4_EV: Setting LCD backlight: 25%
+I (384498) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (384498) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #356 age=3570ms err=0
+I (384502) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (384861) ESP32_P4_EV: Setting LCD backlight: 26%
+I (385269) ESP32_P4_EV: Setting LCD backlight: 27%
+I (385474) ESP32_P4_EV: Setting LCD backlight: 26%
+I (385677) ESP32_P4_EV: Setting LCD backlight: 27%
+I (386088) ESP32_P4_EV: Setting LCD backlight: 26%
+I (386695) ESP32_P4_EV: Setting LCD backlight: 27%
+I (387710) ESP32_P4_EV: Setting LCD backlight: 26%
+I (387913) ESP32_P4_EV: Setting LCD backlight: 27%
+I (389334) ESP32_P4_EV: Setting LCD backlight: 26%
+I (389535) ESP32_P4_EV: Setting LCD backlight: 25%
+I (389516) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (389538) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #385 age=110ms err=0
+I (389544) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (390151) ESP32_P4_EV: Setting LCD backlight: 26%
+I (390356) ESP32_P4_EV: Setting LCD backlight: 25%
+I (390562) ESP32_P4_EV: Setting LCD backlight: 26%
+I (390765) ESP32_P4_EV: Setting LCD backlight: 25%
+I (390968) ESP32_P4_EV: Setting LCD backlight: 26%
+I (391385) ESP32_P4_EV: Setting LCD backlight: 25%
+I (391988) ESP32_P4_EV: Setting LCD backlight: 24%
+I (392593) ESP32_P4_EV: Setting LCD backlight: 25%
+I (392595) BACKLIGHT: датчик=916 (сглаж.)=899 яркость=25% hud=0
+I (393205) ESP32_P4_EV: Setting LCD backlight: 26%
+I (393414) ESP32_P4_EV: Setting LCD backlight: 25%
+I (394028) ESP32_P4_EV: Setting LCD backlight: 26%
+I (394229) ESP32_P4_EV: Setting LCD backlight: 25%
+I (394550) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (394550) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #402 age=104ms err=0
+I (394554) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (395031) ESP32_P4_EV: Setting LCD backlight: 24%
+I (395231) ESP32_P4_EV: Setting LCD backlight: 25%
+I (395435) ESP32_P4_EV: Setting LCD backlight: 24%
+I (395835) ESP32_P4_EV: Setting LCD backlight: 26%
+I (396037) ESP32_P4_EV: Setting LCD backlight: 25%
+I (396239) ESP32_P4_EV: Setting LCD backlight: 26%
+I (396439) ESP32_P4_EV: Setting LCD backlight: 25%
+I (397039) ESP32_P4_EV: Setting LCD backlight: 26%
+I (397244) ESP32_P4_EV: Setting LCD backlight: 25%
+I (397453) ESP32_P4_EV: Setting LCD backlight: 26%
+I (397856) ESP32_P4_EV: Setting LCD backlight: 27%
+I (398060) ESP32_P4_EV: Setting LCD backlight: 26%
+I (398679) ESP32_P4_EV: Setting LCD backlight: 25%
+I (399565) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (399566) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #420 age=100ms err=0
+I (399569) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (399704) ESP32_P4_EV: Setting LCD backlight: 26%
+I (399909) ESP32_P4_EV: Setting LCD backlight: 25%
+I (400312) ESP32_P4_EV: Setting LCD backlight: 26%
+I (400729) ESP32_P4_EV: Setting LCD backlight: 25%
+I (401558) ESP32_P4_EV: Setting LCD backlight: 24%
+I (401761) ESP32_P4_EV: Setting LCD backlight: 25%
+I (401965) ESP32_P4_EV: Setting LCD backlight: 26%
+I (402370) ESP32_P4_EV: Setting LCD backlight: 25%
+I (402578) ESP32_P4_EV: Setting LCD backlight: 26%
+I (402781) ESP32_P4_EV: Setting LCD backlight: 25%
+I (403188) ESP32_P4_EV: Setting LCD backlight: 26%
+I (403391) ESP32_P4_EV: Setting LCD backlight: 25%
+I (403595) ESP32_P4_EV: Setting LCD backlight: 26%
+I (403800) ESP32_P4_EV: Setting LCD backlight: 25%
+I (404003) ESP32_P4_EV: Setting LCD backlight: 26%
+I (404620) ESP32_P4_EV: Setting LCD backlight: 25%
+I (404610) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (404624) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #432 age=141ms err=0
+I (404631) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (404830) ESP32_P4_EV: Setting LCD backlight: 26%
+I (405238) ESP32_P4_EV: Setting LCD backlight: 25%
+I (405440) ESP32_P4_EV: Setting LCD backlight: 26%
+I (405647) ESP32_P4_EV: Setting LCD backlight: 25%
+I (405848) ESP32_P4_EV: Setting LCD backlight: 26%
+I (406048) ESP32_P4_EV: Setting LCD backlight: 25%
+I (408263) ESP32_P4_EV: Setting LCD backlight: 24%
+I (409640) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (409640) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #448 age=137ms err=0
+I (409644) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (409705) ESP32_P4_EV: Setting LCD backlight: 25%
+I (410530) ESP32_P4_EV: Setting LCD backlight: 26%
+I (410732) ESP32_P4_EV: Setting LCD backlight: 25%
+I (411133) ESP32_P4_EV: Setting LCD backlight: 26%
+I (411739) ESP32_P4_EV: Setting LCD backlight: 25%
+I (413160) ESP32_P4_EV: Setting LCD backlight: 24%
+I (413370) ESP32_P4_EV: Setting LCD backlight: 25%
+I (413579) ESP32_P4_EV: Setting LCD backlight: 26%
+I (413781) ESP32_P4_EV: Setting LCD backlight: 25%
+I (413981) ESP32_P4_EV: Setting LCD backlight: 26%
+I (414386) ESP32_P4_EV: Setting LCD backlight: 25%
+I (414590) ESP32_P4_EV: Setting LCD backlight: 26%
+I (414650) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (414650) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #465 age=133ms err=0
+I (414653) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (414790) ESP32_P4_EV: Setting LCD backlight: 25%
+I (414990) ESP32_P4_EV: Setting LCD backlight: 26%
+I (415595) ESP32_P4_EV: Setting LCD backlight: 25%
+I (416199) ESP32_P4_EV: Setting LCD backlight: 26%
+I (416400) ESP32_P4_EV: Setting LCD backlight: 25%
+I (416604) ESP32_P4_EV: Setting LCD backlight: 26%
+I (416807) ESP32_P4_EV: Setting LCD backlight: 25%
+I (417010) ESP32_P4_EV: Setting LCD backlight: 26%
+I (417215) ESP32_P4_EV: Setting LCD backlight: 25%
+I (417828) ESP32_P4_EV: Setting LCD backlight: 26%
+I (418029) ESP32_P4_EV: Setting LCD backlight: 25%
+I (418439) ESP32_P4_EV: Setting LCD backlight: 24%
+I (419042) ESP32_P4_EV: Setting LCD backlight: 25%
+I (419668) ESP32_P4_EV: Setting LCD backlight: 26%
+I (419686) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (419686) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #479 age=455ms err=0
+I (419698) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (420072) ESP32_P4_EV: Setting LCD backlight: 25%
+I (420675) ESP32_P4_EV: Setting LCD backlight: 26%
+I (421279) ESP32_P4_EV: Setting LCD backlight: 25%
+I (421490) ESP32_P4_EV: Setting LCD backlight: 26%
+I (421701) ESP32_P4_EV: Setting LCD backlight: 25%
+I (421906) ESP32_P4_EV: Setting LCD backlight: 26%
+I (422320) ESP32_P4_EV: Setting LCD backlight: 27%
+I (422523) ESP32_P4_EV: Setting LCD backlight: 26%
+I (422723) ESP32_P4_EV: Setting LCD backlight: 27%
+I (422723) BACKLIGHT: датчик=942 (сглаж.)=920 яркость=27% hud=0
+I (423754) ESP32_P4_EV: Setting LCD backlight: 26%
+I (424367) ESP32_P4_EV: Setting LCD backlight: 27%
+I (424570) ESP32_P4_EV: Setting LCD backlight: 26%
+I (424698) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (424698) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #495 age=247ms err=0
+I (424702) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (424984) ESP32_P4_EV: Setting LCD backlight: 25%
+I (425807) ESP32_P4_EV: Setting LCD backlight: 26%
+I (426420) ESP32_P4_EV: Setting LCD backlight: 25%
+I (426836) ESP32_P4_EV: Setting LCD backlight: 24%
+I (427040) ESP32_P4_EV: Setting LCD backlight: 25%
+I (428064) ESP32_P4_EV: Setting LCD backlight: 26%
+I (428669) ESP32_P4_EV: Setting LCD backlight: 25%
+I (429720) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (429720) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #510 age=248ms err=0
+I (429724) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (429890) ESP32_P4_EV: Setting LCD backlight: 24%
+I (430507) ESP32_P4_EV: Setting LCD backlight: 23%
+I (430710) ESP32_P4_EV: Setting LCD backlight: 24%
+I (430920) ESP32_P4_EV: Setting LCD backlight: 25%
+I (431729) ESP32_P4_EV: Setting LCD backlight: 24%
+I (432139) ESP32_P4_EV: Setting LCD backlight: 25%
+I (432341) ESP32_P4_EV: Setting LCD backlight: 26%
+I (433152) ESP32_P4_EV: Setting LCD backlight: 25%
+I (434560) ESP32_P4_EV: Setting LCD backlight: 26%
+I (434741) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (434763) ESP32_P4_EV: Setting LCD backlight: 27%
+I (434763) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #527 age=68ms err=0
+I (434772) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (435180) ESP32_P4_EV: Setting LCD backlight: 26%
+I (435590) ESP32_P4_EV: Setting LCD backlight: 25%
+I (435792) ESP32_P4_EV: Setting LCD backlight: 26%
+I (436400) ESP32_P4_EV: Setting LCD backlight: 25%
+I (436602) ESP32_P4_EV: Setting LCD backlight: 26%
+I (437220) ESP32_P4_EV: Setting LCD backlight: 25%
+I (437863) ESP32_P4_EV: Setting LCD backlight: 24%
+I (438063) ESP32_P4_EV: Setting LCD backlight: 25%
+I (438264) ESP32_P4_EV: Setting LCD backlight: 24%
+I (438466) ESP32_P4_EV: Setting LCD backlight: 25%
+I (438875) ESP32_P4_EV: Setting LCD backlight: 26%
+I (439503) ESP32_P4_EV: Setting LCD backlight: 25%
+I (439713) ESP32_P4_EV: Setting LCD backlight: 26%
+I (439776) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (439776) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #541 age=268ms err=0
+I (439780) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (440126) ESP32_P4_EV: Setting LCD backlight: 27%
+I (440330) ESP32_P4_EV: Setting LCD backlight: 26%
+I (440743) ESP32_P4_EV: Setting LCD backlight: 25%
+I (441980) ESP32_P4_EV: Setting LCD backlight: 26%
+I (443003) ESP32_P4_EV: Setting LCD backlight: 25%
+I (444041) ESP32_P4_EV: Setting LCD backlight: 24%
+I (444646) ESP32_P4_EV: Setting LCD backlight: 25%
+I (444852) ESP32_P4_EV: Setting LCD backlight: 24%
+I (444831) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (444853) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #558 age=127ms err=0
+I (444861) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (445680) ESP32_P4_EV: Setting LCD backlight: 23%
+I (445881) ESP32_P4_EV: Setting LCD backlight: 24%
+I (446900) ESP32_P4_EV: Setting LCD backlight: 25%
+I (447504) ESP32_P4_EV: Setting LCD backlight: 26%
+I (447904) ESP32_P4_EV: Setting LCD backlight: 25%
+I (448508) ESP32_P4_EV: Setting LCD backlight: 24%
+I (448710) ESP32_P4_EV: Setting LCD backlight: 25%
+I (449510) ESP32_P4_EV: Setting LCD backlight: 26%
+I (449864) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (449864) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #571 age=121ms err=0
+I (449868) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (450113) ESP32_P4_EV: Setting LCD backlight: 25%
+I (450523) ESP32_P4_EV: Setting LCD backlight: 24%
+I (451733) ESP32_P4_EV: Setting LCD backlight: 26%
+I (451936) ESP32_P4_EV: Setting LCD backlight: 25%
+I (452137) ESP32_P4_EV: Setting LCD backlight: 24%
+I (452338) ESP32_P4_EV: Setting LCD backlight: 25%
+I (452750) BACKLIGHT: датчик=878 (сглаж.)=899 яркость=25% hud=0
+I (452954) ESP32_P4_EV: Setting LCD backlight: 24%
+I (453555) ESP32_P4_EV: Setting LCD backlight: 26%
+I (454759) ESP32_P4_EV: Setting LCD backlight: 25%
+I (454899) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (454899) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #587 age=133ms err=0
+I (454907) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (455372) ESP32_P4_EV: Setting LCD backlight: 24%
+I (455580) ESP32_P4_EV: Setting LCD backlight: 25%
+I (455788) ESP32_P4_EV: Setting LCD backlight: 24%
+I (455993) ESP32_P4_EV: Setting LCD backlight: 23%
+I (456198) ESP32_P4_EV: Setting LCD backlight: 24%
+I (457409) ESP32_P4_EV: Setting LCD backlight: 25%
+I (458029) ESP32_P4_EV: Setting LCD backlight: 26%
+I (458233) ESP32_P4_EV: Setting LCD backlight: 25%
+I (458435) ESP32_P4_EV: Setting LCD backlight: 26%
+I (458637) ESP32_P4_EV: Setting LCD backlight: 25%
+I (459263) ESP32_P4_EV: Setting LCD backlight: 24%
+I (459909) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (459909) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #601 age=230ms err=0
+I (459913) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (460099) ESP32_P4_EV: Setting LCD backlight: 25%
+I (460509) ESP32_P4_EV: Setting LCD backlight: 24%
+I (460910) ESP32_P4_EV: Setting LCD backlight: 23%
+I (461312) ESP32_P4_EV: Setting LCD backlight: 24%
+I (461931) ESP32_P4_EV: Setting LCD backlight: 25%
+I (462136) ESP32_P4_EV: Setting LCD backlight: 26%
+I (462555) ESP32_P4_EV: Setting LCD backlight: 27%
+I (463174) ESP32_P4_EV: Setting LCD backlight: 26%
+I (464840) ESP32_P4_EV: Setting LCD backlight: 25%
+I (464925) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (464937) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #616 age=242ms err=0
+I (464938) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (465250) ESP32_P4_EV: Setting LCD backlight: 26%
+I (465669) ESP32_P4_EV: Setting LCD backlight: 25%
+I (466086) ESP32_P4_EV: Setting LCD backlight: 26%
+I (466286) ESP32_P4_EV: Setting LCD backlight: 25%
+I (466488) ESP32_P4_EV: Setting LCD backlight: 26%
+I (466690) ESP32_P4_EV: Setting LCD backlight: 25%
+I (466890) ESP32_P4_EV: Setting LCD backlight: 26%
+I (467695) ESP32_P4_EV: Setting LCD backlight: 25%
+I (468299) ESP32_P4_EV: Setting LCD backlight: 26%
+I (468502) ESP32_P4_EV: Setting LCD backlight: 25%
+I (468705) ESP32_P4_EV: Setting LCD backlight: 26%
+I (469106) ESP32_P4_EV: Setting LCD backlight: 27%
+I (469308) ESP32_P4_EV: Setting LCD backlight: 26%
+I (469717) ESP32_P4_EV: Setting LCD backlight: 25%
+I (469950) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (469950) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #632 age=236ms err=0
+I (469954) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (470120) ESP32_P4_EV: Setting LCD backlight: 24%
+I (470322) ESP32_P4_EV: Setting LCD backlight: 25%
+I (470940) ESP32_P4_EV: Setting LCD backlight: 26%
+I (471145) ESP32_P4_EV: Setting LCD backlight: 25%
+I (471755) ESP32_P4_EV: Setting LCD backlight: 24%
+I (472371) ESP32_P4_EV: Setting LCD backlight: 23%
+I (473184) ESP32_P4_EV: Setting LCD backlight: 24%
+I (473384) ESP32_P4_EV: Setting LCD backlight: 25%
+I (473997) ESP32_P4_EV: Setting LCD backlight: 24%
+I (474612) ESP32_P4_EV: Setting LCD backlight: 25%
+I (474961) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (474961) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #644 age=225ms err=0
+I (474965) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (475615) ESP32_P4_EV: Setting LCD backlight: 26%
+I (476018) ESP32_P4_EV: Setting LCD backlight: 25%
+I (476423) ESP32_P4_EV: Setting LCD backlight: 24%
+I (476632) ESP32_P4_EV: Setting LCD backlight: 25%
+I (477249) ESP32_P4_EV: Setting LCD backlight: 24%
+I (477460) ESP32_P4_EV: Setting LCD backlight: 25%
+I (477670) ESP32_P4_EV: Setting LCD backlight: 24%
+I (478697) ESP32_P4_EV: Setting LCD backlight: 23%
+I (478903) ESP32_P4_EV: Setting LCD backlight: 24%
+I (479115) ESP32_P4_EV: Setting LCD backlight: 25%
+I (479323) ESP32_P4_EV: Setting LCD backlight: 26%
+I (479534) ESP32_P4_EV: Setting LCD backlight: 25%
+I (479744) ESP32_P4_EV: Setting LCD backlight: 26%
+I (479971) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (479971) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #660 age=18ms err=0
+I (479984) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (480355) ESP32_P4_EV: Setting LCD backlight: 25%
+I (480564) ESP32_P4_EV: Setting LCD backlight: 26%
+I (480770) ESP32_P4_EV: Setting LCD backlight: 25%
+I (481176) ESP32_P4_EV: Setting LCD backlight: 24%
+I (481781) ESP32_P4_EV: Setting LCD backlight: 23%
+I (481981) ESP32_P4_EV: Setting LCD backlight: 24%
+I (482796) BACKLIGHT: датчик=887 (сглаж.)=890 яркость=24% hud=0
+I (483614) ESP32_P4_EV: Setting LCD backlight: 23%
+I (484033) ESP32_P4_EV: Setting LCD backlight: 24%
+I (484984) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (484984) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #674 age=10ms err=0
+I (484987) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (485058) ESP32_P4_EV: Setting LCD backlight: 25%
+I (485470) ESP32_P4_EV: Setting LCD backlight: 24%
+I (485679) ESP32_P4_EV: Setting LCD backlight: 25%
+I (485900) ESP32_P4_EV: Setting LCD backlight: 24%
+I (486311) ESP32_P4_EV: Setting LCD backlight: 25%
+I (486718) ESP32_P4_EV: Setting LCD backlight: 24%
+I (487125) ESP32_P4_EV: Setting LCD backlight: 25%
+I (487334) ESP32_P4_EV: Setting LCD backlight: 24%
+I (487539) ESP32_P4_EV: Setting LCD backlight: 25%
+I (488979) ESP32_P4_EV: Setting LCD backlight: 26%
+I (490019) ESP32_P4_EV: Setting LCD backlight: 27%
+I (490008) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (490021) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #686 age=539ms err=0
+I (490027) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (490836) ESP32_P4_EV: Setting LCD backlight: 28%
+I (491661) ESP32_P4_EV: Setting LCD backlight: 27%
+I (491867) ESP32_P4_EV: Setting LCD backlight: 26%
+I (492471) ESP32_P4_EV: Setting LCD backlight: 25%
+I (492673) ESP32_P4_EV: Setting LCD backlight: 26%
+I (493280) ESP32_P4_EV: Setting LCD backlight: 25%
+I (493484) ESP32_P4_EV: Setting LCD backlight: 24%
+I (493690) ESP32_P4_EV: Setting LCD backlight: 25%
+I (493900) ESP32_P4_EV: Setting LCD backlight: 26%
+I (494106) ESP32_P4_EV: Setting LCD backlight: 25%
+I (494712) ESP32_P4_EV: Setting LCD backlight: 24%
+I (494912) ESP32_P4_EV: Setting LCD backlight: 26%
+I (495033) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (495033) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #700 age=25ms err=0
+I (495036) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (495112) ESP32_P4_EV: Setting LCD backlight: 25%
+I (495512) ESP32_P4_EV: Setting LCD backlight: 24%
+I (495712) ESP32_P4_EV: Setting LCD backlight: 25%
+I (496517) ESP32_P4_EV: Setting LCD backlight: 24%
+I (497124) ESP32_P4_EV: Setting LCD backlight: 25%
+I (497530) ESP32_P4_EV: Setting LCD backlight: 24%
+I (497743) ESP32_P4_EV: Setting LCD backlight: 25%
+I (500060) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (500070) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #715 age=868ms err=0
+I (500073) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (500979) ESP32_P4_EV: Setting LCD backlight: 26%
+I (501190) ESP32_P4_EV: Setting LCD backlight: 25%
+I (501803) ESP32_P4_EV: Setting LCD backlight: 24%
+I (502013) ESP32_P4_EV: Setting LCD backlight: 25%
+I (502218) ESP32_P4_EV: Setting LCD backlight: 24%
+I (502627) ESP32_P4_EV: Setting LCD backlight: 26%
+I (503037) ESP32_P4_EV: Setting LCD backlight: 25%
+I (503244) ESP32_P4_EV: Setting LCD backlight: 26%
+I (503873) ESP32_P4_EV: Setting LCD backlight: 25%
+I (504284) ESP32_P4_EV: Setting LCD backlight: 24%
+I (504489) ESP32_P4_EV: Setting LCD backlight: 25%
+I (504690) ESP32_P4_EV: Setting LCD backlight: 24%
+I (504891) ESP32_P4_EV: Setting LCD backlight: 25%
+I (505092) ESP32_P4_EV: Setting LCD backlight: 24%
+I (505082) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (505097) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #732 age=158ms err=0
+I (505103) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (506306) ESP32_P4_EV: Setting LCD backlight: 25%
+I (507110) ESP32_P4_EV: Setting LCD backlight: 26%
+I (507718) ESP32_P4_EV: Setting LCD backlight: 27%
+I (507918) ESP32_P4_EV: Setting LCD backlight: 26%
+I (508320) ESP32_P4_EV: Setting LCD backlight: 27%
+I (508523) ESP32_P4_EV: Setting LCD backlight: 26%
+I (509538) ESP32_P4_EV: Setting LCD backlight: 25%
+I (510123) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (510142) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #749 age=181ms err=0
+I (510149) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (510556) ESP32_P4_EV: Setting LCD backlight: 26%
+I (511365) ESP32_P4_EV: Setting LCD backlight: 25%
+I (511565) ESP32_P4_EV: Setting LCD backlight: 26%
+I (511765) ESP32_P4_EV: Setting LCD backlight: 25%
+I (512166) ESP32_P4_EV: Setting LCD backlight: 24%
+I (512981) BACKLIGHT: датчик=893 (сглаж.)=892 яркость=24% hud=0
+I (514188) ESP32_P4_EV: Setting LCD backlight: 23%
+I (514390) ESP32_P4_EV: Setting LCD backlight: 24%
+I (514594) ESP32_P4_EV: Setting LCD backlight: 25%
+I (514797) ESP32_P4_EV: Setting LCD backlight: 24%
+I (515000) ESP32_P4_EV: Setting LCD backlight: 25%
+I (515152) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (515152) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #764 age=175ms err=0
+I (515157) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (515200) ESP32_P4_EV: Setting LCD backlight: 26%
+I (516228) ESP32_P4_EV: Setting LCD backlight: 25%
+I (516649) ESP32_P4_EV: Setting LCD backlight: 26%
+I (516849) ESP32_P4_EV: Setting LCD backlight: 25%
+I (517049) ESP32_P4_EV: Setting LCD backlight: 26%
+I (517249) ESP32_P4_EV: Setting LCD backlight: 25%
+I (517654) ESP32_P4_EV: Setting LCD backlight: 26%
+I (518054) ESP32_P4_EV: Setting LCD backlight: 25%
+I (518454) ESP32_P4_EV: Setting LCD backlight: 26%
+I (518857) ESP32_P4_EV: Setting LCD backlight: 25%
+I (519474) ESP32_P4_EV: Setting LCD backlight: 24%
+I (519894) ESP32_P4_EV: Setting LCD backlight: 25%
+I (520199) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (520209) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #782 age=12ms err=0
+I (520212) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (520920) ESP32_P4_EV: Setting LCD backlight: 24%
+I (521334) ESP32_P4_EV: Setting LCD backlight: 23%
+I (521538) ESP32_P4_EV: Setting LCD backlight: 25%
+I (521742) ESP32_P4_EV: Setting LCD backlight: 26%
+I (521942) ESP32_P4_EV: Setting LCD backlight: 25%
+I (523155) ESP32_P4_EV: Setting LCD backlight: 24%
+I (523767) ESP32_P4_EV: Setting LCD backlight: 25%
+I (523973) ESP32_P4_EV: Setting LCD backlight: 26%
+I (524392) ESP32_P4_EV: Setting LCD backlight: 25%
+I (524801) ESP32_P4_EV: Setting LCD backlight: 24%
+I (525219) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (525219) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #798 age=198ms err=0
+I (525226) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (525415) ESP32_P4_EV: Setting LCD backlight: 25%
+I (526261) ESP32_P4_EV: Setting LCD backlight: 24%
+I (527270) ESP32_P4_EV: Setting LCD backlight: 23%
+I (528719) ESP32_P4_EV: Setting LCD backlight: 24%
+I (529119) ESP32_P4_EV: Setting LCD backlight: 23%
+I (529319) ESP32_P4_EV: Setting LCD backlight: 24%
+I (529519) ESP32_P4_EV: Setting LCD backlight: 23%
+I (529920) ESP32_P4_EV: Setting LCD backlight: 24%
+I (530121) ESP32_P4_EV: Setting LCD backlight: 25%
+I (530230) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (530230) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #815 age=303ms err=0
+I (530234) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (530323) ESP32_P4_EV: Setting LCD backlight: 26%
+I (530523) ESP32_P4_EV: Setting LCD backlight: 25%
+I (531127) ESP32_P4_EV: Setting LCD backlight: 26%
+I (532162) ESP32_P4_EV: Setting LCD backlight: 25%
+I (532767) ESP32_P4_EV: Setting LCD backlight: 26%
+I (532978) ESP32_P4_EV: Setting LCD backlight: 25%
+I (533785) ESP32_P4_EV: Setting LCD backlight: 26%
+I (534792) ESP32_P4_EV: Setting LCD backlight: 27%
+I (534993) ESP32_P4_EV: Setting LCD backlight: 26%
+I (535194) ESP32_P4_EV: Setting LCD backlight: 25%
+I (535240) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (535240) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #830 age=300ms err=0
+I (535243) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (535617) ESP32_P4_EV: Setting LCD backlight: 26%
+I (536023) ESP32_P4_EV: Setting LCD backlight: 27%
+I (537025) ESP32_P4_EV: Setting LCD backlight: 26%
+I (537846) ESP32_P4_EV: Setting LCD backlight: 25%
+I (539080) ESP32_P4_EV: Setting LCD backlight: 24%
+I (539285) ESP32_P4_EV: Setting LCD backlight: 25%
+I (539488) ESP32_P4_EV: Setting LCD backlight: 26%
+I (539908) ESP32_P4_EV: Setting LCD backlight: 25%
+I (540118) ESP32_P4_EV: Setting LCD backlight: 26%
+I (540252) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (540252) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #846 age=284ms err=0
+I (540256) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (540528) ESP32_P4_EV: Setting LCD backlight: 25%
+I (540935) ESP32_P4_EV: Setting LCD backlight: 24%
+I (541136) ESP32_P4_EV: Setting LCD backlight: 25%
+I (541537) ESP32_P4_EV: Setting LCD backlight: 26%
+I (541737) ESP32_P4_EV: Setting LCD backlight: 25%
+I (543159) BACKLIGHT: датчик=887 (сглаж.)=900 яркость=25% hud=0
+I (543359) ESP32_P4_EV: Setting LCD backlight: 24%
+I (543559) ESP32_P4_EV: Setting LCD backlight: 25%
+I (543759) ESP32_P4_EV: Setting LCD backlight: 26%
+I (543959) ESP32_P4_EV: Setting LCD backlight: 25%
+I (544163) ESP32_P4_EV: Setting LCD backlight: 26%
+I (544980) ESP32_P4_EV: Setting LCD backlight: 25%
+I (545182) ESP32_P4_EV: Setting LCD backlight: 26%
+I (545274) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (545287) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #864 age=106ms err=0
+I (545287) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (545813) ESP32_P4_EV: Setting LCD backlight: 25%
+I (546018) ESP32_P4_EV: Setting LCD backlight: 26%
+I (547220) ESP32_P4_EV: Setting LCD backlight: 27%
+I (547422) ESP32_P4_EV: Setting LCD backlight: 26%
+I (548022) ESP32_P4_EV: Setting LCD backlight: 25%
+I (549241) ESP32_P4_EV: Setting LCD backlight: 26%
+I (549643) ESP32_P4_EV: Setting LCD backlight: 25%
+I (549844) ESP32_P4_EV: Setting LCD backlight: 26%
+I (550045) ESP32_P4_EV: Setting LCD backlight: 25%
+I (550249) ESP32_P4_EV: Setting LCD backlight: 26%
+I (550320) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (550332) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #877 age=127ms err=0
+I (550333) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (550849) ESP32_P4_EV: Setting LCD backlight: 25%
+I (551249) ESP32_P4_EV: Setting LCD backlight: 26%
+I (551454) ESP32_P4_EV: Setting LCD backlight: 25%
+I (551861) ESP32_P4_EV: Setting LCD backlight: 24%
+I (552065) ESP32_P4_EV: Setting LCD backlight: 26%
+I (552884) ESP32_P4_EV: Setting LCD backlight: 27%
+I (553892) ESP32_P4_EV: Setting LCD backlight: 26%
+I (554096) ESP32_P4_EV: Setting LCD backlight: 25%
+I (554302) ESP32_P4_EV: Setting LCD backlight: 26%
+I (554704) ESP32_P4_EV: Setting LCD backlight: 25%
+I (555342) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (555342) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #891 age=126ms err=0
+I (555346) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (555731) ESP32_P4_EV: Setting LCD backlight: 26%
+I (556542) ESP32_P4_EV: Setting LCD backlight: 25%
+I (556745) ESP32_P4_EV: Setting LCD backlight: 26%
+I (556947) ESP32_P4_EV: Setting LCD backlight: 25%
+I (557156) ESP32_P4_EV: Setting LCD backlight: 26%
+I (557360) ESP32_P4_EV: Setting LCD backlight: 25%
+I (557976) ESP32_P4_EV: Setting LCD backlight: 26%
+I (558180) ESP32_P4_EV: Setting LCD backlight: 25%
+I (558385) ESP32_P4_EV: Setting LCD backlight: 26%
+I (558588) ESP32_P4_EV: Setting LCD backlight: 27%
+I (558794) ESP32_P4_EV: Setting LCD backlight: 26%
+I (558999) ESP32_P4_EV: Setting LCD backlight: 25%
+I (559409) ESP32_P4_EV: Setting LCD backlight: 26%
+I (560229) ESP32_P4_EV: Setting LCD backlight: 25%
+I (560356) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (560356) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #905 age=430ms err=0
+I (560360) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (560444) ESP32_P4_EV: Setting LCD backlight: 26%
+I (560645) ESP32_P4_EV: Setting LCD backlight: 25%
+I (561857) ESP32_P4_EV: Setting LCD backlight: 26%
+I (562483) ESP32_P4_EV: Setting LCD backlight: 25%
+I (562683) ESP32_P4_EV: Setting LCD backlight: 24%
+I (563293) ESP32_P4_EV: Setting LCD backlight: 23%
+I (563910) ESP32_P4_EV: Setting LCD backlight: 22%
+I (564120) ESP32_P4_EV: Setting LCD backlight: 23%
+I (564538) ESP32_P4_EV: Setting LCD backlight: 24%
+I (564739) ESP32_P4_EV: Setting LCD backlight: 25%
+I (564946) ESP32_P4_EV: Setting LCD backlight: 24%
+I (565148) ESP32_P4_EV: Setting LCD backlight: 23%
+I (565366) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (565366) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #922 age=109ms err=0
+I (565370) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (565975) ESP32_P4_EV: Setting LCD backlight: 24%
+I (566390) ESP32_P4_EV: Setting LCD backlight: 23%
+I (566593) ESP32_P4_EV: Setting LCD backlight: 25%
+I (566802) ESP32_P4_EV: Setting LCD backlight: 24%
+I (567218) ESP32_P4_EV: Setting LCD backlight: 23%
+I (567422) ESP32_P4_EV: Setting LCD backlight: 24%
+I (567623) ESP32_P4_EV: Setting LCD backlight: 25%
+I (569245) ESP32_P4_EV: Setting LCD backlight: 26%
+I (569447) ESP32_P4_EV: Setting LCD backlight: 25%
+I (569647) ESP32_P4_EV: Setting LCD backlight: 26%
+I (569847) ESP32_P4_EV: Setting LCD backlight: 25%
+I (570248) ESP32_P4_EV: Setting LCD backlight: 26%
+I (570376) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (570376) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #936 age=90ms err=0
+I (570379) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (570451) ESP32_P4_EV: Setting LCD backlight: 25%
+I (570651) ESP32_P4_EV: Setting LCD backlight: 24%
+I (571052) ESP32_P4_EV: Setting LCD backlight: 25%
+I (571252) ESP32_P4_EV: Setting LCD backlight: 26%
+I (571452) ESP32_P4_EV: Setting LCD backlight: 25%
+I (572057) ESP32_P4_EV: Setting LCD backlight: 26%
+I (572661) ESP32_P4_EV: Setting LCD backlight: 25%
+I (572862) ESP32_P4_EV: Setting LCD backlight: 24%
+I (573062) ESP32_P4_EV: Setting LCD backlight: 25%
+I (573268) ESP32_P4_EV: Setting LCD backlight: 26%
+I (573272) BACKLIGHT: датчик=940 (сглаж.)=911 яркость=26% hud=0
+I (574076) ESP32_P4_EV: Setting LCD backlight: 27%
+I (574485) ESP32_P4_EV: Setting LCD backlight: 26%
+I (574690) ESP32_P4_EV: Setting LCD backlight: 27%
+I (574894) ESP32_P4_EV: Setting LCD backlight: 26%
+I (575303) ESP32_P4_EV: Setting LCD backlight: 25%
+I (575402) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (575414) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #950 age=226ms err=0
+I (575415) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (575915) ESP32_P4_EV: Setting LCD backlight: 24%
+I (576125) ESP32_P4_EV: Setting LCD backlight: 25%
+I (576545) ESP32_P4_EV: Setting LCD backlight: 24%
+I (576758) ESP32_P4_EV: Setting LCD backlight: 25%
+I (576961) ESP32_P4_EV: Setting LCD backlight: 24%
+I (577572) ESP32_P4_EV: Setting LCD backlight: 25%
+I (578198) ESP32_P4_EV: Setting LCD backlight: 24%
+I (578409) ESP32_P4_EV: Setting LCD backlight: 25%
+I (579025) ESP32_P4_EV: Setting LCD backlight: 26%
+I (579225) ESP32_P4_EV: Setting LCD backlight: 25%
+I (579427) ESP32_P4_EV: Setting LCD backlight: 26%
+I (579848) ESP32_P4_EV: Setting LCD backlight: 27%
+I (580051) ESP32_P4_EV: Setting LCD backlight: 26%
+I (580253) ESP32_P4_EV: Setting LCD backlight: 27%
+I (580429) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (580442) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #961 age=236ms err=0
+I (580442) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (580453) ESP32_P4_EV: Setting LCD backlight: 26%
+I (580855) ESP32_P4_EV: Setting LCD backlight: 25%
+I (581060) ESP32_P4_EV: Setting LCD backlight: 26%
+I (581463) ESP32_P4_EV: Setting LCD backlight: 27%
+I (581665) ESP32_P4_EV: Setting LCD backlight: 26%
+I (581880) ESP32_P4_EV: Setting LCD backlight: 25%
+I (582892) ESP32_P4_EV: Setting LCD backlight: 26%
+I (583500) ESP32_P4_EV: Setting LCD backlight: 27%
+I (583704) ESP32_P4_EV: Setting LCD backlight: 26%
+I (584734) ESP32_P4_EV: Setting LCD backlight: 25%
+I (584934) ESP32_P4_EV: Setting LCD backlight: 24%
+I (585141) ESP32_P4_EV: Setting LCD backlight: 25%
+I (585451) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (585452) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #978 age=26ms err=0
+I (585455) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (585545) ESP32_P4_EV: Setting LCD backlight: 24%
+I (585748) ESP32_P4_EV: Setting LCD backlight: 25%
+I (586148) ESP32_P4_EV: Setting LCD backlight: 24%
+I (586348) ESP32_P4_EV: Setting LCD backlight: 25%
+I (586551) ESP32_P4_EV: Setting LCD backlight: 26%
+I (586751) ESP32_P4_EV: Setting LCD backlight: 25%
+I (587760) ESP32_P4_EV: Setting LCD backlight: 26%
+I (587966) ESP32_P4_EV: Setting LCD backlight: 25%
+I (588172) ESP32_P4_EV: Setting LCD backlight: 26%
+I (588374) ESP32_P4_EV: Setting LCD backlight: 25%
+I (588580) ESP32_P4_EV: Setting LCD backlight: 26%
+I (588991) ESP32_P4_EV: Setting LCD backlight: 25%
+I (589209) ESP32_P4_EV: Setting LCD backlight: 26%
+I (589409) ESP32_P4_EV: Setting LCD backlight: 25%
+I (589609) ESP32_P4_EV: Setting LCD backlight: 26%
+I (590461) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (590461) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #990 age=19ms err=0
+I (590467) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (591037) ESP32_P4_EV: Setting LCD backlight: 25%
+I (591447) ESP32_P4_EV: Setting LCD backlight: 24%
+I (591647) ESP32_P4_EV: Setting LCD backlight: 25%
+I (591848) ESP32_P4_EV: Setting LCD backlight: 26%
+I (592048) ESP32_P4_EV: Setting LCD backlight: 25%
+I (592253) ESP32_P4_EV: Setting LCD backlight: 24%
+I (592453) ESP32_P4_EV: Setting LCD backlight: 25%
+I (592856) ESP32_P4_EV: Setting LCD backlight: 24%
+I (593858) ESP32_P4_EV: Setting LCD backlight: 25%
+I (594667) ESP32_P4_EV: Setting LCD backlight: 26%
+I (594867) ESP32_P4_EV: Setting LCD backlight: 25%
+I (595275) ESP32_P4_EV: Setting LCD backlight: 26%
+I (595475) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (595479) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1004 age=19ms err=0
+I (595480) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (595880) ESP32_P4_EV: Setting LCD backlight: 25%
+I (596710) ESP32_P4_EV: Setting LCD backlight: 26%
+I (597727) ESP32_P4_EV: Setting LCD backlight: 25%
+I (598335) ESP32_P4_EV: Setting LCD backlight: 26%
+I (598755) ESP32_P4_EV: Setting LCD backlight: 25%
+I (599570) ESP32_P4_EV: Setting LCD backlight: 24%
+I (600401) ESP32_P4_EV: Setting LCD backlight: 25%
+I (600493) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (600497) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1020 age=222ms err=0
+I (600499) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (600808) ESP32_P4_EV: Setting LCD backlight: 24%
+I (601223) ESP32_P4_EV: Setting LCD backlight: 25%
+I (601383) HUD: усталость: 0.00 ч, некомфортно, точка: Ломоносов, 867 км
+I (601426) ESP32_P4_EV: Setting LCD backlight: 26%
+I (601627) ESP32_P4_EV: Setting LCD backlight: 25%
+I (601830) ESP32_P4_EV: Setting LCD backlight: 24%
+I (602030) ESP32_P4_EV: Setting LCD backlight: 25%
+I (602848) ESP32_P4_EV: Setting LCD backlight: 26%
+I (603048) ESP32_P4_EV: Setting LCD backlight: 25%
+I (603250) ESP32_P4_EV: Setting LCD backlight: 26%
+I (603450) ESP32_P4_EV: Setting LCD backlight: 25%
+I (603450) BACKLIGHT: датчик=899 (сглаж.)=906 яркость=25% hud=0
+I (604258) ESP32_P4_EV: Setting LCD backlight: 26%
+I (604886) ESP32_P4_EV: Setting LCD backlight: 25%
+I (605506) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (605506) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1033 age=6ms err=0
+I (605509) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (605889) ESP32_P4_EV: Setting LCD backlight: 26%
+I (606304) ESP32_P4_EV: Setting LCD backlight: 25%
+I (606509) ESP32_P4_EV: Setting LCD backlight: 26%
+I (606925) ESP32_P4_EV: Setting LCD backlight: 25%
+I (608157) ESP32_P4_EV: Setting LCD backlight: 24%
+I (609176) ESP32_P4_EV: Setting LCD backlight: 25%
+I (609381) ESP32_P4_EV: Setting LCD backlight: 24%
+I (609783) ESP32_P4_EV: Setting LCD backlight: 25%
+I (610183) ESP32_P4_EV: Setting LCD backlight: 24%
+I (610383) ESP32_P4_EV: Setting LCD backlight: 25%
+I (610516) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (610516) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1046 age=308ms err=0
+I (610520) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (610789) ESP32_P4_EV: Setting LCD backlight: 24%
+I (610990) ESP32_P4_EV: Setting LCD backlight: 25%
+I (611607) ESP32_P4_EV: Setting LCD backlight: 24%
+I (611812) ESP32_P4_EV: Setting LCD backlight: 25%
+I (612425) ESP32_P4_EV: Setting LCD backlight: 24%
+I (613037) ESP32_P4_EV: Setting LCD backlight: 25%
+I (613244) ESP32_P4_EV: Setting LCD backlight: 24%
+I (613447) ESP32_P4_EV: Setting LCD backlight: 23%
+I (613647) ESP32_P4_EV: Setting LCD backlight: 24%
+I (613847) ESP32_P4_EV: Setting LCD backlight: 25%
+I (614650) ESP32_P4_EV: Setting LCD backlight: 26%
+I (615256) ESP32_P4_EV: Setting LCD backlight: 25%
+I (615551) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (615561) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1062 age=122ms err=0
+I (615564) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (616059) ESP32_P4_EV: Setting LCD backlight: 24%
+I (616260) ESP32_P4_EV: Setting LCD backlight: 25%
+I (617281) ESP32_P4_EV: Setting LCD backlight: 26%
+I (617887) ESP32_P4_EV: Setting LCD backlight: 25%
+I (618095) ESP32_P4_EV: Setting LCD backlight: 26%
+I (618304) ESP32_P4_EV: Setting LCD backlight: 24%
+I (618514) ESP32_P4_EV: Setting LCD backlight: 25%
+I (618927) ESP32_P4_EV: Setting LCD backlight: 24%
+I (619333) ESP32_P4_EV: Setting LCD backlight: 25%
+I (620360) ESP32_P4_EV: Setting LCD backlight: 26%
+I (620572) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (620572) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1077 age=323ms err=0
+I (620576) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (620765) ESP32_P4_EV: Setting LCD backlight: 25%
+I (621374) ESP32_P4_EV: Setting LCD backlight: 24%
+I (622190) ESP32_P4_EV: Setting LCD backlight: 25%
+I (622610) ESP32_P4_EV: Setting LCD backlight: 26%
+I (622829) ESP32_P4_EV: Setting LCD backlight: 25%
+I (623444) ESP32_P4_EV: Setting LCD backlight: 24%
+I (624048) ESP32_P4_EV: Setting LCD backlight: 25%
+I (624248) ESP32_P4_EV: Setting LCD backlight: 24%
+I (624449) ESP32_P4_EV: Setting LCD backlight: 23%
+I (624654) ESP32_P4_EV: Setting LCD backlight: 25%
+I (625271) ESP32_P4_EV: Setting LCD backlight: 24%
+I (625472) ESP32_P4_EV: Setting LCD backlight: 25%
+I (625582) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (625583) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1090 age=615ms err=0
+I (625586) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (625675) ESP32_P4_EV: Setting LCD backlight: 24%
+I (626279) ESP32_P4_EV: Setting LCD backlight: 25%
+I (626490) ESP32_P4_EV: Setting LCD backlight: 24%
+I (626905) ESP32_P4_EV: Setting LCD backlight: 25%
+I (627514) ESP32_P4_EV: Setting LCD backlight: 26%
+I (628132) ESP32_P4_EV: Setting LCD backlight: 25%
+I (628337) ESP32_P4_EV: Setting LCD backlight: 26%
+I (628539) ESP32_P4_EV: Setting LCD backlight: 25%
+I (629154) ESP32_P4_EV: Setting LCD backlight: 24%
+I (629361) ESP32_P4_EV: Setting LCD backlight: 25%
+I (629971) ESP32_P4_EV: Setting LCD backlight: 26%
+I (630374) ESP32_P4_EV: Setting LCD backlight: 27%
+I (630574) ESP32_P4_EV: Setting LCD backlight: 26%
+I (630593) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (630593) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1104 age=416ms err=0
+I (630597) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (630774) ESP32_P4_EV: Setting LCD backlight: 27%
+I (630974) ESP32_P4_EV: Setting LCD backlight: 25%
+I (631174) ESP32_P4_EV: Setting LCD backlight: 26%
+I (631376) ESP32_P4_EV: Setting LCD backlight: 27%
+I (631786) ESP32_P4_EV: Setting LCD backlight: 26%
+I (632612) ESP32_P4_EV: Setting LCD backlight: 25%
+I (632819) ESP32_P4_EV: Setting LCD backlight: 26%
+I (633024) ESP32_P4_EV: Setting LCD backlight: 25%
+I (633227) ESP32_P4_EV: Setting LCD backlight: 26%
+I (633428) ESP32_P4_EV: Setting LCD backlight: 25%
+I (633638) BACKLIGHT: датчик=895 (сглаж.)=901 яркость=25% hud=0
+I (633841) ESP32_P4_EV: Setting LCD backlight: 26%
+I (634245) ESP32_P4_EV: Setting LCD backlight: 27%
+I (634848) ESP32_P4_EV: Setting LCD backlight: 26%
+I (635253) ESP32_P4_EV: Setting LCD backlight: 25%
+I (635603) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (635603) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1120 age=93ms err=0
+I (635607) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (635655) ESP32_P4_EV: Setting LCD backlight: 24%
+I (636264) ESP32_P4_EV: Setting LCD backlight: 25%
+I (636470) ESP32_P4_EV: Setting LCD backlight: 24%
+I (636888) ESP32_P4_EV: Setting LCD backlight: 25%
+I (637502) ESP32_P4_EV: Setting LCD backlight: 24%
+I (637705) ESP32_P4_EV: Setting LCD backlight: 25%
+I (638123) ESP32_P4_EV: Setting LCD backlight: 24%
+I (638543) ESP32_P4_EV: Setting LCD backlight: 25%
+I (639163) ESP32_P4_EV: Setting LCD backlight: 24%
+I (639366) ESP32_P4_EV: Setting LCD backlight: 25%
+I (639570) ESP32_P4_EV: Setting LCD backlight: 24%
+I (640640) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (640640) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1133 age=942ms err=0
+I (640644) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (641035) ESP32_P4_EV: Setting LCD backlight: 23%
+I (641236) ESP32_P4_EV: Setting LCD backlight: 24%
+I (642469) ESP32_P4_EV: Setting LCD backlight: 23%
+I (642671) ESP32_P4_EV: Setting LCD backlight: 25%
+I (642874) ESP32_P4_EV: Setting LCD backlight: 24%
+I (643276) ESP32_P4_EV: Setting LCD backlight: 23%
+I (643479) ESP32_P4_EV: Setting LCD backlight: 24%
+I (643887) ESP32_P4_EV: Setting LCD backlight: 23%
+I (644723) ESP32_P4_EV: Setting LCD backlight: 22%
+I (644933) ESP32_P4_EV: Setting LCD backlight: 23%
+I (645655) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (645655) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1152 age=223ms err=0
+I (645659) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (645751) ESP32_P4_EV: Setting LCD backlight: 24%
+I (646555) ESP32_P4_EV: Setting LCD backlight: 23%
+I (646962) ESP32_P4_EV: Setting LCD backlight: 24%
+I (647164) ESP32_P4_EV: Setting LCD backlight: 25%
+I (647570) ESP32_P4_EV: Setting LCD backlight: 26%
+I (647773) ESP32_P4_EV: Setting LCD backlight: 25%
+I (648377) ESP32_P4_EV: Setting LCD backlight: 24%
+I (648577) ESP32_P4_EV: Setting LCD backlight: 25%
+I (649184) ESP32_P4_EV: Setting LCD backlight: 26%
+I (649387) ESP32_P4_EV: Setting LCD backlight: 25%
+I (649587) ESP32_P4_EV: Setting LCD backlight: 26%
+I (649987) ESP32_P4_EV: Setting LCD backlight: 25%
+I (650188) ESP32_P4_EV: Setting LCD backlight: 26%
+I (650388) ESP32_P4_EV: Setting LCD backlight: 25%
+I (650588) ESP32_P4_EV: Setting LCD backlight: 26%
+I (650672) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (650682) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1166 age=428ms err=0
+I (650687) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (650791) ESP32_P4_EV: Setting LCD backlight: 25%
+I (650992) ESP32_P4_EV: Setting LCD backlight: 26%
+I (651192) ESP32_P4_EV: Setting LCD backlight: 25%
+I (651396) ESP32_P4_EV: Setting LCD backlight: 26%
+I (652204) ESP32_P4_EV: Setting LCD backlight: 25%
+I (652604) ESP32_P4_EV: Setting LCD backlight: 24%
+I (652804) ESP32_P4_EV: Setting LCD backlight: 25%
+I (653004) ESP32_P4_EV: Setting LCD backlight: 24%
+I (654017) ESP32_P4_EV: Setting LCD backlight: 25%
+I (654230) ESP32_P4_EV: Setting LCD backlight: 24%
+I (655060) ESP32_P4_EV: Setting LCD backlight: 25%
+I (655469) ESP32_P4_EV: Setting LCD backlight: 24%
+I (655694) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (655694) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1181 age=16ms err=0
+I (655698) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (655871) ESP32_P4_EV: Setting LCD backlight: 25%
+I (656475) ESP32_P4_EV: Setting LCD backlight: 26%
+I (656676) ESP32_P4_EV: Setting LCD backlight: 25%
+I (657484) ESP32_P4_EV: Setting LCD backlight: 26%
+I (657886) ESP32_P4_EV: Setting LCD backlight: 25%
+I (658918) ESP32_P4_EV: Setting LCD backlight: 26%
+I (659537) ESP32_P4_EV: Setting LCD backlight: 25%
+I (660350) ESP32_P4_EV: Setting LCD backlight: 24%
+I (660705) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (660705) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1193 age=9ms err=0
+I (660709) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (660768) ESP32_P4_EV: Setting LCD backlight: 23%
+I (660978) ESP32_P4_EV: Setting LCD backlight: 22%
+I (661182) ESP32_P4_EV: Setting LCD backlight: 23%
+I (662618) ESP32_P4_EV: Setting LCD backlight: 22%
+I (662830) ESP32_P4_EV: Setting LCD backlight: 23%
+I (663038) ESP32_P4_EV: Setting LCD backlight: 24%
+I (663644) ESP32_P4_EV: Setting LCD backlight: 25%
+I (663646) BACKLIGHT: датчик=926 (сглаж.)=900 яркость=25% hud=0
+I (664251) ESP32_P4_EV: Setting LCD backlight: 26%
+I (664658) ESP32_P4_EV: Setting LCD backlight: 25%
+I (665488) ESP32_P4_EV: Setting LCD backlight: 24%
+I (665688) ESP32_P4_EV: Setting LCD backlight: 25%
+I (665715) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (665715) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1208 age=6ms err=0
+I (665718) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (666308) ESP32_P4_EV: Setting LCD backlight: 26%
+I (666729) ESP32_P4_EV: Setting LCD backlight: 25%
+I (666935) ESP32_P4_EV: Setting LCD backlight: 26%
+I (667543) ESP32_P4_EV: Setting LCD backlight: 27%
+I (667747) ESP32_P4_EV: Setting LCD backlight: 26%
+I (668148) ESP32_P4_EV: Setting LCD backlight: 27%
+I (668753) ESP32_P4_EV: Setting LCD backlight: 26%
+I (669557) ESP32_P4_EV: Setting LCD backlight: 25%
+I (669758) ESP32_P4_EV: Setting LCD backlight: 26%
+I (669959) ESP32_P4_EV: Setting LCD backlight: 25%
+I (670369) ESP32_P4_EV: Setting LCD backlight: 26%
+I (670574) ESP32_P4_EV: Setting LCD backlight: 25%
+I (670727) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (670727) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1221 age=190ms err=0
+I (670731) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (670779) ESP32_P4_EV: Setting LCD backlight: 24%
+I (670990) ESP32_P4_EV: Setting LCD backlight: 25%
+I (671604) ESP32_P4_EV: Setting LCD backlight: 24%
+I (672010) ESP32_P4_EV: Setting LCD backlight: 25%
+I (672413) ESP32_P4_EV: Setting LCD backlight: 24%
+I (672619) ESP32_P4_EV: Setting LCD backlight: 25%
+I (672824) ESP32_P4_EV: Setting LCD backlight: 24%
+I (673030) ESP32_P4_EV: Setting LCD backlight: 25%
+I (673653) ESP32_P4_EV: Setting LCD backlight: 24%
+I (674463) ESP32_P4_EV: Setting LCD backlight: 23%
+I (675067) ESP32_P4_EV: Setting LCD backlight: 22%
+I (675741) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (675770) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1238 age=24ms err=0
+I (675783) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (676282) ESP32_P4_EV: Setting LCD backlight: 23%
+I (677085) ESP32_P4_EV: Setting LCD backlight: 24%
+I (677285) ESP32_P4_EV: Setting LCD backlight: 23%
+I (677686) ESP32_P4_EV: Setting LCD backlight: 22%
+I (677886) ESP32_P4_EV: Setting LCD backlight: 24%
+I (678492) ESP32_P4_EV: Setting LCD backlight: 23%
+I (678908) ESP32_P4_EV: Setting LCD backlight: 24%
+I (679733) ESP32_P4_EV: Setting LCD backlight: 23%
+I (680140) ESP32_P4_EV: Setting LCD backlight: 24%
+I (680348) ESP32_P4_EV: Setting LCD backlight: 23%
+I (680560) ESP32_P4_EV: Setting LCD backlight: 25%
+I (680769) ESP32_P4_EV: Setting LCD backlight: 24%
+I (680785) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (680785) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1252 age=22ms err=0
+I (680788) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (681181) ESP32_P4_EV: Setting LCD backlight: 23%
+I (681589) ESP32_P4_EV: Setting LCD backlight: 24%
+I (682195) ESP32_P4_EV: Setting LCD backlight: 23%
+I (682403) ESP32_P4_EV: Setting LCD backlight: 24%
+I (682823) ESP32_P4_EV: Setting LCD backlight: 25%
+I (683035) ESP32_P4_EV: Setting LCD backlight: 24%
+I (683652) ESP32_P4_EV: Setting LCD backlight: 23%
+I (684062) ESP32_P4_EV: Setting LCD backlight: 24%
+I (685281) ESP32_P4_EV: Setting LCD backlight: 25%
+I (685487) ESP32_P4_EV: Setting LCD backlight: 24%
+I (685795) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (685795) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1266 age=323ms err=0
+I (685799) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (686291) ESP32_P4_EV: Setting LCD backlight: 25%
+I (686492) ESP32_P4_EV: Setting LCD backlight: 23%
+I (686699) ESP32_P4_EV: Setting LCD backlight: 24%
+I (686905) ESP32_P4_EV: Setting LCD backlight: 25%
+I (688133) ESP32_P4_EV: Setting LCD backlight: 23%
+I (688533) ESP32_P4_EV: Setting LCD backlight: 24%
+I (688733) ESP32_P4_EV: Setting LCD backlight: 25%
+I (689333) ESP32_P4_EV: Setting LCD backlight: 24%
+I (689947) ESP32_P4_EV: Setting LCD backlight: 23%
+I (690357) ESP32_P4_EV: Setting LCD backlight: 24%
+I (690805) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (690806) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1279 age=110ms err=0
+I (690809) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (690974) ESP32_P4_EV: Setting LCD backlight: 25%
+I (691186) ESP32_P4_EV: Setting LCD backlight: 24%
+I (691388) ESP32_P4_EV: Setting LCD backlight: 25%
+I (693034) ESP32_P4_EV: Setting LCD backlight: 24%
+I (693648) ESP32_P4_EV: Setting LCD backlight: 25%
+I (693652) BACKLIGHT: датчик=926 (сглаж.)=903 яркость=25% hud=0
+I (694261) ESP32_P4_EV: Setting LCD backlight: 24%
+I (695463) ESP32_P4_EV: Setting LCD backlight: 23%
+I (695664) ESP32_P4_EV: Setting LCD backlight: 24%
+I (695816) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (695816) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1290 age=612ms err=0
+I (695821) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (695865) ESP32_P4_EV: Setting LCD backlight: 25%
+I (696065) ESP32_P4_EV: Setting LCD backlight: 24%
+I (696465) ESP32_P4_EV: Setting LCD backlight: 23%
+I (696665) ESP32_P4_EV: Setting LCD backlight: 24%
+I (697066) ESP32_P4_EV: Setting LCD backlight: 25%
+I (697471) ESP32_P4_EV: Setting LCD backlight: 24%
+I (697672) ESP32_P4_EV: Setting LCD backlight: 25%
+I (697872) ESP32_P4_EV: Setting LCD backlight: 24%
+I (698075) ESP32_P4_EV: Setting LCD backlight: 25%
+I (698682) ESP32_P4_EV: Setting LCD backlight: 24%
+I (699098) ESP32_P4_EV: Setting LCD backlight: 25%
+I (699303) ESP32_P4_EV: Setting LCD backlight: 24%
+I (699509) ESP32_P4_EV: Setting LCD backlight: 25%
+I (699919) ESP32_P4_EV: Setting LCD backlight: 24%
+I (700323) ESP32_P4_EV: Setting LCD backlight: 23%
+I (700523) ESP32_P4_EV: Setting LCD backlight: 24%
+I (700858) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (700858) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1306 age=126ms err=0
+I (700865) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (701142) ESP32_P4_EV: Setting LCD backlight: 23%
+I (701346) ESP32_P4_EV: Setting LCD backlight: 24%
+I (701558) ESP32_P4_EV: Setting LCD backlight: 25%
+I (702158) ESP32_P4_EV: Setting LCD backlight: 24%
+I (702559) ESP32_P4_EV: Setting LCD backlight: 25%
+I (702763) ESP32_P4_EV: Setting LCD backlight: 26%
+I (702973) ESP32_P4_EV: Setting LCD backlight: 25%
+I (703183) ESP32_P4_EV: Setting LCD backlight: 23%
+I (703390) ESP32_P4_EV: Setting LCD backlight: 24%
+I (703591) ESP32_P4_EV: Setting LCD backlight: 23%
+I (704005) ESP32_P4_EV: Setting LCD backlight: 24%
+I (704209) ESP32_P4_EV: Setting LCD backlight: 25%
+I (704825) ESP32_P4_EV: Setting LCD backlight: 24%
+I (705035) ESP32_P4_EV: Setting LCD backlight: 25%
+I (705243) ESP32_P4_EV: Setting LCD backlight: 24%
+I (705853) ESP32_P4_EV: Setting LCD backlight: 25%
+I (705868) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (705868) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1321 age=117ms err=0
+I (705872) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (706256) ESP32_P4_EV: Setting LCD backlight: 24%
+I (706460) ESP32_P4_EV: Setting LCD backlight: 25%
+I (706662) ESP32_P4_EV: Setting LCD backlight: 24%
+I (707484) ESP32_P4_EV: Setting LCD backlight: 23%
+I (707886) ESP32_P4_EV: Setting LCD backlight: 22%
+I (708090) ESP32_P4_EV: Setting LCD backlight: 23%
+I (708293) ESP32_P4_EV: Setting LCD backlight: 24%
+I (708693) ESP32_P4_EV: Setting LCD backlight: 25%
+I (709703) ESP32_P4_EV: Setting LCD backlight: 24%
+I (710115) ESP32_P4_EV: Setting LCD backlight: 23%
+I (710878) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (710878) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1335 age=108ms err=0
+I (710919) ESP32_P4_EV: Setting LCD backlight: 25%
+I (710916) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (711733) ESP32_P4_EV: Setting LCD backlight: 24%
+I (712142) ESP32_P4_EV: Setting LCD backlight: 23%
+I (712543) ESP32_P4_EV: Setting LCD backlight: 24%
+I (712746) ESP32_P4_EV: Setting LCD backlight: 25%
+I (713561) ESP32_P4_EV: Setting LCD backlight: 26%
+I (713762) ESP32_P4_EV: Setting LCD backlight: 25%
+I (713964) ESP32_P4_EV: Setting LCD backlight: 26%
+I (714364) ESP32_P4_EV: Setting LCD backlight: 25%
+I (714764) ESP32_P4_EV: Setting LCD backlight: 26%
+I (714964) ESP32_P4_EV: Setting LCD backlight: 25%
+I (715365) ESP32_P4_EV: Setting LCD backlight: 26%
+I (715565) ESP32_P4_EV: Setting LCD backlight: 25%
+I (715920) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (715920) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1347 age=240ms err=0
+I (715924) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (716380) ESP32_P4_EV: Setting LCD backlight: 24%
+I (716583) ESP32_P4_EV: Setting LCD backlight: 25%
+I (716785) ESP32_P4_EV: Setting LCD backlight: 24%
+I (716994) ESP32_P4_EV: Setting LCD backlight: 23%
+I (717203) ESP32_P4_EV: Setting LCD backlight: 25%
+I (717613) ESP32_P4_EV: Setting LCD backlight: 24%
+I (718016) ESP32_P4_EV: Setting LCD backlight: 23%
+I (718418) ESP32_P4_EV: Setting LCD backlight: 24%
+I (719033) ESP32_P4_EV: Setting LCD backlight: 25%
+I (719650) ESP32_P4_EV: Setting LCD backlight: 24%
+I (720462) ESP32_P4_EV: Setting LCD backlight: 23%
+I (720930) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (720930) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1363 age=227ms err=0
+I (720937) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (721079) ESP32_P4_EV: Setting LCD backlight: 24%
+I (721488) ESP32_P4_EV: Setting LCD backlight: 23%
+I (721895) ESP32_P4_EV: Setting LCD backlight: 24%
+I (722723) ESP32_P4_EV: Setting LCD backlight: 25%
+I (723356) ESP32_P4_EV: Setting LCD backlight: 26%
+I (723556) ESP32_P4_EV: Setting LCD backlight: 25%
+I (723759) ESP32_P4_EV: Setting LCD backlight: 26%
+I (723759) BACKLIGHT: датчик=934 (сглаж.)=910 яркость=26% hud=0
+I (723960) ESP32_P4_EV: Setting LCD backlight: 25%
+I (724165) ESP32_P4_EV: Setting LCD backlight: 24%
+I (724374) ESP32_P4_EV: Setting LCD backlight: 25%
+I (724585) ESP32_P4_EV: Setting LCD backlight: 24%
+I (724795) ESP32_P4_EV: Setting LCD backlight: 25%
+I (725003) ESP32_P4_EV: Setting LCD backlight: 24%
+I (725218) ESP32_P4_EV: Setting LCD backlight: 25%
+I (725422) ESP32_P4_EV: Setting LCD backlight: 26%
+I (725625) ESP32_P4_EV: Setting LCD backlight: 25%
+I (725973) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (725973) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1380 age=457ms err=0
+I (725977) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (726240) ESP32_P4_EV: Setting LCD backlight: 26%
+I (726853) ESP32_P4_EV: Setting LCD backlight: 25%
+I (727672) ESP32_P4_EV: Setting LCD backlight: 26%
+I (727883) ESP32_P4_EV: Setting LCD backlight: 25%
+I (728285) ESP32_P4_EV: Setting LCD backlight: 26%
+I (728486) ESP32_P4_EV: Setting LCD backlight: 25%
+I (728690) ESP32_P4_EV: Setting LCD backlight: 26%
+I (729095) ESP32_P4_EV: Setting LCD backlight: 25%
+I (729711) ESP32_P4_EV: Setting LCD backlight: 24%
+I (730116) ESP32_P4_EV: Setting LCD backlight: 25%
+I (730320) ESP32_P4_EV: Setting LCD backlight: 24%
+I (730729) ESP32_P4_EV: Setting LCD backlight: 25%
+I (730983) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (730983) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1394 age=44ms err=0
+I (730987) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (731349) ESP32_P4_EV: Setting LCD backlight: 26%
+I (731752) ESP32_P4_EV: Setting LCD backlight: 25%
+I (731954) ESP32_P4_EV: Setting LCD backlight: 24%
+I (732159) ESP32_P4_EV: Setting LCD backlight: 25%
+I (732787) ESP32_P4_EV: Setting LCD backlight: 24%
+I (732989) ESP32_P4_EV: Setting LCD backlight: 25%
+I (734220) ESP32_P4_EV: Setting LCD backlight: 24%
+I (734625) ESP32_P4_EV: Setting LCD backlight: 25%
+I (735026) ESP32_P4_EV: Setting LCD backlight: 26%
+I (735227) ESP32_P4_EV: Setting LCD backlight: 25%
+I (735433) ESP32_P4_EV: Setting LCD backlight: 26%
+I (735634) ESP32_P4_EV: Setting LCD backlight: 25%
+I (735840) ESP32_P4_EV: Setting LCD backlight: 26%
+I (735998) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (736036) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1402 age=282ms err=0
+I (736036) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (736042) ESP32_P4_EV: Setting LCD backlight: 25%
+I (736445) ESP32_P4_EV: Setting LCD backlight: 24%
+I (736645) ESP32_P4_EV: Setting LCD backlight: 25%
+I (737445) ESP32_P4_EV: Setting LCD backlight: 26%
+I (737651) ESP32_P4_EV: Setting LCD backlight: 25%
+I (738061) ESP32_P4_EV: Setting LCD backlight: 24%
+I (738267) ESP32_P4_EV: Setting LCD backlight: 25%
+I (738474) ESP32_P4_EV: Setting LCD backlight: 24%
+I (738887) ESP32_P4_EV: Setting LCD backlight: 23%
+I (739089) ESP32_P4_EV: Setting LCD backlight: 24%
+I (739293) ESP32_P4_EV: Setting LCD backlight: 25%
+I (739703) ESP32_P4_EV: Setting LCD backlight: 26%
+I (740115) ESP32_P4_EV: Setting LCD backlight: 25%
+I (741043) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (741047) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1415 age=583ms err=0
+I (741049) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (741558) ESP32_P4_EV: Setting LCD backlight: 24%
+I (741762) ESP32_P4_EV: Setting LCD backlight: 25%
+I (741965) ESP32_P4_EV: Setting LCD backlight: 26%
+I (742376) ESP32_P4_EV: Setting LCD backlight: 25%
+I (742785) ESP32_P4_EV: Setting LCD backlight: 26%
+I (743416) ESP32_P4_EV: Setting LCD backlight: 27%
+I (743616) ESP32_P4_EV: Setting LCD backlight: 26%
+I (744026) ESP32_P4_EV: Setting LCD backlight: 27%
+I (744228) ESP32_P4_EV: Setting LCD backlight: 26%
+I (744432) ESP32_P4_EV: Setting LCD backlight: 25%
+I (744849) ESP32_P4_EV: Setting LCD backlight: 24%
+I (745268) ESP32_P4_EV: Setting LCD backlight: 25%
+I (745476) ESP32_P4_EV: Setting LCD backlight: 24%
+I (746056) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (746056) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1428 age=52ms err=0
+I (746060) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (748343) ESP32_P4_EV: Setting LCD backlight: 25%
+I (748750) ESP32_P4_EV: Setting LCD backlight: 24%
+I (749575) ESP32_P4_EV: Setting LCD backlight: 23%
+I (750187) ESP32_P4_EV: Setting LCD backlight: 24%
+I (750592) ESP32_P4_EV: Setting LCD backlight: 23%
+I (750799) ESP32_P4_EV: Setting LCD backlight: 24%
+I (751005) ESP32_P4_EV: Setting LCD backlight: 23%
+I (751100) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (751109) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1442 age=89ms err=0
+I (751113) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (751421) ESP32_P4_EV: Setting LCD backlight: 24%
+I (751621) ESP32_P4_EV: Setting LCD backlight: 25%
+I (751823) ESP32_P4_EV: Setting LCD backlight: 24%
+I (752433) ESP32_P4_EV: Setting LCD backlight: 25%
+I (752834) ESP32_P4_EV: Setting LCD backlight: 26%
+I (753035) ESP32_P4_EV: Setting LCD backlight: 25%
+I (753635) ESP32_P4_EV: Setting LCD backlight: 26%
+I (753837) BACKLIGHT: датчик=889 (сглаж.)=908 яркость=26% hud=0
+I (754047) ESP32_P4_EV: Setting LCD backlight: 25%
+I (754850) ESP32_P4_EV: Setting LCD backlight: 24%
+I (755455) ESP32_P4_EV: Setting LCD backlight: 25%
+I (756060) ESP32_P4_EV: Setting LCD backlight: 24%
+I (756149) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (756159) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1456 age=439ms err=0
+I (756164) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (756468) ESP32_P4_EV: Setting LCD backlight: 23%
+I (756668) ESP32_P4_EV: Setting LCD backlight: 24%
+I (757068) ESP32_P4_EV: Setting LCD backlight: 25%
+I (757474) ESP32_P4_EV: Setting LCD backlight: 24%
+I (757876) ESP32_P4_EV: Setting LCD backlight: 23%
+I (758282) ESP32_P4_EV: Setting LCD backlight: 24%
+I (759541) ESP32_P4_EV: Setting LCD backlight: 25%
+I (759741) ESP32_P4_EV: Setting LCD backlight: 24%
+I (759944) ESP32_P4_EV: Setting LCD backlight: 25%
+I (760145) ESP32_P4_EV: Setting LCD backlight: 24%
+I (760351) ESP32_P4_EV: Setting LCD backlight: 25%
+I (760758) ESP32_P4_EV: Setting LCD backlight: 24%
+I (761168) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (761168) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1466 age=429ms err=0
+I (761172) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (761563) ESP32_P4_EV: Setting LCD backlight: 25%
+I (761770) ESP32_P4_EV: Setting LCD backlight: 26%
+I (761970) ESP32_P4_EV: Setting LCD backlight: 25%
+I (762171) ESP32_P4_EV: Setting LCD backlight: 24%
+I (763398) ESP32_P4_EV: Setting LCD backlight: 25%
+I (763811) ESP32_P4_EV: Setting LCD backlight: 26%
+I (764013) ESP32_P4_EV: Setting LCD backlight: 25%
+I (764623) ESP32_P4_EV: Setting LCD backlight: 26%
+I (764823) ESP32_P4_EV: Setting LCD backlight: 25%
+I (765024) ESP32_P4_EV: Setting LCD backlight: 24%
+I (765230) ESP32_P4_EV: Setting LCD backlight: 25%
+I (766048) ESP32_P4_EV: Setting LCD backlight: 24%
+I (766178) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (766178) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1479 age=208ms err=0
+I (766182) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (766258) ESP32_P4_EV: Setting LCD backlight: 25%
+I (766462) ESP32_P4_EV: Setting LCD backlight: 24%
+I (766862) ESP32_P4_EV: Setting LCD backlight: 25%
+I (767264) ESP32_P4_EV: Setting LCD backlight: 24%
+I (767464) ESP32_P4_EV: Setting LCD backlight: 25%
+I (767871) ESP32_P4_EV: Setting LCD backlight: 26%
+I (768072) ESP32_P4_EV: Setting LCD backlight: 25%
+I (768679) ESP32_P4_EV: Setting LCD backlight: 24%
+I (769100) ESP32_P4_EV: Setting LCD backlight: 25%
+I (769510) ESP32_P4_EV: Setting LCD backlight: 24%
+I (770937) ESP32_P4_EV: Setting LCD backlight: 25%
+I (771141) ESP32_P4_EV: Setting LCD backlight: 24%
+I (771189) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (771189) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1489 age=204ms err=0
+I (771193) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (771549) ESP32_P4_EV: Setting LCD backlight: 25%
+I (771749) ESP32_P4_EV: Setting LCD backlight: 24%
+I (771951) ESP32_P4_EV: Setting LCD backlight: 25%
+I (772152) ESP32_P4_EV: Setting LCD backlight: 26%
+I (772356) ESP32_P4_EV: Setting LCD backlight: 25%
+I (772758) ESP32_P4_EV: Setting LCD backlight: 24%
+I (773562) ESP32_P4_EV: Setting LCD backlight: 25%
+I (773762) ESP32_P4_EV: Setting LCD backlight: 24%
+I (774169) ESP32_P4_EV: Setting LCD backlight: 25%
+I (774575) ESP32_P4_EV: Setting LCD backlight: 24%
+I (774779) ESP32_P4_EV: Setting LCD backlight: 25%
+I (774979) ESP32_P4_EV: Setting LCD backlight: 26%
+I (775180) ESP32_P4_EV: Setting LCD backlight: 25%
+I (775594) ESP32_P4_EV: Setting LCD backlight: 24%
+I (776200) ESP32_P4_EV: Setting LCD backlight: 25%
+I (776234) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (776234) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1493 age=2284ms err=0
+I (776239) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (776404) ESP32_P4_EV: Setting LCD backlight: 26%
+I (776826) ESP32_P4_EV: Setting LCD backlight: 25%
+I (777438) ESP32_P4_EV: Setting LCD backlight: 24%
+I (777648) ESP32_P4_EV: Setting LCD backlight: 25%
+I (778057) ESP32_P4_EV: Setting LCD backlight: 24%
+I (778462) ESP32_P4_EV: Setting LCD backlight: 25%
+I (778673) ESP32_P4_EV: Setting LCD backlight: 24%
+I (778876) ESP32_P4_EV: Setting LCD backlight: 25%
+I (779281) ESP32_P4_EV: Setting LCD backlight: 24%
+I (779886) ESP32_P4_EV: Setting LCD backlight: 23%
+I (780092) ESP32_P4_EV: Setting LCD backlight: 25%
+I (780300) ESP32_P4_EV: Setting LCD backlight: 24%
+I (780507) ESP32_P4_EV: Setting LCD backlight: 25%
+I (781244) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (781244) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1504 age=19ms err=0
+I (781250) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (781528) ESP32_P4_EV: Setting LCD backlight: 24%
+I (782136) ESP32_P4_EV: Setting LCD backlight: 25%
+I (782539) ESP32_P4_EV: Setting LCD backlight: 24%
+I (782945) ESP32_P4_EV: Setting LCD backlight: 23%
+I (783154) ESP32_P4_EV: Setting LCD backlight: 24%
+I (783574) ESP32_P4_EV: Setting LCD backlight: 25%
+I (783985) ESP32_P4_EV: Setting LCD backlight: 26%
+I (783986) BACKLIGHT: датчик=929 (сглаж.)=908 яркость=26% hud=0
+I (784194) ESP32_P4_EV: Setting LCD backlight: 25%
+I (785203) ESP32_P4_EV: Setting LCD backlight: 24%
+I (785626) ESP32_P4_EV: Setting LCD backlight: 25%
+I (786031) ESP32_P4_EV: Setting LCD backlight: 26%
+I (786254) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (786254) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1513 age=731ms err=0
+I (786258) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (786446) ESP32_P4_EV: Setting LCD backlight: 25%
+I (787264) ESP32_P4_EV: Setting LCD backlight: 26%
+I (787470) ESP32_P4_EV: Setting LCD backlight: 25%
+I (787881) ESP32_P4_EV: Setting LCD backlight: 24%
+I (788282) ESP32_P4_EV: Setting LCD backlight: 23%
+I (788482) ESP32_P4_EV: Setting LCD backlight: 25%
+I (788683) ESP32_P4_EV: Setting LCD backlight: 24%
+I (788886) ESP32_P4_EV: Setting LCD backlight: 26%
+I (789688) ESP32_P4_EV: Setting LCD backlight: 25%
+I (790489) ESP32_P4_EV: Setting LCD backlight: 26%
+I (790689) ESP32_P4_EV: Setting LCD backlight: 25%
+I (791089) ESP32_P4_EV: Setting LCD backlight: 24%
+I (791270) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (791279) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1529 age=24ms err=0
+I (791283) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (791292) ESP32_P4_EV: Setting LCD backlight: 25%
+I (791496) ESP32_P4_EV: Setting LCD backlight: 24%
+I (791696) ESP32_P4_EV: Setting LCD backlight: 25%
+I (791896) ESP32_P4_EV: Setting LCD backlight: 26%
+I (792919) ESP32_P4_EV: Setting LCD backlight: 25%
+I (793539) ESP32_P4_EV: Setting LCD backlight: 26%
+I (793747) ESP32_P4_EV: Setting LCD backlight: 27%
+I (793950) ESP32_P4_EV: Setting LCD backlight: 26%
+I (794153) ESP32_P4_EV: Setting LCD backlight: 25%
+I (794357) ESP32_P4_EV: Setting LCD backlight: 24%
+I (794757) ESP32_P4_EV: Setting LCD backlight: 23%
+I (795157) ESP32_P4_EV: Setting LCD backlight: 25%
+I (795357) ESP32_P4_EV: Setting LCD backlight: 24%
+I (795560) ESP32_P4_EV: Setting LCD backlight: 25%
+I (796168) ESP32_P4_EV: Setting LCD backlight: 26%
+I (796286) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (796286) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1530 age=2978ms err=0
+I (796290) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (796368) ESP32_P4_EV: Setting LCD backlight: 25%
+I (796977) ESP32_P4_EV: Setting LCD backlight: 26%
+I (797179) ESP32_P4_EV: Setting LCD backlight: 27%
+I (797605) ESP32_P4_EV: Setting LCD backlight: 26%
+I (798010) ESP32_P4_EV: Setting LCD backlight: 27%
+I (798211) ESP32_P4_EV: Setting LCD backlight: 26%
+I (798624) ESP32_P4_EV: Setting LCD backlight: 25%
+I (799250) ESP32_P4_EV: Setting LCD backlight: 26%
+I (799460) ESP32_P4_EV: Setting LCD backlight: 25%
+I (799868) ESP32_P4_EV: Setting LCD backlight: 26%
+I (800475) ESP32_P4_EV: Setting LCD backlight: 25%
+I (800889) ESP32_P4_EV: Setting LCD backlight: 24%
+I (801303) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (801307) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1563 age=121ms err=0
+I (801309) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (801726) ESP32_P4_EV: Setting LCD backlight: 25%
+I (801927) ESP32_P4_EV: Setting LCD backlight: 24%
+I (802134) ESP32_P4_EV: Setting LCD backlight: 25%
+I (802537) ESP32_P4_EV: Setting LCD backlight: 24%
+I (802740) ESP32_P4_EV: Setting LCD backlight: 25%
+I (803158) ESP32_P4_EV: Setting LCD backlight: 24%
+I (803375) ESP32_P4_EV: Setting LCD backlight: 25%
+I (803579) ESP32_P4_EV: Setting LCD backlight: 24%
+I (803779) ESP32_P4_EV: Setting LCD backlight: 25%
+I (803981) ESP32_P4_EV: Setting LCD backlight: 24%
+I (804804) ESP32_P4_EV: Setting LCD backlight: 25%
+I (805013) ESP32_P4_EV: Setting LCD backlight: 26%
+I (805433) ESP32_P4_EV: Setting LCD backlight: 25%
+I (805856) ESP32_P4_EV: Setting LCD backlight: 26%
+I (806061) ESP32_P4_EV: Setting LCD backlight: 25%
+I (806328) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (806350) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1576 age=145ms err=0
+I (806356) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (806461) ESP32_P4_EV: Setting LCD backlight: 26%
+I (806663) ESP32_P4_EV: Setting LCD backlight: 25%
+I (806864) ESP32_P4_EV: Setting LCD backlight: 24%
+I (807696) ESP32_P4_EV: Setting LCD backlight: 25%
+I (808704) ESP32_P4_EV: Setting LCD backlight: 24%
+I (808905) ESP32_P4_EV: Setting LCD backlight: 25%
+I (809107) ESP32_P4_EV: Setting LCD backlight: 24%
+I (809311) ESP32_P4_EV: Setting LCD backlight: 23%
+I (810122) ESP32_P4_EV: Setting LCD backlight: 24%
+I (810333) ESP32_P4_EV: Setting LCD backlight: 23%
+I (810940) ESP32_P4_EV: Setting LCD backlight: 25%
+I (811344) ESP32_P4_EV: Setting LCD backlight: 26%
+I (811360) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (811360) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1591 age=138ms err=0
+I (811364) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (811544) ESP32_P4_EV: Setting LCD backlight: 25%
+I (812145) ESP32_P4_EV: Setting LCD backlight: 26%
+I (812350) ESP32_P4_EV: Setting LCD backlight: 25%
+I (812753) ESP32_P4_EV: Setting LCD backlight: 26%
+I (812954) ESP32_P4_EV: Setting LCD backlight: 25%
+I (813556) ESP32_P4_EV: Setting LCD backlight: 24%
+I (813756) ESP32_P4_EV: Setting LCD backlight: 25%
+I (814158) BACKLIGHT: датчик=927 (сглаж.)=904 яркость=25% hud=0
+I (814765) ESP32_P4_EV: Setting LCD backlight: 26%
+I (814967) ESP32_P4_EV: Setting LCD backlight: 25%
+I (815167) ESP32_P4_EV: Setting LCD backlight: 24%
+I (815567) ESP32_P4_EV: Setting LCD backlight: 25%
+I (815971) ESP32_P4_EV: Setting LCD backlight: 24%
+I (816373) ESP32_P4_EV: Setting LCD backlight: 23%
+I (816370) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (816375) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1605 age=436ms err=0
+I (816382) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (816574) ESP32_P4_EV: Setting LCD backlight: 24%
+I (816775) ESP32_P4_EV: Setting LCD backlight: 25%
+I (816975) ESP32_P4_EV: Setting LCD backlight: 26%
+I (817175) ESP32_P4_EV: Setting LCD backlight: 25%
+I (817378) ESP32_P4_EV: Setting LCD backlight: 26%
+I (817578) ESP32_P4_EV: Setting LCD backlight: 25%
+I (817783) ESP32_P4_EV: Setting LCD backlight: 24%
+I (817983) ESP32_P4_EV: Setting LCD backlight: 25%
+I (818184) ESP32_P4_EV: Setting LCD backlight: 24%
+I (818385) ESP32_P4_EV: Setting LCD backlight: 25%
+I (818587) ESP32_P4_EV: Setting LCD backlight: 24%
+I (819008) ESP32_P4_EV: Setting LCD backlight: 23%
+I (819211) ESP32_P4_EV: Setting LCD backlight: 24%
+I (820016) ESP32_P4_EV: Setting LCD backlight: 25%
+I (820434) ESP32_P4_EV: Setting LCD backlight: 24%
+I (820835) ESP32_P4_EV: Setting LCD backlight: 25%
+I (821392) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (821392) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1618 age=937ms err=0
+I (821396) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (821439) ESP32_P4_EV: Setting LCD backlight: 26%
+I (821856) ESP32_P4_EV: Setting LCD backlight: 27%
+I (822061) ESP32_P4_EV: Setting LCD backlight: 25%
+I (822268) ESP32_P4_EV: Setting LCD backlight: 24%
+I (822676) ESP32_P4_EV: Setting LCD backlight: 25%
+I (823080) ESP32_P4_EV: Setting LCD backlight: 24%
+I (823708) ESP32_P4_EV: Setting LCD backlight: 25%
+I (823913) ESP32_P4_EV: Setting LCD backlight: 24%
+I (824117) ESP32_P4_EV: Setting LCD backlight: 25%
+I (825353) ESP32_P4_EV: Setting LCD backlight: 24%
+I (825565) ESP32_P4_EV: Setting LCD backlight: 23%
+I (825775) ESP32_P4_EV: Setting LCD backlight: 24%
+I (825988) ESP32_P4_EV: Setting LCD backlight: 25%
+I (826189) ESP32_P4_EV: Setting LCD backlight: 24%
+I (826389) ESP32_P4_EV: Setting LCD backlight: 23%
+I (826430) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (826430) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1634 age=154ms err=0
+I (826434) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (826593) ESP32_P4_EV: Setting LCD backlight: 24%
+I (827834) ESP32_P4_EV: Setting LCD backlight: 23%
+I (828036) ESP32_P4_EV: Setting LCD backlight: 24%
+I (828237) ESP32_P4_EV: Setting LCD backlight: 25%
+I (828445) ESP32_P4_EV: Setting LCD backlight: 24%
+I (828853) ESP32_P4_EV: Setting LCD backlight: 23%
+I (829253) ESP32_P4_EV: Setting LCD backlight: 22%
+I (829453) ESP32_P4_EV: Setting LCD backlight: 23%
+I (829653) ESP32_P4_EV: Setting LCD backlight: 24%
+I (829853) ESP32_P4_EV: Setting LCD backlight: 25%
+I (830056) ESP32_P4_EV: Setting LCD backlight: 26%
+I (830260) ESP32_P4_EV: Setting LCD backlight: 25%
+I (830660) ESP32_P4_EV: Setting LCD backlight: 24%
+I (831077) ESP32_P4_EV: Setting LCD backlight: 23%
+I (831279) ESP32_P4_EV: Setting LCD backlight: 24%
+I (831442) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (831442) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1652 age=246ms err=0
+I (831485) ESP32_P4_EV: Setting LCD backlight: 23%
+I (831447) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (831909) ESP32_P4_EV: Setting LCD backlight: 24%
+I (832112) ESP32_P4_EV: Setting LCD backlight: 25%
+I (832320) ESP32_P4_EV: Setting LCD backlight: 24%
+I (832720) ESP32_P4_EV: Setting LCD backlight: 23%
+I (833120) ESP32_P4_EV: Setting LCD backlight: 22%
+I (833321) ESP32_P4_EV: Setting LCD backlight: 23%
+I (833928) ESP32_P4_EV: Setting LCD backlight: 24%
+I (834734) ESP32_P4_EV: Setting LCD backlight: 25%
+I (834939) ESP32_P4_EV: Setting LCD backlight: 24%
+I (835145) ESP32_P4_EV: Setting LCD backlight: 23%
+I (835980) ESP32_P4_EV: Setting LCD backlight: 24%
+I (836181) ESP32_P4_EV: Setting LCD backlight: 25%
+I (836385) ESP32_P4_EV: Setting LCD backlight: 24%
+I (836488) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (836488) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1667 age=270ms err=0
+I (836492) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (836593) ESP32_P4_EV: Setting LCD backlight: 25%
+I (837007) ESP32_P4_EV: Setting LCD backlight: 26%
+I (837212) ESP32_P4_EV: Setting LCD backlight: 25%
+I (837416) ESP32_P4_EV: Setting LCD backlight: 26%
+I (837618) ESP32_P4_EV: Setting LCD backlight: 25%
+I (838020) ESP32_P4_EV: Setting LCD backlight: 24%
+I (838422) ESP32_P4_EV: Setting LCD backlight: 23%
+I (838625) ESP32_P4_EV: Setting LCD backlight: 22%
+I (839032) ESP32_P4_EV: Setting LCD backlight: 23%
+I (839240) ESP32_P4_EV: Setting LCD backlight: 22%
+I (839450) ESP32_P4_EV: Setting LCD backlight: 23%
+I (841523) ESP32_P4_EV: Setting LCD backlight: 22%
+I (841527) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (841527) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1685 age=298ms err=0
+I (841536) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (841738) ESP32_P4_EV: Setting LCD backlight: 23%
+I (841942) ESP32_P4_EV: Setting LCD backlight: 24%
+I (842545) ESP32_P4_EV: Setting LCD backlight: 23%
+I (842745) ESP32_P4_EV: Setting LCD backlight: 24%
+I (843368) ESP32_P4_EV: Setting LCD backlight: 23%
+I (843788) ESP32_P4_EV: Setting LCD backlight: 24%
+I (844001) ESP32_P4_EV: Setting LCD backlight: 23%
+I (844201) BACKLIGHT: датчик=873 (сглаж.)=881 яркость=23% hud=0
+I (844605) ESP32_P4_EV: Setting LCD backlight: 24%
+I (845412) ESP32_P4_EV: Setting LCD backlight: 25%
+I (845820) ESP32_P4_EV: Setting LCD backlight: 24%
+I (846434) ESP32_P4_EV: Setting LCD backlight: 25%
+I (846539) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (846539) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1701 age=88ms err=0
+I (846543) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (846847) ESP32_P4_EV: Setting LCD backlight: 24%
+I (847055) ESP32_P4_EV: Setting LCD backlight: 25%
+I (848103) ESP32_P4_EV: Setting LCD backlight: 26%
+I (848303) ESP32_P4_EV: Setting LCD backlight: 27%
+I (848503) ESP32_P4_EV: Setting LCD backlight: 26%
+I (848904) ESP32_P4_EV: Setting LCD backlight: 27%
+I (849514) ESP32_P4_EV: Setting LCD backlight: 25%
+I (849941) ESP32_P4_EV: Setting LCD backlight: 26%
+I (850543) ESP32_P4_EV: Setting LCD backlight: 25%
+I (850956) ESP32_P4_EV: Setting LCD backlight: 24%
+I (851367) ESP32_P4_EV: Setting LCD backlight: 23%
+I (851555) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (851567) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1714 age=99ms err=0
+I (851568) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (851775) ESP32_P4_EV: Setting LCD backlight: 24%
+I (852394) ESP32_P4_EV: Setting LCD backlight: 25%
+I (852597) ESP32_P4_EV: Setting LCD backlight: 24%
+I (852801) ESP32_P4_EV: Setting LCD backlight: 25%
+I (853003) ESP32_P4_EV: Setting LCD backlight: 24%
+I (853211) ESP32_P4_EV: Setting LCD backlight: 23%
+I (853417) ESP32_P4_EV: Setting LCD backlight: 25%
+I (853825) ESP32_P4_EV: Setting LCD backlight: 26%
+I (855857) ESP32_P4_EV: Setting LCD backlight: 25%
+I (856066) ESP32_P4_EV: Setting LCD backlight: 26%
+I (856271) ESP32_P4_EV: Setting LCD backlight: 25%
+I (856483) ESP32_P4_EV: Setting LCD backlight: 26%
+I (856576) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (856579) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1730 age=94ms err=0
+I (856582) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (856687) ESP32_P4_EV: Setting LCD backlight: 25%
+I (857091) ESP32_P4_EV: Setting LCD backlight: 24%
+I (858294) ESP32_P4_EV: Setting LCD backlight: 25%
+I (858494) ESP32_P4_EV: Setting LCD backlight: 26%
+I (858696) ESP32_P4_EV: Setting LCD backlight: 25%
+I (858896) ESP32_P4_EV: Setting LCD backlight: 24%
+I (859304) ESP32_P4_EV: Setting LCD backlight: 25%
+I (859504) ESP32_P4_EV: Setting LCD backlight: 24%
+I (860316) ESP32_P4_EV: Setting LCD backlight: 25%
+I (860722) ESP32_P4_EV: Setting LCD backlight: 26%
+I (860923) ESP32_P4_EV: Setting LCD backlight: 27%
+I (861124) ESP32_P4_EV: Setting LCD backlight: 26%
+I (861530) ESP32_P4_EV: Setting LCD backlight: 25%
+I (861589) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (861589) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1745 age=597ms err=0
+I (861593) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (861743) ESP32_P4_EV: Setting LCD backlight: 24%
+I (862147) ESP32_P4_EV: Setting LCD backlight: 25%
+I (862348) ESP32_P4_EV: Setting LCD backlight: 50%
+I (866639) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (866651) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1760 age=129ms err=0
+I (866654) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (871661) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (871661) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1776 age=430ms err=0
+I (871665) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (874358) BACKLIGHT: датчик=883 (сглаж.)=892 яркость=50% hud=0
+I (876675) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (876677) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1789 age=1248ms err=0
+I (876681) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (881703) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (881706) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1798 age=234ms err=0
+I (881710) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (886720) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (886738) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1807 age=1273ms err=0
+I (886741) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (891749) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (891749) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1817 age=37ms err=0
+I (891753) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (896760) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (896760) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1823 age=1564ms err=0
+I (896764) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (901404) HUD: усталость: 0.00 ч, некомфортно, точка: Ломоносов, 867 км
+I (901770) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (901770) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1829 age=1560ms err=0
+I (901774) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (904548) BACKLIGHT: датчик=880 (сглаж.)=895 яркость=50% hud=0
+I (906783) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (906783) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1846 age=20ms err=0
+I (906787) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (911793) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (911793) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1846 age=5030ms err=0
+I (911797) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (916803) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (916803) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1880 age=107ms err=0
+I (916809) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (921845) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (921855) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1880 age=5161ms err=0
+I (921859) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (926866) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (926866) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1914 age=134ms err=0
+I (926870) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (931878) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (931878) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1934 age=129ms err=0
+I (931882) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (934722) BACKLIGHT: датчик=865 (сглаж.)=889 яркость=50% hud=0
+I (936889) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (936889) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1954 age=123ms err=0
+I (936893) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (941900) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (941900) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1969 age=1445ms err=0
+I (941904) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (946910) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (946910) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #1988 age=204ms err=0
+I (946914) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (951942) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (951955) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2003 age=1461ms err=0
+I (951957) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (956967) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (956967) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2023 age=26ms err=0
+I (956973) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (961981) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (961981) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2038 age=1253ms err=0
+I (961985) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (964760) BACKLIGHT: датчик=871 (сглаж.)=883 яркость=50% hud=0
+I (966996) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (966996) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2057 age=20ms err=0
+I (967000) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (972007) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (972010) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2077 age=11ms err=0
+I (972013) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (977019) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (977019) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2097 age=8ms err=0
+I (977023) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (982030) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (982030) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2116 age=310ms err=0
+I (982034) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (987040) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (987040) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2125 age=3062ms err=0
+I (987044) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (992052) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (992071) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2151 age=110ms err=0
+I (992074) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (994940) BACKLIGHT: датчик=903 (сглаж.)=885 яркость=50% hud=0
+I (997082) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (997082) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2160 age=2868ms err=0
+I (997086) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1002092) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1002092) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2185 age=94ms err=0
+I (1002100) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1007103) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1007103) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2195 age=2644ms err=0
+I (1007107) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1012114) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1012114) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2219 age=79ms err=0
+I (1012118) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1017124) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1017124) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2239 age=170ms err=0
+I (1017166) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1022170) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1022180) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2259 age=213ms err=0
+I (1022184) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1025120) BACKLIGHT: датчик=917 (сглаж.)=907 яркость=50% hud=0
+I (1027191) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1027191) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2280 age=2ms err=0
+I (1027195) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1032202) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1032207) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2288 age=509ms err=0
+I (1032207) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1037213) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1037223) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2303 age=511ms err=0
+I (1037227) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1042233) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1042233) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2316 age=297ms err=0
+I (1042237) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1042400) BACKLIGHT: таймаут: подсветка погашена
+I (1042400) ESP32_P4_EV: Setting LCD backlight: 0%
+I (1047243) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1047243) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2334 age=492ms err=0
+I (1047283) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1052287) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1052315) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2352 age=39ms err=0
+I (1052328) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1055176) BACKLIGHT: датчик=873 (сглаж.)=889 яркость=0% hud=0
+I (1057331) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1057331) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2361 age=1058ms err=0
+I (1057335) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1062363) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1062384) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2374 age=174ms err=0
+I (1062386) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1067399) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1067412) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2387 age=1716ms err=0
+I (1067418) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1072422) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1072427) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2407 age=175ms err=0
+I (1072427) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1077438) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1077441) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2421 age=1710ms err=0
+I (1077443) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1082450) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1082450) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2441 age=168ms err=0
+I (1082454) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1085313) BACKLIGHT: датчик=873 (сглаж.)=874 яркость=0% hud=0
+I (1087478) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1087491) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2461 age=295ms err=0
+I (1087493) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1092501) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1092520) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2482 age=0ms err=0
+I (1092523) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1097532) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1097532) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2502 age=94ms err=0
+I (1097544) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1102544) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1102544) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2509 age=3265ms err=0
+I (1102548) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1107560) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1107570) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2536 age=97ms err=0
+I (1107573) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1112581) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1112609) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2544 age=3089ms err=0
+I (1112622) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1115365) BACKLIGHT: датчик=863 (сглаж.)=872 яркость=0% hud=0
+I (1117622) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1117622) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2570 age=109ms err=0
+I (1117626) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1122639) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1122639) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2578 age=3183ms err=0
+I (1122643) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1127650) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1127650) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2604 age=208ms err=0
+I (1127657) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1132676) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1132686) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2624 age=231ms err=0
+I (1132690) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1137697) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1137734) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2644 age=260ms err=0
+I (1137741) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1142744) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1142744) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2665 age=44ms err=0
+I (1142748) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1145373) BACKLIGHT: датчик=947 (сглаж.)=900 яркость=0% hud=0
+I (1147788) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1147788) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2666 age=4774ms err=0
+I (1147792) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1152799) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1152799) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2699 age=65ms err=0
+I (1152803) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1157821) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1157830) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2701 age=4584ms err=0
+I (1157836) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1162861) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1162874) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2732 age=105ms err=0
+I (1162882) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1167889) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1167899) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2738 age=214ms err=0
+I (1167904) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1172912) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1172912) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2749 age=209ms err=0
+I (1172916) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1175527) BACKLIGHT: датчик=925 (сглаж.)=908 яркость=0% hud=0
+I (1177922) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1177922) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2765 age=200ms err=0
+I (1177926) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1182950) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1182962) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2778 age=222ms err=0
+I (1182964) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1187994) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1188007) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2791 age=247ms err=0
+I (1188011) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1193017) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1193017) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2804 age=38ms err=0
+I (1193021) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1198060) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1198064) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2819 age=52ms err=0
+I (1198066) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1201479) HUD: усталость: 0.00 ч, некомфортно, точка: Ломоносов, 867 км
+I (1203073) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1203073) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2832 age=366ms err=0
+I (1203077) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1205728) BACKLIGHT: датчик=903 (сглаж.)=897 яркость=0% hud=0
+I (1208091) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1208112) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2848 age=73ms err=0
+I (1208114) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1213125) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1213127) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2863 age=178ms err=0
+I (1213136) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1218142) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1218155) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2879 age=190ms err=0
+I (1218157) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1223177) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1223187) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2895 age=199ms err=0
+I (1223191) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1228233) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1228237) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2911 age=33ms err=0
+I (1228239) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1233245) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1233245) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2927 age=24ms err=0
+I (1233249) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1235747) BACKLIGHT: датчик=877 (сглаж.)=884 яркость=0% hud=0
+I (1238255) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (1238255) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #2940 age=7ms err=0
+I (1238267) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (1752) LOGFS: ==============================================
+I (1754) LOGFS: НОВЫЙ ЗАПУСК. Причина: ?
+I (1759) LOGFS: аптайм с прошлого запуска: недоступен без RTC-метки
+I (1769) LOGFS: ==============================================
+I (1774) HUD: [1b/9] логгер готов, файл: /sdcard/logs/hud.log
+W (1781) UICONF: /sdcard/ui_config.json нет (errno=22) — работаю на дефолтах
+E (1791) UICONF: не открыть /sdcard/ui_config.json для записи (errno=22)
+W (1798) UICONF: не удалось создать файл: ESP_FAIL
+I (1804) HUD: [1b/9] настройки: дефолты (файл создан)
+I (1811) HUD: [2/9] backlight early-on (диагностика)...
+I (1817) HUD: [2/9] brightness_init: ESP_OK
+I (1821) ESP32_P4_EV: Setting LCD backlight: 100%
+I (1825) HUD: [2/9] brightness_set(100): ESP_OK
+I (1829) HUD: [3/9] звук: кодек + плеер...
+W (1834) i2c.master: Please check pull-up resistances whether be connected properly. Otherwise unexpected behavior would happen. For more detailed information, please read docs
+W (1850) i2s_common: the rx channel on I2S1 is switched from master to slave for full-duplex mode
+I (1863) ES8311: Work in Slave mode
+I (1870) ES8311: Work in Slave mode
+I (1873) bsp_extra_board: rate = 44100bits_cfg = 16
+I (1873) I2S_IF: channel mode 0 bits:16/16 channel:2 mask:3
+I (1875) I2S_IF: STD Mode 1 bits:16/16 channel:2 sample_rate:44100 mask:3
+I (1881) I2S_IF: channel mode 0 bits:16/16 channel:2 mask:3
+I (1887) I2S_IF: STD Mode 0 bits:16/16 channel:2 sample_rate:44100 mask:3
+I (1908) Adev_Codec: Open codec device OK
+I (1908) I2S_IF: channel mode 0 bits:16/16 channel:2 mask:3
+I (1908) I2S_IF: STD Mode 0 bits:16/16 channel:2 sample_rate:44100 mask:3
+I (1926) Adev_Codec: Open codec device OK
+I (1926) bsp_extra_board: ret = 0x0 , Success
+I (1927) SND: движок звука готов, громкость 25%
+I (1929) HUD: [3/9] звук готов
+I (1933) DRIVE: состояние движения инициализировано
+I (1940) EVSND: логика звуковых событий инициализирована
+I (1949) LOC: режим: Ломоносов
+I (1953) WEATHER: кэш: -4° (старый) — не показываю, пока не обновлю
+I (1962) TRIP: лог поездок готов (/sdcard/TRIPS), счётчик=1
+I (1969) FATIGUE: модель усталости готова
+I (1974) HUD: [4/9] display start...
+I (1978) LVGL: Starting LVGL task
+W (1981) ledc: GPIO 23 is not usable, maybe conflict with others
+W (1987) ledc: GPIO 23 is not usable, maybe conflict with others
+I (1992) ESP32_P4_EV: MIPI DSI PHY Powered on
+I (1997) ESP32_P4_EV: Install MIPI DSI LCD control panel
+I (2001) ESP32_P4_EV: Install EK79007 LCD control panel
+I (2006) jd9165: version: 2.0.2
+I (2291) ESP32_P4_EV: Display initialized
+I (2292) LVGL: Setting PPA context for SW rotation
+I (2300) GT911: I2C address initialization procedure skipped - using default GT9xx setup
+I (2302) GT911: TouchPad_ID:0x39,0x31,0x31
+I (2302) GT911: TouchPad_Config_Version:99
+I (2309) HUD: [4/9] display ok: 1024x600, heap int=181695 psram=27772252
+I (2312) ESP32_P4_EV: Setting LCD backlight: 100%
+I (2316) HUD: зеркало: старт в НОРМЕ (клик по центру — по кругу: норма -> Y -> X -> норма)
+I (2328) LVGL: mirror: x=0 y=0
+I (2331) HUD: зеркало: НОРМА (x=0 y=0)
+I (2336) BACKLIGHT: готов: датчик на ADC1_CH4 (GPIO20), пороги 800..3000
+I (2344) HUD: [5/9] приборка...
+I (2389) VIEW: экран загружен
+I (2390) VIEW: приборка создана, зона 140x90 на (450,260)
+I (2392) LIGHTSCR: облегчённый экран создан
+I (2395) STATIONS: алиасов АЗС: 1
+I (2412) REFUEL: шторка создана (клавиатура)
+I (2413) HUD: [5/9] приборка и шторка созданы
+I (2461) HUD: [6/9] touch check...
+I (2461) HUD: [6/9] touch ok (indev=0x4ff6575c)
+I (2462) HUD: [7/9] время: RTC...
+I (2463) RTC: RX8025 найден, регистр секунд = 0x08
+I (2469) RTC: прочитано 2026-12-12 04:29:08, range_ok=1, osf=1 (инфо) -> valid=1
+I (2476) HUD: системное время от RTC: 2026-12-12 04:29:08
+I (2482) HUD: [8/9] wifi init (esp_hosted через SDIO)...
+I (2488) HUD: [8/9] heap ДО wifi: int=128935
+I (2492) WIFI: state: off -> starting (esp_hosted via SDIO
+I (2497) WIFI: netif init
+I (2500) WIFI: esp_wifi_init (сброс C6 по GPIO54, ~1500 мс)...
+I (2506) transport: Attempt connection with slave: retry[0]
+W (2511) H_SDIO_DRV: Reset slave using GPIO[54]
+I (2515) os_wrapper_esp: GPIO [54] configured
+I (2536) ESP32_P4_EV: Setting LCD backlight: 27%
+I (2936) ESP32_P4_EV: Setting LCD backlight: 26%
+I (3136) ESP32_P4_EV: Setting LCD backlight: 25%
+I (3736) ESP32_P4_EV: Setting LCD backlight: 26%
+I (3936) ESP32_P4_EV: Setting LCD backlight: 25%
+I (4039) sdio_wrapper: SDIO master: Slot 1, Data-Lines: 4-bit Freq(KHz)[40000 KHz]
+I (4039) sdio_wrapper: GPIOs: CLK[18] CMD[19] D0[14] D1[15] D2[16] D3[17] Slave_Reset[54]
+I (4043) sdio_wrapper: Queues: Tx[20] Rx[20] SDIO-Rx-Mode[1]
+I (4082) sdio_wrapper: Function 0 Blocksize: 512
+I (4082) sdio_wrapper: Function 1 Blocksize: 512
+I (4136) ESP32_P4_EV: Setting LCD backlight: 26%
+I (4182) H_SDIO_DRV: Card init success, TRANSPORT_RX_ACTIVE
+I (4182) transport: set_transport_state: 1
+I (4182) transport: Waiting for esp_hosted slave to be ready
+I (4190) H_SDIO_DRV: SDIO Host operating in STREAMING MODE
+I (4190) H_SDIO_DRV: Starting SDIO process rx task
+I (4190) H_SDIO_DRV: Open data path at slave
+I (4226) H_SDIO_DRV: Received ESP_PRIV_IF type message
+I (4226) transport: Received INIT event from ESP32 peripheral
+I (4227) transport: EVENT: 12
+I (4228) transport: Identified slave [esp32c6]
+I (4232) transport: EVENT: 11
+I (4235) transport: capabilities: 0xd
+I (4239) transport: Features supported are:
+I (4242) transport: 	 * WLAN
+I (4245) transport: 	   - HCI over SDIO
+I (4249) transport: 	   - BLE only
+I (4252) transport: EVENT: 13
+W (4254) transport: Version mismatch: Host [2.13.0] > Co-proc [2.3.0] ==> Upgrade co-proc to avoid RPC timeouts
+W (4264) transport: Co-processor fw did not report transport size,
+W (4270) transport: and may not be compatible with host.
+W (4275) transport: Please update the co-processor firmware.
+I (4281) transport: ESP board type is : 13 
+
+I (4285) transport: Base transport is set-up, TRANSPORT_TX_ACTIVE
+I (4291) H_API: Transport active
+I (4294) transport: Slave chip Id[12]
+I (4297) transport: raw_tp_dir[-], flow_ctrl: low[60] high[80]
+I (4302) transport: transport_delayed_init
+I (4306) esp_cli: Registering command: crash
+I (4310) esp_cli: Registering command: reboot
+I (4314) esp_cli: Registering command: mem-dump
+I (4319) esp_cli: Registering command: task-dump
+I (4323) esp_cli: Registering command: cpu-dump
+I (4327) esp_cli: Registering command: heap-trace
+I (4332) esp_cli: Registering command: sock-dump
+I (4336) esp_cli: Registering command: host-power-save
+I (4341) hci_stub_drv: Host BT Support: Disabled
+I (4345) H_SDIO_DRV: Received INIT event
+I (4349) H_SDIO_DRV: Event type: 0x22
+I (4352) H_SDIO_DRV: Write thread started
+I (4556) ESP32_P4_EV: Setting LCD backlight: 25%
+I (4756) ESP32_P4_EV: Setting LCD backlight: 24%
+I (4956) ESP32_P4_EV: Setting LCD backlight: 25%
+I (5156) ESP32_P4_EV: Setting LCD backlight: 26%
+I (5356) ESP32_P4_EV: Setting LCD backlight: 25%
+I (5439) WIFI: esp_wifi_init ok — линк P4<->C6 поднят
+I (5440) HUD: [8/9] heap ПОСЛЕ wifi: int=118919
+I (5440) HUD: [8/9] data_source: UDP :5000
+I (5443) DATA: источник: UDP :5000
+I (5443) DATA: UDP: слушаю :5000
+I (5446) HUD: [net] скан, попытка 1/3
+I (5447) UDP_CMD: готов отправлять команды на :5000
+I (5461) REFUEL_FLOW: канистра=20.0 л, ожидание чека=нет
+I (5468) HUD: [9/9] ### Fiona-HUD 0.7.0-stage7-clock READY ###
+I (5474) bsp_extra_board: Setting volume: 50
+I (5479) SND: играю /sdcard/SOUNDS/BOOT.WAV (важный=1)
+I (5487) bsp_extra_board: rate = 22050bits_cfg = 16
+E (5498) i2s_common: i2s_channel_disable(1405): the channel has not been enabled yet
+E (5499) i2s_common: i2s_channel_disable(1405): the channel has not been enabled yet
+E (5503) i2s_common: i2s_channel_disable(1405): the channel has not been enabled yet
+I (5510) RPC_WRAP: ESP Event: wifi station started
+I (5511) I2S_IF: channel mode 0 bits:16/16 channel:2 mask:3
+I (5520) I2S_IF: STD Mode 1 bits:16/16 channel:2 sample_rate:22050 mask:3
+I (5530) WIFI: STA started
+I (5527) I2S_IF: channel mode 0 bits:16/16 channel:2 mask:3
+I (5534) RPC_WRAP: ESP Event: wifi station started
+I (5535) I2S_IF: STD Mode 0 bits:16/16 channel:2 sample_rate:22050 mask:3
+I (5556) ESP32_P4_EV: Setting LCD backlight: 24%
+I (5561) Adev_Codec: Open codec device OK
+I (5561) I2S_IF: channel mode 0 bits:16/16 channel:2 mask:3
+I (5561) I2S_IF: STD Mode 0 bits:16/16 channel:2 sample_rate:22050 mask:3
+I (5570) FATIGUE: восход 09:53, закат 15:56
+I (5571) FATIGUE: погода: осадки=1 гололёд=0
+I (5579) Adev_Codec: Open codec device OK
+I (5580) bsp_extra_board: ret = 0x0 , Success
+I (6956) ESP32_P4_EV: Setting LCD backlight: 22%
+I (7006) WIFI: станция запущена (для скана)
+I (7006) rpc_req: Scan start Req
+
+W (7021) rpc_rsp: Hosted RPC_Resp [0x21e], uid [5], resp code [12294]
+W (7021) WIFI: скан не удался: ESP_ERR_WIFI_STATE
+I (7156) ESP32_P4_EV: Setting LCD backlight: 23%
+I (7756) ESP32_P4_EV: Setting LCD backlight: 24%
+I (7956) ESP32_P4_EV: Setting LCD backlight: 23%
+I (8478) bsp_extra_board: Setting volume: 25
+I (8756) ESP32_P4_EV: Setting LCD backlight: 22%
+I (8935) RPC_WRAP: ESP Event: Station mode: Disconnected
+W (8935) WIFI: disconnected (reason=2, total=1)
+I (8935) WIFI: state: starting -> disconnected (manual
+I (9156) ESP32_P4_EV: Setting LCD backlight: 23%
+I (9956) ESP32_P4_EV: Setting LCD backlight: 24%
+I (10556) ESP32_P4_EV: Setting LCD backlight: 25%
+I (11065) SND: проиграно /sdcard/SOUNDS/BOOT.WAV
+I (11156) ESP32_P4_EV: Setting LCD backlight: 26%
+I (11756) ESP32_P4_EV: Setting LCD backlight: 27%
+I (12022) HUD: [net] скан, попытка 2/3
+I (12022) rpc_req: Scan start Req
+
+I (12156) ESP32_P4_EV: Setting LCD backlight: 26%
+I (12756) ESP32_P4_EV: Setting LCD backlight: 25%
+I (13356) ESP32_P4_EV: Setting LCD backlight: 23%
+I (13478) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+W (13478) HUD: data: ещё нет пакетов, wifi=disconnected
+I (13556) ESP32_P4_EV: Setting LCD backlight: 24%
+I (1762) LOGFS: ==============================================
+I (1764) LOGFS: НОВЫЙ ЗАПУСК. Причина: ?
+I (1769) LOGFS: аптайм с прошлого запуска: недоступен без RTC-метки
+I (1779) LOGFS: ==============================================
+I (1784) HUD: [1b/9] логгер готов, файл: /sdcard/logs/hud.log
+W (1840) UICONF: /sdcard/ui_config.json нет (errno=22) — работаю на дефолтах
+E (1841) UICONF: не открыть /sdcard/ui_config.json для записи (errno=22)
+W (1845) UICONF: не удалось создать файл: ESP_FAIL
+I (1852) HUD: [1b/9] настройки: дефолты (файл создан)
+I (1859) HUD: [2/9] backlight early-on (диагностика)...
+I (1865) HUD: [2/9] brightness_init: ESP_OK
+I (1868) ESP32_P4_EV: Setting LCD backlight: 100%
+I (1873) HUD: [2/9] brightness_set(100): ESP_OK
+I (1877) HUD: [3/9] звук: кодек + плеер...
+W (1882) i2c.master: Please check pull-up resistances whether be connected properly. Otherwise unexpected behavior would happen. For more detailed information, please read docs
+W (1898) i2s_common: the rx channel on I2S1 is switched from master to slave for full-duplex mode
+I (1911) ES8311: Work in Slave mode
+I (1918) ES8311: Work in Slave mode
+I (1921) bsp_extra_board: rate = 44100bits_cfg = 16
+I (1921) I2S_IF: channel mode 0 bits:16/16 channel:2 mask:3
+I (1923) I2S_IF: STD Mode 1 bits:16/16 channel:2 sample_rate:44100 mask:3
+I (1929) I2S_IF: channel mode 0 bits:16/16 channel:2 mask:3
+I (1935) I2S_IF: STD Mode 0 bits:16/16 channel:2 sample_rate:44100 mask:3
+I (1956) Adev_Codec: Open codec device OK
+I (1956) I2S_IF: channel mode 0 bits:16/16 channel:2 mask:3
+I (1956) I2S_IF: STD Mode 0 bits:16/16 channel:2 sample_rate:44100 mask:3
+I (1974) Adev_Codec: Open codec device OK
+I (1974) bsp_extra_board: ret = 0x0 , Success
+I (1975) SND: движок звука готов, громкость 25%
+I (1977) HUD: [3/9] звук готов
+I (1980) DRIVE: состояние движения инициализировано
+I (1988) EVSND: логика звуковых событий инициализирована
+I (1996) LOC: режим: Ломоносов
+I (2000) WEATHER: кэш: -4° (старый) — не показываю, пока не обновлю
+I (2010) TRIP: лог поездок готов (/sdcard/TRIPS), счётчик=1
+I (2017) FATIGUE: модель усталости готова
+I (2022) HUD: [4/9] display start...
+I (2026) LVGL: Starting LVGL task
+W (2028) ledc: GPIO 23 is not usable, maybe conflict with others
+W (2034) ledc: GPIO 23 is not usable, maybe conflict with others
+I (2040) ESP32_P4_EV: MIPI DSI PHY Powered on
+I (2045) ESP32_P4_EV: Install MIPI DSI LCD control panel
+I (2049) ESP32_P4_EV: Install EK79007 LCD control panel
+I (2054) jd9165: version: 2.0.2
+I (2339) ESP32_P4_EV: Display initialized
+I (2340) LVGL: Setting PPA context for SW rotation
+I (2348) GT911: I2C address initialization procedure skipped - using default GT9xx setup
+I (2350) GT911: TouchPad_ID:0x39,0x31,0x31
+I (2350) GT911: TouchPad_Config_Version:99
+I (2357) HUD: [4/9] display ok: 1024x600, heap int=181263 psram=27772252
+I (2360) ESP32_P4_EV: Setting LCD backlight: 100%
+I (2364) HUD: зеркало: старт в НОРМЕ (клик по центру — по кругу: норма -> Y -> X -> норма)
+I (2376) LVGL: mirror: x=0 y=0
+I (2379) HUD: зеркало: НОРМА (x=0 y=0)
+I (2384) BACKLIGHT: готов: датчик на ADC1_CH4 (GPIO20), пороги 800..3000
+I (2392) HUD: [5/9] приборка...
+I (2437) VIEW: экран загружен
+I (2438) VIEW: приборка создана, зона 140x90 на (450,260)
+I (2440) LIGHTSCR: облегчённый экран создан
+I (2443) STATIONS: алиасов АЗС: 1
+I (2460) REFUEL: шторка создана (клавиатура)
+I (2461) HUD: [5/9] приборка и шторка созданы
+I (2494) HUD: [6/9] touch check...
+I (2509) HUD: [6/9] touch ok (indev=0x4ff658f0)
+I (2510) HUD: [7/9] время: RTC...
+I (2511) RTC: RX8025 найден, регистр секунд = 0x44
+I (2514) RTC: прочитано 2026-12-12 04:34:44, range_ok=1, osf=1 (инфо) -> valid=1
+I (2521) HUD: системное время от RTC: 2026-12-12 04:34:44
+I (2527) HUD: [8/9] wifi init (esp_hosted через SDIO)...
+I (2532) HUD: [8/9] heap ДО wifi: int=128499
+I (2537) WIFI: state: off -> starting (esp_hosted via SDIO
+I (2542) WIFI: netif init
+I (2545) WIFI: esp_wifi_init (сброс C6 по GPIO54, ~1500 мс)...
+I (2551) transport: Attempt connection with slave: retry[0]
+W (2556) H_SDIO_DRV: Reset slave using GPIO[54]
+I (2560) os_wrapper_esp: GPIO [54] configured
+I (2584) ESP32_P4_EV: Setting LCD backlight: 23%
+I (2984) ESP32_P4_EV: Setting LCD backlight: 24%
+I (3184) ESP32_P4_EV: Setting LCD backlight: 23%
+I (3384) ESP32_P4_EV: Setting LCD backlight: 22%
+I (3584) ESP32_P4_EV: Setting LCD backlight: 23%
+I (3784) ESP32_P4_EV: Setting LCD backlight: 24%
+I (3984) ESP32_P4_EV: Setting LCD backlight: 23%
+I (4084) sdio_wrapper: SDIO master: Slot 1, Data-Lines: 4-bit Freq(KHz)[40000 KHz]
+I (4084) sdio_wrapper: GPIOs: CLK[18] CMD[19] D0[14] D1[15] D2[16] D3[17] Slave_Reset[54]
+I (4088) sdio_wrapper: Queues: Tx[20] Rx[20] SDIO-Rx-Mode[1]
+I (4127) sdio_wrapper: Function 0 Blocksize: 512
+I (4127) sdio_wrapper: Function 1 Blocksize: 512
+I (4227) H_SDIO_DRV: Card init success, TRANSPORT_RX_ACTIVE
+I (4227) transport: set_transport_state: 1
+I (4227) transport: Waiting for esp_hosted slave to be ready
+I (4290) H_SDIO_DRV: SDIO Host operating in STREAMING MODE
+I (4290) H_SDIO_DRV: Open data path at slave
+I (4290) H_SDIO_DRV: Starting SDIO process rx task
+I (4317) H_SDIO_DRV: Received ESP_PRIV_IF type message
+I (4318) transport: Received INIT event from ESP32 peripheral
+I (4318) transport: EVENT: 12
+I (4319) transport: Identified slave [esp32c6]
+I (4324) transport: EVENT: 11
+I (4326) transport: capabilities: 0xd
+I (4330) transport: Features supported are:
+I (4334) transport: 	 * WLAN
+I (4336) transport: 	   - HCI over SDIO
+I (4340) transport: 	   - BLE only
+I (4343) transport: EVENT: 13
+W (4346) transport: Version mismatch: Host [2.13.0] > Co-proc [2.3.0] ==> Upgrade co-proc to avoid RPC timeouts
+W (4356) transport: Co-processor fw did not report transport size,
+W (4361) transport: and may not be compatible with host.
+W (4366) transport: Please update the co-processor firmware.
+I (4372) transport: ESP board type is : 13 
+
+I (4376) transport: Base transport is set-up, TRANSPORT_TX_ACTIVE
+I (4382) H_API: Transport active
+I (4385) transport: Slave chip Id[12]
+I (4388) transport: raw_tp_dir[-], flow_ctrl: low[60] high[80]
+I (4394) transport: transport_delayed_init
+I (4397) esp_cli: Registering command: crash
+I (4401) esp_cli: Registering command: reboot
+I (4405) esp_cli: Registering command: mem-dump
+I (4410) esp_cli: Registering command: task-dump
+I (4414) esp_cli: Registering command: cpu-dump
+I (4418) esp_cli: Registering command: heap-trace
+I (4423) esp_cli: Registering command: sock-dump
+I (4427) esp_cli: Registering command: host-power-save
+I (4432) hci_stub_drv: Host BT Support: Disabled
+I (4436) H_SDIO_DRV: Received INIT event
+I (4440) H_SDIO_DRV: Event type: 0x22
+I (4443) H_SDIO_DRV: Write thread started
+I (5047) ESP32_P4_EV: Setting LCD backlight: 22%
+I (5247) ESP32_P4_EV: Setting LCD backlight: 23%
+I (5439) WIFI: esp_wifi_init ok — линк P4<->C6 поднят
+I (5440) HUD: [8/9] heap ПОСЛЕ wifi: int=118487
+I (5440) HUD: [8/9] data_source: UDP :5000
+I (5443) DATA: источник: UDP :5000
+I (5443) DATA: UDP: слушаю :5000
+I (5446) HUD: [net] скан, попытка 1/3
+I (5447) UDP_CMD: готов отправлять команды на :5000
+I (5461) REFUEL_FLOW: канистра=20.0 л, ожидание чека=нет
+I (5468) HUD: [9/9] ### Fiona-HUD 0.7.0-stage7-clock READY ###
+I (5474) bsp_extra_board: Setting volume: 50
+I (5479) SND: играю /sdcard/SOUNDS/BOOT.WAV (важный=1)
+I (5487) bsp_extra_board: rate = 22050bits_cfg = 16
+E (5498) i2s_common: i2s_channel_disable(1405): the channel has not been enabled yet
+E (5499) i2s_common: i2s_channel_disable(1405): the channel has not been enabled yet
+E (5503) i2s_common: i2s_channel_disable(1405): the channel has not been enabled yet
+I (5510) RPC_WRAP: ESP Event: wifi station started
+I (5511) I2S_IF: channel mode 0 bits:16/16 channel:2 mask:3
+I (5520) I2S_IF: STD Mode 1 bits:16/16 channel:2 sample_rate:22050 mask:3
+I (5530) WIFI: STA started
+I (5527) I2S_IF: channel mode 0 bits:16/16 channel:2 mask:3
+I (5534) RPC_WRAP: ESP Event: wifi station started
+I (5535) I2S_IF: STD Mode 0 bits:16/16 channel:2 sample_rate:22050 mask:3
+I (5561) Adev_Codec: Open codec device OK
+I (5561) I2S_IF: channel mode 0 bits:16/16 channel:2 mask:3
+I (5561) I2S_IF: STD Mode 0 bits:16/16 channel:2 sample_rate:22050 mask:3
+I (5571) FATIGUE: восход 09:53, закат 15:56
+I (5572) FATIGUE: погода: осадки=1 гололёд=0
+I (5579) Adev_Codec: Open codec device OK
+I (5579) bsp_extra_board: ret = 0x0 , Success
+I (6247) ESP32_P4_EV: Setting LCD backlight: 22%
+I (6847) ESP32_P4_EV: Setting LCD backlight: 23%
+I (7006) WIFI: станция запущена (для скана)
+I (7006) rpc_req: Scan start Req
+
+W (7021) rpc_rsp: Hosted RPC_Resp [0x21e], uid [5], resp code [12294]
+W (7021) WIFI: скан не удался: ESP_ERR_WIFI_STATE
+I (7047) ESP32_P4_EV: Setting LCD backlight: 22%
+I (7847) ESP32_P4_EV: Setting LCD backlight: 23%
+I (8247) ESP32_P4_EV: Setting LCD backlight: 22%
+I (8478) bsp_extra_board: Setting volume: 25
+I (8647) ESP32_P4_EV: Setting LCD backlight: 23%
+I (8847) ESP32_P4_EV: Setting LCD backlight: 22%
+I (9047) ESP32_P4_EV: Setting LCD backlight: 23%
+I (9447) ESP32_P4_EV: Setting LCD backlight: 22%
+I (9740) RPC_WRAP: ESP Event: Station mode: Connected
+I (9740) esp_wifi_remote: esp_wifi_internal_reg_rxcb: sta: 0x480bf05a
+I (9741) WIFI: STA connected к "Fiona-net"
+I (10047) ESP32_P4_EV: Setting LCD backlight: 23%
+I (10447) ESP32_P4_EV: Setting LCD backlight: 22%
+I (10786) esp_netif_handlers: sta ip: 192.168.4.2, mask: 255.255.255.0, gw: 192.168.4.1
+I (10786) WIFI: state: starting -> connected
+I (10786) WIFI: got IP: 192.168.4.2
+I (10847) ESP32_P4_EV: Setting LCD backlight: 23%
+I (11047) ESP32_P4_EV: Setting LCD backlight: 22%
+I (11065) SND: проиграно /sdcard/SOUNDS/BOOT.WAV
+I (11447) ESP32_P4_EV: Setting LCD backlight: 21%
+I (11647) ESP32_P4_EV: Setting LCD backlight: 22%
+I (12022) HUD: [net] скан, попытка 2/3
+I (12022) rpc_req: Scan start Req
+
+I (12247) ESP32_P4_EV: Setting LCD backlight: 23%
+I (12851) ESP32_P4_EV: Setting LCD backlight: 22%
+I (13489) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (13489) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #8 age=1169ms err=0
+I (13493) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (13655) ESP32_P4_EV: Setting LCD backlight: 21%
+I (14055) ESP32_P4_EV: Setting LCD backlight: 22%
+I (14666) ESP32_P4_EV: Setting LCD backlight: 21%
+I (14926) RPC_WRAP: ESP Event: StaScanDone
+I (14938) WIFI: скан: найдено 11 сетей:
+I (14938) WIFI:   [ 1] Fiona-net                         -46 dBm  канал  6
+I (14939) WIFI:   [ 2] Tri-AL                            -64 dBm  канал  4
+I (14946) WIFI:   [ 3] mekit                             -80 dBm  канал 11
+I (14953) WIFI:   [ 4] 800891 Info-Lan                   -85 dBm  канал  1
+I (14960) WIFI:   [ 5] Tri-Al(m)                         -87 dBm  канал  6
+I (14967) WIFI:   [ 6] Blat_Xata                         -87 dBm  канал  8
+I (14974) WIFI:   [ 7] 1178945 info-lan                  -88 dBm  канал  1
+I (14981) WIFI:   [ 8] NIKA                              -90 dBm  канал  6
+I (14988) WIFI:   [ 9] ASUS                              -90 dBm  канал  6
+I (14995) WIFI:   [10] Cudy-B1A2                         -91 dBm  канал 11
+I (15002) WIFI:   [11]                                   -91 dBm  канал 11
+I (15070) ESP32_P4_EV: Setting LCD backlight: 22%
+I (15470) ESP32_P4_EV: Setting LCD backlight: 23%
+I (15676) ESP32_P4_EV: Setting LCD backlight: 22%
+I (15878) ESP32_P4_EV: Setting LCD backlight: 23%
+I (16282) ESP32_P4_EV: Setting LCD backlight: 24%
+I (16889) ESP32_P4_EV: Setting LCD backlight: 23%
+I (17291) ESP32_P4_EV: Setting LCD backlight: 22%
+I (17495) ESP32_P4_EV: Setting LCD backlight: 21%
+I (17696) ESP32_P4_EV: Setting LCD backlight: 22%
+I (17904) ESP32_P4_EV: Setting LCD backlight: 23%
+I (18009) HUD: [net] уже подключены к "Fiona-net" — не трогаю
+I (18009) HUD: [net] это сеть машины — старт завершён
+I (18107) ESP32_P4_EV: Setting LCD backlight: 22%
+I (18409) HUD: [service] === ВХОД В СЕРВИСНЫЙ РЕЖИМ ===
+I (18409) HUD: [service] жду освобождения станции (state=connected)
+I (18433) RPC_WRAP: ESP Event: Station mode: Disconnected
+W (18434) WIFI: disconnected (reason=8, total=1)
+I (18434) WIFI: state: connected -> disconnected (manual
+I (18499) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (18499) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #24 age=241ms err=0
+I (18502) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (18509) ESP32_P4_EV: Setting LCD backlight: 23%
+I (18714) ESP32_P4_EV: Setting LCD backlight: 24%
+I (18730) WIFI: отключено вручную
+I (19115) ESP32_P4_EV: Setting LCD backlight: 23%
+I (19716) ESP32_P4_EV: Setting LCD backlight: 24%
+I (19730) HUD: [service] станция свободна (state=disconnected)
+etting LCD backlight: 22%
+W (126784) LOGFS: потеряно строк в буфере: 153
+I (126852) ESP32_P4_EV: Setting LCD backlight: 21%
+I (127055) ESP32_P4_EV: Setting LCD backlight: 20%
+I (127256) ESP32_P4_EV: Setting LCD backlight: 21%
+I (127656) ESP32_P4_EV: Setting LCD backlight: 20%
+W (127784) LOGFS: потеряно строк в буфере: 204
+I (127861) ESP32_P4_EV: Setting LCD backlight: 21%
+I (128061) ESP32_P4_EV: Setting LCD backlight: 22%
+I (128461) ESP32_P4_EV: Setting LCD backlight: 23%
+I (128746) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (128746) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #24 age=110488ms err=0
+I (128750) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+W (128784) LOGFS: потеряно строк в буфере: 397
+I (129064) ESP32_P4_EV: Setting LCD backlight: 22%
+I (129664) ESP32_P4_EV: Setting LCD backlight: 21%
+W (129784) LOGFS: потеряно строк в буфере: 102
+I (129872) ESP32_P4_EV: Setting LCD backlight: 22%
+I (130073) ESP32_P4_EV: Setting LCD backlight: 21%
+I (130273) ESP32_P4_EV: Setting LCD backlight: 22%
+I (130473) ESP32_P4_EV: Setting LCD backlight: 21%
+I (130673) ESP32_P4_EV: Setting LCD backlight: 22%
+W (130784) LOGFS: потеряно строк в буфере: 255
+I (131073) ESP32_P4_EV: Setting LCD backlight: 21%
+I (131273) ESP32_P4_EV: Setting LCD backlight: 22%
+I (131473) ESP32_P4_EV: Setting LCD backlight: 21%
+W (131784) LOGFS: потеряно строк в буфере: 153
+I (132477) ESP32_P4_EV: Setting LCD backlight: 19%
+I (132678) ESP32_P4_EV: Setting LCD backlight: 20%
+W (132784) LOGFS: потеряно строк в буфере: 102
+I (133081) ESP32_P4_EV: Setting LCD backlight: 21%
+I (133284) ESP32_P4_EV: Setting LCD backlight: 20%
+I (133484) ESP32_P4_EV: Setting LCD backlight: 21%
+I (133758) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (133758) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #24 age=115500ms err=0
+I (133762) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+W (133784) LOGFS: потеряно строк в буфере: 397
+I (134084) ESP32_P4_EV: Setting LCD backlight: 20%
+I (134284) ESP32_P4_EV: Setting LCD backlight: 19%
+I (134484) ESP32_P4_EV: Setting LCD backlight: 20%
+W (134784) LOGFS: потеряно строк в буфере: 153
+I (134884) ESP32_P4_EV: Setting LCD backlight: 19%
+I (135291) ESP32_P4_EV: Setting LCD backlight: 21%
+W (135784) LOGFS: потеряно строк в буфере: 102
+I (135891) ESP32_P4_EV: Setting LCD backlight: 20%
+I (136091) ESP32_P4_EV: Setting LCD backlight: 21%
+I (136291) ESP32_P4_EV: Setting LCD backlight: 22%
+W (136784) LOGFS: потеряно строк в буфере: 153
+I (136894) ESP32_P4_EV: Setting LCD backlight: 23%
+I (137094) ESP32_P4_EV: Setting LCD backlight: 24%
+I (137696) ESP32_P4_EV: Setting LCD backlight: 23%
+W (137784) LOGFS: потеряно строк в буфере: 153
+I (137896) ESP32_P4_EV: Setting LCD backlight: 22%
+I (138102) ESP32_P4_EV: Setting LCD backlight: 23%
+I (138502) ESP32_P4_EV: Setting LCD backlight: 22%
+I (138704) ESP32_P4_EV: Setting LCD backlight: 21%
+I (138768) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (138768) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #24 age=120510ms err=0
+I (138772) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+W (138784) LOGFS: потеряно строк в буфере: 448
+I (138904) ESP32_P4_EV: Setting LCD backlight: 22%
+I (139306) ESP32_P4_EV: Setting LCD backlight: 21%
+I (139506) ESP32_P4_EV: Setting LCD backlight: 22%
+W (139784) LOGFS: потеряно строк в буфере: 153
+I (140106) ESP32_P4_EV: Setting LCD backlight: 23%
+I (140506) ESP32_P4_EV: Setting LCD backlight: 22%
+W (140784) LOGFS: потеряно строк в буфере: 102
+I (140909) ESP32_P4_EV: Setting LCD backlight: 23%
+I (141109) ESP32_P4_EV: Setting LCD backlight: 24%
+I (141514) ESP32_P4_EV: Setting LCD backlight: 25%
+I (141714) ESP32_P4_EV: Setting LCD backlight: 24%
+W (141784) LOGFS: потеряно строк в буфере: 204
+I (141914) ESP32_P4_EV: Setting LCD backlight: 23%
+I (142114) ESP32_P4_EV: Setting LCD backlight: 22%
+I (142515) ESP32_P4_EV: Setting LCD backlight: 21%
+W (142784) LOGFS: потеряно строк в буфере: 153
+I (142916) ESP32_P4_EV: Setting LCD backlight: 22%
+I (143116) ESP32_P4_EV: Setting LCD backlight: 21%
+I (143316) ESP32_P4_EV: Setting LCD backlight: 22%
+I (143780) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (143780) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #24 age=125522ms err=0
+W (143784) LOGFS: потеряно строк в буфере: 239
+I (143784) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (143917) ESP32_P4_EV: Setting LCD backlight: 23%
+I (144317) ESP32_P4_EV: Setting LCD backlight: 22%
+I (144717) ESP32_P4_EV: Setting LCD backlight: 21%
+W (144784) LOGFS: потеряно строк в буфере: 225
+I (144917) ESP32_P4_EV: Setting LCD backlight: 22%
+I (145124) ESP32_P4_EV: Setting LCD backlight: 21%
+I (145324) ESP32_P4_EV: Setting LCD backlight: 22%
+W (145784) LOGFS: потеряно строк в буфере: 153
+I (146129) ESP32_P4_EV: Setting LCD backlight: 23%
+I (146329) ESP32_P4_EV: Setting LCD backlight: 21%
+I (146729) ESP32_P4_EV: Setting LCD backlight: 22%
+W (146784) LOGFS: потеряно строк в буфере: 153
+I (146929) ESP32_P4_EV: Setting LCD backlight: 21%
+I (147734) ESP32_P4_EV: Setting LCD backlight: 20%
+W (147784) LOGFS: потеряно строк в буфере: 102
+I (147934) ESP32_P4_EV: Setting LCD backlight: 22%
+I (148334) ESP32_P4_EV: Setting LCD backlight: 21%
+I (148535) ESP32_P4_EV: Setting LCD backlight: 22%
+I (148735) ESP32_P4_EV: Setting LCD backlight: 23%
+W (148784) LOGFS: потеряно строк в буфере: 204
+I (148796) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (148796) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #24 age=130538ms err=0
+I (148804) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (148935) ESP32_P4_EV: Setting LCD backlight: 21%
+I (149135) ESP32_P4_EV: Setting LCD backlight: 20%
+I (149536) ESP32_P4_EV: Setting LCD backlight: 19%
+I (149736) ESP32_P4_EV: Setting LCD backlight: 21%
+W (149784) LOGFS: потеряно строк в буфере: 448
+I (149936) ESP32_P4_EV: Setting LCD backlight: 22%
+I (150741) ESP32_P4_EV: Setting LCD backlight: 21%
+W (150784) LOGFS: потеряно строк в буфере: 102
+I (151146) ESP32_P4_EV: Setting LCD backlight: 20%
+I (151546) ESP32_P4_EV: Setting LCD backlight: 21%
+I (151746) ESP32_P4_EV: Setting LCD backlight: 22%
+I (151746) BACKLIGHT: датчик=917 (сглаж.)=877 яркость=22% hud=0
+W (151784) LOGFS: потеряно строк в буфере: 235
+I (152346) ESP32_P4_EV: Setting LCD backlight: 21%
+I (152747) ESP32_P4_EV: Setting LCD backlight: 20%
+W (152784) LOGFS: потеряно строк в буфере: 102
+I (153147) ESP32_P4_EV: Setting LCD backlight: 21%
+I (153347) ESP32_P4_EV: Setting LCD backlight: 20%
+W (153784) LOGFS: потеряно строк в буфере: 102
+I (153806) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (153806) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #24 age=135548ms err=0
+I (153810) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (153947) ESP32_P4_EV: Setting LCD backlight: 21%
+I (154147) ESP32_P4_EV: Setting LCD backlight: 23%
+I (154349) ESP32_P4_EV: Setting LCD backlight: 22%
+I (154549) ESP32_P4_EV: Setting LCD backlight: 21%
+W (154784) LOGFS: потеряно строк в буфере: 448
+I (155361) ESP32_P4_EV: Setting LCD backlight: 20%
+I (155763) ESP32_P4_EV: Setting LCD backlight: 19%
+W (155784) LOGFS: потеряно строк в буфере: 102
+I (156163) ESP32_P4_EV: Setting LCD backlight: 20%
+I (156364) ESP32_P4_EV: Setting LCD backlight: 19%
+W (156784) LOGFS: потеряно строк в буфере: 102
+I (156964) ESP32_P4_EV: Setting LCD backlight: 20%
+I (157164) ESP32_P4_EV: Setting LCD backlight: 21%
+I (157766) ESP32_P4_EV: Setting LCD backlight: 20%
+W (157784) LOGFS: потеряно строк в буфере: 153
+I (158366) ESP32_P4_EV: Setting LCD backlight: 19%
+W (158784) LOGFS: потеряно строк в буфере: 51
+I (158816) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (158818) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #24 age=140561ms err=0
+I (158821) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (159767) ESP32_P4_EV: Setting LCD backlight: 20%
+W (159784) LOGFS: потеряно строк в буфере: 295
+I (160168) ESP32_P4_EV: Setting LCD backlight: 19%
+I (160368) ESP32_P4_EV: Setting LCD backlight: 20%
+I (160768) ESP32_P4_EV: Setting LCD backlight: 21%
+W (160784) LOGFS: потеряно строк в буфере: 153
+I (161169) ESP32_P4_EV: Setting LCD backlight: 20%
+I (161574) ESP32_P4_EV: Setting LCD backlight: 21%
+W (161784) LOGFS: потеряно строк в буфере: 102
+I (161886) FTP: FTP server stopped
+I (162005) RPC_WRAP: ESP Event: Station mode: Disconnected
+W (162006) WIFI: disconnected (reason=8, total=3)
+I (162006) WIFI: state: connected -> disconnected (manual
+I (162302) WIFI: отключено вручную
+I (162378) ESP32_P4_EV: Setting LCD backlight: 22%
+I (162580) ESP32_P4_EV: Setting LCD backlight: 21%
+W (162784) LOGFS: потеряно строк в буфере: 355
+I (163589) ESP32_P4_EV: Setting LCD backlight: 20%
+W (163784) LOGFS: потеряно строк в буфере: 51
+I (163826) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (163826) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #24 age=145568ms err=0
+I (163830) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (164302) WIFI: connecting to "Fiona-net" (auto-reconnect=1)...
+I (164342) WIFI: state: disconnected -> connecting (esp_wifi_connect
+I (164346) RPC_WRAP: ESP Event: wifi station started
+I (164390) ESP32_P4_EV: Setting LCD backlight: 21%
+I (164592) ESP32_P4_EV: Setting LCD backlight: 22%
+W (164784) LOGFS: потеряно строк в буфере: 533
+I (164992) ESP32_P4_EV: Setting LCD backlight: 21%
+I (165192) ESP32_P4_EV: Setting LCD backlight: 22%
+I (165392) ESP32_P4_EV: Setting LCD backlight: 23%
+I (165592) ESP32_P4_EV: Setting LCD backlight: 22%
+W (165784) LOGFS: потеряно строк в буфере: 204
+I (165992) ESP32_P4_EV: Setting LCD backlight: 20%
+I (166194) ESP32_P4_EV: Setting LCD backlight: 21%
+I (166394) ESP32_P4_EV: Setting LCD backlight: 22%
+I (166594) ESP32_P4_EV: Setting LCD backlight: 21%
+W (166784) LOGFS: потеряно строк в буфере: 204
+I (166996) ESP32_P4_EV: Setting LCD backlight: 22%
+I (167342) H_API: esp_wifi_remote_connect
+I (167396) ESP32_P4_EV: Setting LCD backlight: 21%
+I (167599) ESP32_P4_EV: Setting LCD backlight: 22%
+W (167784) LOGFS: потеряно строк в буфере: 195
+I (168200) ESP32_P4_EV: Setting LCD backlight: 23%
+I (168602) ESP32_P4_EV: Setting LCD backlight: 22%
+W (168784) LOGFS: потеряно строк в буфере: 102
+I (168802) ESP32_P4_EV: Setting LCD backlight: 21%
+I (168838) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (168841) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #24 age=150584ms err=0
+I (168845) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (169007) ESP32_P4_EV: Setting LCD backlight: 22%
+I (169211) ESP32_P4_EV: Setting LCD backlight: 23%
+I (169416) ESP32_P4_EV: Setting LCD backlight: 24%
+I (169618) ESP32_P4_EV: Setting LCD backlight: 23%
+W (169784) LOGFS: потеряно строк в буфере: 499
+I (170018) ESP32_P4_EV: Setting LCD backlight: 22%
+I (170090) RPC_WRAP: ESP Event: Station mode: Disconnected
+W (170090) WIFI: disconnected (reason=8, total=4)
+I (170090) WIFI: state: connecting -> disconnected (will retry in background
+I (170418) ESP32_P4_EV: Setting LCD backlight: 21%
+I (170621) ESP32_P4_EV: Setting LCD backlight: 20%
+W (170784) LOGFS: потеряно строк в буфере: 339
+I (171221) ESP32_P4_EV: Setting LCD backlight: 19%
+I (171426) ESP32_P4_EV: Setting LCD backlight: 21%
+W (171784) LOGFS: потеряно строк в буфере: 102
+I (171826) ESP32_P4_EV: Setting LCD backlight: 22%
+I (172626) ESP32_P4_EV: Setting LCD backlight: 21%
+W (172784) LOGFS: потеряно строк в буфере: 102
+I (173431) ESP32_P4_EV: Setting LCD backlight: 22%
+I (173631) ESP32_P4_EV: Setting LCD backlight: 21%
+W (173784) LOGFS: потеряно строк в буфере: 102
+I (173851) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (173851) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #24 age=155593ms err=0
+I (173855) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (174031) ESP32_P4_EV: Setting LCD backlight: 20%
+I (174432) ESP32_P4_EV: Setting LCD backlight: 19%
+W (174784) LOGFS: потеряно строк в буфере: 346
+I (174833) ESP32_P4_EV: Setting LCD backlight: 18%
+I (175033) ESP32_P4_EV: Setting LCD backlight: 19%
+I (175233) ESP32_P4_EV: Setting LCD backlight: 18%
+I (175433) ESP32_P4_EV: Setting LCD backlight: 19%
+I (175633) ESP32_P4_EV: Setting LCD backlight: 20%
+W (175784) LOGFS: потеряно строк в буфере: 255
+I (175833) ESP32_P4_EV: Setting LCD backlight: 19%
+I (176233) ESP32_P4_EV: Setting LCD backlight: 20%
+I (176633) ESP32_P4_EV: Setting LCD backlight: 22%
+W (176784) LOGFS: потеряно строк в буфере: 153
+I (177033) ESP32_P4_EV: Setting LCD backlight: 21%
+I (177636) ESP32_P4_EV: Setting LCD backlight: 20%
+W (177784) LOGFS: потеряно строк в буфере: 102
+I (178837) ESP32_P4_EV: Setting LCD backlight: 21%
+I (178866) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (178866) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #24 age=160608ms err=0
+I (178874) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (179437) ESP32_P4_EV: Setting LCD backlight: 22%
+W (179784) LOGFS: потеряно строк в буфере: 346
+I (180041) ESP32_P4_EV: Setting LCD backlight: 21%
+I (180095) WIFI: reconnect attempt...
+I (180095) WIFI: state: disconnected -> connecting (retry
+I (180096) H_API: esp_wifi_remote_connect
+I (180241) ESP32_P4_EV: Setting LCD backlight: 22%
+I (180442) ESP32_P4_EV: Setting LCD backlight: 21%
+I (180643) ESP32_P4_EV: Setting LCD backlight: 22%
+W (180784) LOGFS: потеряно строк в буфере: 342
+I (181043) ESP32_P4_EV: Setting LCD backlight: 23%
+I (181649) ESP32_P4_EV: Setting LCD backlight: 24%
+W (181784) LOGFS: потеряно строк в буфере: 102
+I (181849) BACKLIGHT: датчик=888 (сглаж.)=891 яркость=24% hud=0
+I (182049) ESP32_P4_EV: Setting LCD backlight: 23%
+I (182249) ESP32_P4_EV: Setting LCD backlight: 24%
+W (182353) WIFI: connect timeout (15000 ms)
+I (182449) ESP32_P4_EV: Setting LCD backlight: 23%
+I (182652) ESP32_P4_EV: Setting LCD backlight: 22%
+W (182784) LOGFS: потеряно строк в буфере: 330
+I (183453) ESP32_P4_EV: Setting LCD backlight: 21%
+I (183527) RPC_WRAP: ESP Event: Station mode: Disconnected
+W (183528) WIFI: disconnected (reason=2, total=5)
+I (183528) WIFI: state: connecting -> disconnected (will retry in background
+I (183653) ESP32_P4_EV: Setting LCD backlight: 22%
+W (183784) LOGFS: потеряно строк в буфере: 288
+I (183853) LOGFS: лог на карту возобновлён
+I (183853) TRIP: лог поездок возобновлён (сервисный режим)
+I (183855) DATA: источник: UDP :5000
+I (183856) DATA: UDP: слушаю :5000
+I (183859) HUD: [service] фон возобновлён
+I (183864) ESP32_P4_EV: Setting LCD backlight: 20%
+I (183876) HUD: [service] режим выключен
+I (183876) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (183906) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #24 age=165648ms err=0
+I (183906) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (184076) ESP32_P4_EV: Setting LCD backlight: 21%
+W (184790) LOGFS: потеряно строк в буфере: 700
+I (185676) ESP32_P4_EV: Setting LCD backlight: 20%
+I (185877) ESP32_P4_EV: Setting LCD backlight: 21%
+I (186281) ESP32_P4_EV: Setting LCD backlight: 20%
+I (186688) ESP32_P4_EV: Setting LCD backlight: 21%
+I (187090) ESP32_P4_EV: Setting LCD backlight: 20%
+I (187290) ESP32_P4_EV: Setting LCD backlight: 21%
+I (187490) ESP32_P4_EV: Setting LCD backlight: 20%
+I (187691) ESP32_P4_EV: Setting LCD backlight: 21%
+I (187896) ESP32_P4_EV: Setting LCD backlight: 22%
+I (188096) ESP32_P4_EV: Setting LCD backlight: 23%
+I (188300) ESP32_P4_EV: Setting LCD backlight: 22%
+I (188501) ESP32_P4_EV: Setting LCD backlight: 23%
+I (188701) ESP32_P4_EV: Setting LCD backlight: 22%
+I (188906) ESP32_P4_EV: Setting LCD backlight: 21%
+I (188912) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (188912) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #24 age=170654ms err=0
+I (188916) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (189506) ESP32_P4_EV: Setting LCD backlight: 20%
+I (189708) ESP32_P4_EV: Setting LCD backlight: 21%
+I (189908) ESP32_P4_EV: Setting LCD backlight: 22%
+I (190911) ESP32_P4_EV: Setting LCD backlight: 21%
+I (191311) ESP32_P4_EV: Setting LCD backlight: 20%
+I (191911) ESP32_P4_EV: Setting LCD backlight: 21%
+I (192720) ESP32_P4_EV: Setting LCD backlight: 20%
+I (193533) WIFI: reconnect attempt...
+I (193533) WIFI: state: disconnected -> connecting (retry
+I (193533) H_API: esp_wifi_remote_connect
+I (193731) ESP32_P4_EV: Setting LCD backlight: 21%
+I (193926) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (193926) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #24 age=175669ms err=0
+I (193933) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (194538) ESP32_P4_EV: Setting LCD backlight: 22%
+I (195342) ESP32_P4_EV: Setting LCD backlight: 23%
+I (195542) ESP32_P4_EV: Setting LCD backlight: 22%
+I (195750) ESP32_P4_EV: Setting LCD backlight: 21%
+I (195951) ESP32_P4_EV: Setting LCD backlight: 22%
+I (195951) RPC_WRAP: ESP Event: Station mode: Disconnected
+W (195952) WIFI: disconnected (reason=205, total=6)
+I (195954) WIFI: state: connecting -> disconnected (will retry in background
+I (196151) ESP32_P4_EV: Setting LCD backlight: 21%
+I (196555) ESP32_P4_EV: Setting LCD backlight: 22%
+I (196755) ESP32_P4_EV: Setting LCD backlight: 21%
+I (197357) ESP32_P4_EV: Setting LCD backlight: 22%
+I (197559) ESP32_P4_EV: Setting LCD backlight: 21%
+I (197962) ESP32_P4_EV: Setting LCD backlight: 23%
+I (198579) ESP32_P4_EV: Setting LCD backlight: 22%
+I (198937) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (198937) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #24 age=180679ms err=0
+I (198942) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (198982) ESP32_P4_EV: Setting LCD backlight: 21%
+I (199184) ESP32_P4_EV: Setting LCD backlight: 22%
+I (199384) ESP32_P4_EV: Setting LCD backlight: 21%
+I (199585) ESP32_P4_EV: Setting LCD backlight: 22%
+I (200400) ESP32_P4_EV: Setting LCD backlight: 21%
+I (200600) ESP32_P4_EV: Setting LCD backlight: 22%
+I (200800) ESP32_P4_EV: Setting LCD backlight: 21%
+I (201000) ESP32_P4_EV: Setting LCD backlight: 20%
+I (201405) ESP32_P4_EV: Setting LCD backlight: 21%
+I (201610) ESP32_P4_EV: Setting LCD backlight: 22%
+I (201811) ESP32_P4_EV: Setting LCD backlight: 21%
+I (202211) ESP32_P4_EV: Setting LCD backlight: 23%
+I (202415) ESP32_P4_EV: Setting LCD backlight: 22%
+I (203839) ESP32_P4_EV: Setting LCD backlight: 23%
+I (203978) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (203978) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #24 age=185720ms err=0
+I (203985) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (204040) ESP32_P4_EV: Setting LCD backlight: 22%
+I (204240) ESP32_P4_EV: Setting LCD backlight: 23%
+I (204440) ESP32_P4_EV: Setting LCD backlight: 22%
+I (204641) ESP32_P4_EV: Setting LCD backlight: 21%
+I (205245) ESP32_P4_EV: Setting LCD backlight: 20%
+I (205445) ESP32_P4_EV: Setting LCD backlight: 19%
+I (205847) ESP32_P4_EV: Setting LCD backlight: 20%
+I (205961) WIFI: reconnect attempt...
+I (205961) WIFI: state: disconnected -> connecting (retry
+I (205961) H_API: esp_wifi_remote_connect
+I (206048) ESP32_P4_EV: Setting LCD backlight: 19%
+I (206248) ESP32_P4_EV: Setting LCD backlight: 20%
+I (206654) ESP32_P4_EV: Setting LCD backlight: 21%
+I (206858) ESP32_P4_EV: Setting LCD backlight: 20%
+I (207260) ESP32_P4_EV: Setting LCD backlight: 19%
+I (207460) ESP32_P4_EV: Setting LCD backlight: 21%
+I (207861) ESP32_P4_EV: Setting LCD backlight: 22%
+I (208062) ESP32_P4_EV: Setting LCD backlight: 23%
+I (208471) ESP32_P4_EV: Setting LCD backlight: 22%
+I (208531) HUD: [service] === ВХОД В СЕРВИСНЫЙ РЕЖИМ ===
+I (208531) HUD: [service] жду освобождения станции (state=connecting)
+I (208550) RPC_WRAP: ESP Event: Station mode: Disconnected
+W (208551) WIFI: disconnected (reason=8, total=7)
+I (208551) WIFI: state: connecting -> disconnected (manual
+I (208672) ESP32_P4_EV: Setting LCD backlight: 21%
+I (208848) WIFI: отключено вручную
+I (209025) HUD: fuel: router=0.0 (устарело) | state validFuel=0 fuelValue=0.0
+I (209025) HUD: gw: spd=0 rpm=0 cool=0 batt=12.3 lph=0.0 | udp #24 age=190767ms err=0
+I (209029) HUD: br: fuel=-1L range=0 odo=0 mode=0 style=0 vol=0 light=0
+I (209476) ESP32_P4_EV: Setting LCD backlight: 22%
+I (209676) ESP32_P4_EV: Setting LCD backlight: 21%

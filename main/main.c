@@ -66,6 +66,7 @@
 #include "refuel_panel.h"
 #include "refuel_flow.h"
 #include "stations.h"
+#include "splash.h"
 #include "ftp_server.h"
 #include "udp_cmd.h"
 #include "gui_assets.h"
@@ -378,6 +379,14 @@ static void on_refuel_confirm(refuel_mode_t mode, float liters,
  */
 
 static volatile bool g_service_mode = false;
+
+/* Заставка держится, пока не подключимся к сети машины.
+ * Это единственный признак «система на месте и работает». */
+static bool splash_ready(void)
+{
+    const char *cur = wifi_manager_get_connected_ssid();
+    return (cur[0] != 0 && strcmp(cur, HUD_DATA_SSID) == 0);
+}
 static lv_obj_t *s_grey_overlay = NULL;
 
 static void service_status(const char *text, uint32_t color)
@@ -625,11 +634,19 @@ static void service_task(void *arg)
         service_ui_enter();
         service_status("поиск сети...", 0xFFFF00);
 
+        /* Пока идёт поиск сети и подъём FTP — показываем заставку.
+         * Это долгая операция (до 20 с), и лучше видеть, что идёт работа. */
+        if (bsp_display_lock(pdMS_TO_TICKS(2000))) {
+            splash_show_busy();
+            bsp_display_unlock();
+        }
+
         char ssid[33] = "";
         service_connect_any(ssid, sizeof(ssid));
 
         if (ssid[0] == 0) {
             service_status("нет сети - FTP не поднят", 0xFF5555);
+            splash_hide_async();
             vTaskDelete(NULL);
             return;
         }
@@ -645,9 +662,19 @@ static void service_task(void *arg)
         service_status(st, 0x00FF66);
         ESP_LOGI(TAG, "[service] FTP готов: %s", st);
 
+        /* Работа готова — заставка больше не нужна. */
+        splash_hide_async();
+
     } else {
         ftp_server_stop();
         service_status("возврат в работу...", 0xFFFF00);
+
+        /* Выход тоже небыстрый: отключиться, найти сеть машины, подключиться.
+         * Показываем заставку, чтобы не смотреть на замерший экран. */
+        if (bsp_display_lock(pdMS_TO_TICKS(2000))) {
+            splash_show_busy();
+            bsp_display_unlock();
+        }
 
         /* Назад в сеть машины. */
         wifi_manager_disconnect();
@@ -658,6 +685,9 @@ static void service_task(void *arg)
         service_pause_background(false);
         service_ui_exit();
         g_service_mode = false;
+
+        /* Сеть машины поднята — работаем дальше. */
+        splash_hide_async();
         ESP_LOGI(TAG, "[service] режим выключен");
     }
 
@@ -2131,6 +2161,14 @@ void app_main(void)
         refuel_panel_create();
         /* Нажатие на зону топлива открывает шторку. */
         gui_set_refuel_cb(refuel_panel_show);
+
+        /* Заставка: две картинки по кругу (fade in/out), пока не
+         * подключимся к сети машины. Нет файлов — не беда, идём дальше. */
+        if (splash_show(SPLASH_IMG_A, SPLASH_IMG_B, splash_ready) == ESP_OK) {
+            ESP_LOGI(TAG, "[5/9] заставка показана (до подключения к %s)",
+                     HUD_DATA_SSID);
+        }
+
         bsp_display_unlock();
         ESP_LOGI(TAG, "[5/9] приборка и шторка созданы");
     } else {
@@ -2217,6 +2255,9 @@ void app_main(void)
         lv_timer_create(view_timer_cb, 100, NULL);
         bsp_display_unlock();
     }
+
+    /* Заставку снимает её собственный таймер, когда подключимся к сети
+     * машины (см. splash_ready). Здесь не трогаем — иначе снимем сразу. */
 
     ESP_LOGI(TAG, "[9/9] ### Fiona-HUD %s READY ###", HUD_VERSION);
 

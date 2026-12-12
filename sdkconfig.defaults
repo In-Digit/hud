@@ -220,3 +220,8 @@ CONFIG_LWIP_SNTP_MAX_SERVERS=3
 # Нам не нужно — синхронизируемся сразу после получения IP.
 # CONFIG_LWIP_SNTP_STARTUP_DELAY is not set
 
+
+# Кэш декодированных изображений: без него PNG с карты
+# декодируется заново на КАЖДЫЙ кадр (6 кадров за 3 сек).
+CONFIG_LV_CACHE_DEF_SIZE=4194304
+CONFIG_LV_IMAGE_HEADER_CACHE_DEF_CNT=8
