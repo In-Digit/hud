@@ -197,6 +197,23 @@ void hud_view_set_time_valid(bool valid)
     s_time_valid = valid;
 }
 
+/* Индикатор магистрали: загорается, когда едем 100+ км/ч дольше 2 минут.
+ * Логику решает drive_state_is_highway_speed() — здесь только картинка. */
+void hud_view_set_highway(bool on)
+{
+    static bool s_last = false;
+    if (on == s_last) {
+        return;   /* без нужды не трогаем LVGL */
+    }
+    s_last = on;
+
+    fiona_set_image_speed(on);
+    /* В облегчённом экране (light_screen) этого индикатора нет —
+     * он нужен только на полной приборке. */
+
+    ESP_LOGI(TAG, "магистраль: %s", on ? "ВКЛ (едем 100+ км/ч)" : "ВЫКЛ");
+}
+
 void hud_view_set_status(const char *text, uint32_t color)
 {
     if (!s_inited) {

@@ -34,6 +34,9 @@ void hud_view_update(const hud_state_t *st);
 /** Служебное состояние: связь, источник. */
 void hud_view_set_status(const char *text, uint32_t color);
 
+/** Индикатор магистрали (едем 100+ км/ч дольше 2 минут). */
+void hud_view_set_highway(bool on);
+
 /** Достоверность времени: false -> на экране прочерк --:--:--. */
 void hud_view_set_time_valid(bool valid);
 

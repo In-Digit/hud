@@ -1258,6 +1258,10 @@ static void view_timer_cb(lv_timer_t *t)
         s_blink_ms = 0;
     }
 
+    /* Индикатор магистрали: 100+ км/ч дольше 2 минут.
+     * Логику считает drive_state (s_hw_active), здесь только картинка. */
+    hud_view_set_highway(drive_state_is_highway_speed());
+
     hud_view_set_cat_visible(cat_on);
     if (cat_on) {
         hud_view_set_cat_mode((uint8_t)cat);

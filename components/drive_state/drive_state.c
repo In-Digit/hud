@@ -126,18 +126,59 @@ void drive_state_update(int rpm, int speed, int temp, float batt, float fuel)
         }
     }
 
-    /* ---- Магистраль: 100+ дольше 120 сек ---- */
+    /* ---- Магистраль: 100+ км/ч дольше 45 секунд ----
+     *
+     * ГИСТЕРЕЗИС ОБЯЗАТЕЛЕН. Раньше любое падение ниже 100 сбрасывало
+     * таймер в ноль. А реальная скорость ВСЕГДА колеблется: эмулятор
+     * даёт 98.5..101.5, на трассе машина тоже «дышит» на круизе. Итог —
+     * 120 секунд никогда не набирались, индикатор не загорался.
+     *
+     * Теперь:
+     *   вход   — 100 км/ч (начало отсчёта);
+     *   выход  — ниже 95 км/ч (запас 5 км/ч на колебания);
+     *   удержание — 45 секунд НЕПРЕРЫВНО в этой зоне.
+     *
+     * Почему 45, а не больше: на магистрали в РФ все едут 110-130,
+     * ниже 90 никто не опускается. 45 секунд на такой скорости —
+     * уже достаточный признак, что человек вышел на трассу.
+     * Между 95 и 100 таймер продолжает идти: небольшие просадки не рвут. */
     if (s_engine) {
         int64_t now = esp_timer_get_time();
-        if (speed >= 100) {
+        const int HW_ENTER_KMH = 100;
+        const int HW_EXIT_KMH  = 95;
+
+        if (speed >= HW_ENTER_KMH) {
+            /* Начало отсчёта (или продолжение — если уже идёт). */
             if (s_hw_start_us == 0) {
                 s_hw_start_us = now;
+                ESP_LOGI(TAG, "магистраль: отсчёт начат (speed=%d)", speed);
             }
-            s_hw_active = (s_hw_start_us > 0) &&
-                          ((now - s_hw_start_us) >= 120LL * 1000000LL);
-        } else {
+        } else if (speed < HW_EXIT_KMH) {
+            /* Уверенно упали ниже зоны — сбрасываем. */
+            if (s_hw_start_us != 0) {
+                ESP_LOGI(TAG, "магистраль: отсчёт сброшен (speed=%d)", speed);
+            }
             s_hw_start_us = 0;
             s_hw_active = false;
+        }
+        /* Между 95 и 100 — ничего не меняем: таймер продолжает идти. */
+
+        if (s_hw_start_us != 0) {
+            int64_t held_sec = (now - s_hw_start_us) / 1000000LL;
+            bool was_active = s_hw_active;
+            s_hw_active = (held_sec >= 45);
+
+            static int64_t s_last_log_us = 0;
+            if (held_sec > 0 && held_sec % 30 == 0 &&
+                (now - s_last_log_us) > 5LL * 1000000LL) {
+                s_last_log_us = now;
+                ESP_LOGI(TAG, "магистраль: держим %lld/%d сек (speed=%d)",
+                         (long long)held_sec, 45, speed);
+            }
+            if (s_hw_active && !was_active) {
+                ESP_LOGW(TAG, "МАГИСТРАЛЬ ВКЛ: 100+ км/ч уже %lld сек",
+                         (long long)held_sec);
+            }
         }
 
         history_push((uint8_t)(speed > 255 ? 255 : speed));
