@@ -13,6 +13,7 @@
 #include "esp_timer.h"
 #include <time.h>
 #include "esp_http_client.h"
+#include "esp_crt_bundle.h"
 #include "cJSON.h"
 #include "nvs.h"
 #include "nvs_flash.h"
@@ -139,12 +140,20 @@ esp_err_t weather_fetch(double lat, double lon)
     s_resp[0] = '\0';
 
     char url[320];
-    /* ВАЖНО: HTTPS у нас НЕЛЬЗЯ. TLS-рукопожатие по SDIO-линку к C6
-     * роняет его (прошивка C6 v2.3.0 против хоста v2.12.0):
-     *   H_SDIO_DRV: Unrecoverable host sdio state
-     * Простой HTTP отдаёт те же данные. Погода — не банковская операция. */
+    /* HTTPS. Раньше здесь стоял HTTP с комментарием «HTTPS НЕЛЬЗЯ»:
+     * TLS ронял SDIO-линк к C6 (H_SDIO_DRV: Unrecoverable host sdio state).
+     *
+     * Причина найдена 2026-12-12: баг esp_hosted EHM-250 — TX-мемпул со
+     * страйдом 1600 байт в PSRAM не проходил проверку выравнивания DMA
+     * при L2 cache line 128B, каждый второй пакет отбрасывался. Любой
+     * поток данных (TLS, FTP) валил связку.
+     *
+     * Исправлено в esp_hosted 2.13.0. Проверено: 5/5 TLS-рукопожатий
+     * и 2 МБ потока через TLS — ноль ошибок SDIO.
+     *
+     * Теперь погода идёт по HTTPS с проверкой сертификата. */
     snprintf(url, sizeof(url),
-             "http://api.open-meteo.com/v1/forecast"
+             "https://api.open-meteo.com/v1/forecast"
              "?latitude=%.2f&longitude=%.2f"
              "&current=temperature_2m,precipitation,weather_code,wind_speed_10m"
              "&daily=temperature_2m_max,temperature_2m_min"
@@ -155,8 +164,10 @@ esp_err_t weather_fetch(double lat, double lon)
         .url = url,
         .event_handler = http_event,
         .disable_auto_redirect = true,
-        .timeout_ms = 12000,
+        .timeout_ms = 15000,
         .buffer_size = 1024,
+        /* Проверка сертификата по встроенному бандлу корневых CA. */
+        .crt_bundle_attach = esp_crt_bundle_attach,
     };
 
     esp_http_client_handle_t cli = esp_http_client_init(&cfg);
