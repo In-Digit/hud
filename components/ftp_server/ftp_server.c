@@ -366,14 +366,21 @@ static void ftp_session(int control_fd) {
             }
         }
         else if (strncasecmp(cmd_buf, "MKD ", 4) == 0) {
-            char dirname[MAX_PATH_LEN];
-            strncpy(dirname, cmd_buf+4, sizeof(dirname)-1);
-            dirname[sizeof(dirname)-1] = '\0';
+            /* ВАЖНО: путь через make_path, как в RETR/STOR/CWD.
+             * Клиент шлёт АБСОЛЮТНЫЙ путь (/sdcard/IMAGES) — раньше он
+             * склеивался с cwd и получалось /sdcard//sdcard/IMAGES,
+             * mkdir падал, каталог не создавался, и последующий STOR
+             * отвечал "550 Cannot create file". */
             char new_path[MAX_PATH_LEN];
-            snprintf(new_path, sizeof(new_path), "%s/%s", ctx.cwd, dirname);
+            if (strstr(cmd_buf + 4, "..") != NULL) {
+                send_response(control_fd, "550 Bad path\r\n");
+                continue;
+            }
+            make_path(ctx.cwd, cmd_buf + 4, new_path, sizeof(new_path));
+
             if (mkdir(new_path, 0755) == 0) {
-                char resp[128];
-                snprintf(resp, sizeof(resp), "257 \"%s\" created\r\n", dirname);
+                char resp[MAX_PATH_LEN + 32];
+                snprintf(resp, sizeof(resp), "257 \"%s\" created\r\n", new_path);
                 send_response(control_fd, resp);
             } else {
                 send_response(control_fd, "550 Failed to create directory\r\n");
