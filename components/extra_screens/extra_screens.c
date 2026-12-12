@@ -33,11 +33,6 @@ static lv_obj_t *make_placeholder_screen(const char *title)
     return scr;
 }
 
-lv_obj_t *create_settings_screen(void)
-{
-    return make_placeholder_screen("НАСТРОЙКИ");
-}
-
 lv_obj_t *create_debug_screen(void)
 {
     return make_placeholder_screen("ОТЛАДКА");

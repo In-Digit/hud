@@ -1,5 +1,5 @@
 idf_component_register(
-    SRCS "extra_screens.c" "logs_screen.c"
+    SRCS "extra_screens.c" "logs_screen.c" "settings_screen.c"
     INCLUDE_DIRS "include"
     REQUIRES
         gui
@@ -9,4 +9,8 @@ idf_component_register(
         logger
         hud_proto
         heap
+        sound
+        tires
+        udp_cmd
+        refuel_flow
 )

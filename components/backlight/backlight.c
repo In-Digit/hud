@@ -90,6 +90,7 @@ static void backlight_task(void *arg)
 {
     (void)arg;
     int64_t last_log = 0;
+    uint8_t last_target = 255;
 
     while (1) {
         vTaskDelay(pdMS_TO_TICKS(TASK_PERIOD_MS));
@@ -139,12 +140,21 @@ static void backlight_task(void *arg)
 
         apply(target);
 
-        /* ---- Диагностика: сырое значение для калибровки порогов ---- */
+        /* ---- Диагностика ----
+         * Раз в 30 сек, и ОБЯЗАТЕЛЬНО при смене яркости — чтобы поймать
+         * момент, когда экран должен был погаснуть, а вместо этого
+         * загорелся. Пишем всё, что влияет на решение. */
         int64_t now = esp_timer_get_time();
-        if ((now - last_log) > 30LL * 1000000LL) {
+        if ((now - last_log) > 30LL * 1000000LL || (uint8_t)target != last_target) {
             last_log = now;
-            ESP_LOGI(TAG, "датчик=%d (сглаж.)=%.0f яркость=%u%% hud=%d",
-                     s_raw, s_smooth, s_current, (int)s_hud);
+            last_target = (uint8_t)target;
+            ESP_LOGI(TAG,
+                     "датчик=%d яркость=%u%% hud=%d | idle=%.0fс inactive=%.0fс "
+                     "engine=%d rpm=%d | target=%d off=%d",
+                     s_raw, s_current, (int)s_hud,
+                     (double)idle_us / 1e6, (double)inactive_ms / 1000.0,
+                     (int)engine, (int)drive_state_rpm(),
+                     target, (int)s_off);
         }
     }
 }

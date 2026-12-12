@@ -17,8 +17,11 @@
 extern "C" {
 #endif
 
-/** Экран настроек (заглушка). */
-lv_obj_t *create_settings_screen(void);
+/** Экран настроек: громкость, резина, ожидание чека, инициализация. */
+lv_obj_t *settings_screen_create(void);
+
+/** Обновить экран настроек (статус ожидания мог измениться). */
+void settings_screen_refresh(void);
 
 /** Экран логов / диагностики (14 живых строк). */
 lv_obj_t *logs_screen_create(void);

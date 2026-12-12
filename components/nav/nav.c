@@ -13,7 +13,7 @@
 static const char *TAG = "NAV";
 
 static void on_gesture(lv_event_t *e);
-static void canvas_bring_below_curtain(void);
+static void canvas_set_active(bool active);
 static const char *dir_name(lv_dir_t d);
 
 /* =========================================================================
@@ -29,12 +29,13 @@ typedef struct {
     nav_screen_create_t  create;   /* NULL = экран передан извне (приборка) */
 } nav_screen_def_t;
 
-extern lv_obj_t *create_settings_screen(void);
+extern lv_obj_t *settings_screen_create(void);
+extern void settings_screen_refresh(void);
 extern lv_obj_t *logs_screen_create(void);
 
 static const nav_screen_def_t NAV_SCREENS[] = {
     { "ПРИБОРКА",  NULL },                    /* home, передаётся в nav_init */
-    { "НАСТРОЙКИ", create_settings_screen },
+    { "НАСТРОЙКИ", settings_screen_create },
     { "ЛОГИ",      logs_screen_create    },
 };
 
@@ -226,6 +227,15 @@ static void nav_goto_dir(int index, bool forward)
 
     lv_screen_load_anim(target, anim, 250, 0, false);
 
+    /* Холст нужен только на приборке: на других экранах он перекрыл бы
+     * их кнопки. Там жесты ловит сам экран (prepare_screen_gestures). */
+    canvas_set_active(index == 0);
+
+    /* Экран настроек показывает живое состояние — обновляем при входе. */
+    if (index == 1) {
+        settings_screen_refresh();
+    }
+
     ESP_LOGI(TAG, "экран %d -> %d (%s) %s", s_current, index, nav_name(index),
              forward ? "вперёд" : "назад");
     s_current = index;
@@ -369,6 +379,48 @@ static void canvas_create(void)
              (long)lv_obj_get_height(lv_layer_top()));
 }
 
+/* Подготовить экран к свайпам БЕЗ холста.
+ *
+ * Нужно для экранов с активными элементами (настройки, логи): холст на
+ * верхнем слое перекрыл бы их кнопки. Здесь наоборот — флаг всплытия
+ * ставим на ДОЧЕРНИЕ объекты, а обработчик вешаем на сам экран.
+ *
+ * КЛЮЧЕВОЙ МОМЕНТ: на самом экране флаг НЕ ставим! Иначе цикл в
+ * indev_gesture дойдёт до parent(экран) == NULL и жест выбросится.
+ * С флагом только на детях: ребёнок -> parent(экран, без флага) ->
+ * цикл останавливается -> событие уходит на экран. */
+static void add_gestures_recursive(lv_obj_t *obj)
+{
+    if (obj == NULL) {
+        return;
+    }
+    lv_obj_add_flag(obj, LV_OBJ_FLAG_GESTURE_BUBBLE);
+    lv_obj_remove_flag(obj, LV_OBJ_FLAG_SCROLLABLE);
+
+    uint32_t n = lv_obj_get_child_count(obj);
+    for (uint32_t i = 0; i < n; i++) {
+        add_gestures_recursive(lv_obj_get_child(obj, (int32_t)i));
+    }
+}
+
+static void prepare_screen_gestures(lv_obj_t *scr)
+{
+    if (scr == NULL) {
+        return;
+    }
+
+    /* Корень — без флага всплытия, обработчик прямо на нём. */
+    lv_obj_remove_flag(scr, LV_OBJ_FLAG_GESTURE_BUBBLE);
+    lv_obj_remove_flag(scr, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_add_event_cb(scr, on_gesture, LV_EVENT_GESTURE, NULL);
+
+    /* Дети — с флагом, чтобы жест всплывал до экрана. */
+    uint32_t n = lv_obj_get_child_count(scr);
+    for (uint32_t i = 0; i < n; i++) {
+        add_gestures_recursive(lv_obj_get_child(scr, (int32_t)i));
+    }
+}
+
 /* Показать/скрыть холст: пока шторка открыта, он не нужен и мешает
  * нажимать её кнопки. */
 /* Холст НИКОГДА не скрываем.
@@ -378,15 +430,21 @@ static void canvas_create(void)
  * проваливались на приборку под ним — и зона топлива ловила их как КЛИК,
  * открывая шторку заправки. Отсюда «оба жеста открывают заправку».
  *
- * Теперь холст прозрачный и всегда на месте, а шторки поднимаются ВЫШЕ
- * него через move_foreground. LVGL отдаёт касание верхнему объекту,
- * поэтому кнопки шторки работают, а холст их не перехватывает. */
-static void canvas_bring_below_curtain(void)
+ * Теперь холст живёт только на приборке. На экранах с кнопками
+ * (настройки, логи) он СКРЫТ — иначе перекрыл бы их элементы. Там жесты
+ * ловит сам экран через prepare_screen_gestures(). */
+static void canvas_set_active(bool active)
 {
     if (s_canvas == NULL) {
         return;
     }
-    lv_obj_remove_flag(s_canvas, LV_OBJ_FLAG_HIDDEN);
+    if (active) {
+        lv_obj_remove_flag(s_canvas, LV_OBJ_FLAG_HIDDEN);
+        /* НЕ move_foreground: холст должен оставаться ПОД шторками,
+         * иначе перехватит клики по их кнопкам. */
+    } else {
+        lv_obj_add_flag(s_canvas, LV_OBJ_FLAG_HIDDEN);
+    }
 }
 
 esp_err_t nav_init(lv_obj_t *home)
@@ -405,10 +463,11 @@ esp_err_t nav_init(lv_obj_t *home)
     /* Один прозрачный холст по центру — ловит все свайпы. */
     canvas_create();
 
-    /* Экраны-заглушки создаём сразу: их немного, а листание должно
-     * работать без задержки на первом переходе. */
+    /* Остальные экраны создаём сразу и готовим к свайпам: листание
+     * должно работать без задержки на первом переходе. */
     for (int i = 1; i < NAV_SCREEN_COUNT; i++) {
-        screen_get(i);
+        lv_obj_t *scr = screen_get(i);
+        prepare_screen_gestures(scr);
     }
 
     ESP_LOGI(TAG, "навигация готова: экранов %d, шторок %d",

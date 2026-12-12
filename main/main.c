@@ -66,6 +66,7 @@
 #include "refuel_panel.h"
 #include "refuel_flow.h"
 #include "stations.h"
+#include "tires.h"
 #include "splash.h"
 #include "nav.h"
 #include "extra_screens.h"
@@ -2236,6 +2237,7 @@ void app_main(void)
         hud_view_set_wifi_click_cb(on_wifi_click);
         gui_set_server_cb(on_server_click);
         stations_init();
+        tires_init();
         refuel_panel_set_confirm_cb(on_refuel_confirm);
         refuel_panel_set_refueled_cb(on_refueled_click);
         refuel_panel_create();

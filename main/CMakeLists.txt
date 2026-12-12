@@ -28,6 +28,7 @@ idf_component_register(
         mbedtls
         udp_cmd
         stations
+        tires
         splash
         nav
         extra_screens
