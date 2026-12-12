@@ -67,6 +67,8 @@
 #include "refuel_flow.h"
 #include "stations.h"
 #include "splash.h"
+#include "nav.h"
+#include "extra_screens.h"
 #include "ftp_server.h"
 #include "udp_cmd.h"
 #include "gui_assets.h"
@@ -1013,6 +1015,17 @@ static void view_timer_cb(lv_timer_t *t)
      * статусную строку держит service_task. */
     if (g_service_mode) {
         return;
+    }
+
+    /* Экран логов обновляем раз в секунду — чаще незачем, а на SD
+     * каждая строка стоит денег. */
+    {
+        static int64_t s_logs_last_us = 0;
+        int64_t now_us = esp_timer_get_time();
+        if (now_us - s_logs_last_us >= 1000000LL) {
+            s_logs_last_us = now_us;
+            logs_screen_update();
+        }
     }
 
     /* Часы обновляются всегда: время не зависит от данных. */
@@ -2161,6 +2174,12 @@ void app_main(void)
         refuel_panel_create();
         /* Нажатие на зону топлива открывает шторку. */
         gui_set_refuel_cb(refuel_panel_show);
+
+        /* Навигация: свайпы между экранами и шторками.
+         * Реестр экранов — в components/nav/nav.c (NAV_SCREENS). */
+        if (ui_mainScreen != NULL) {
+            nav_init(ui_mainScreen);
+        }
 
         /* Заставка: две картинки по кругу (fade in/out), пока не
          * подключимся к сети машины. Нет файлов — не беда, идём дальше. */

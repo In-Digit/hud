@@ -645,14 +645,42 @@ void refuel_panel_show(void)
     ESP_LOGI(TAG, "шторка показана");
 }
 
+/* Колбэк завершения анимации закрытия: прячем панель. */
+static void hide_anim_done_cb(lv_anim_t *a)
+{
+    lv_obj_t *obj = (lv_obj_t *)a->var;
+    if (obj != NULL) {
+        lv_obj_add_flag(obj, LV_OBJ_FLAG_HIDDEN);
+    }
+}
+
+/* Поднять панель на передний план верхнего слоя: поверх холста жестов,
+ * иначе холст перехватит клики по кнопкам. */
+void refuel_panel_raise(void)
+{
+    if (s_panel != NULL && s_visible) {
+        lv_obj_move_foreground(s_panel);
+    }
+}
+
 void refuel_panel_hide(void)
 {
     if (s_panel == NULL || !s_visible) {
         return;
     }
-    lv_obj_add_flag(s_panel, LV_OBJ_FLAG_HIDDEN);
+
+    /* Уезжает вниз, как и приезжала — мгновенное исчезновение режет глаз. */
+    lv_anim_t a;
+    lv_anim_init(&a);
+    lv_anim_set_var(&a, s_panel);
+    lv_anim_set_values(&a, lv_obj_get_y(s_panel), PANEL_Y_HIDE);
+    lv_anim_set_exec_cb(&a, (lv_anim_exec_xcb_t)lv_obj_set_y);
+    lv_anim_set_time(&a, 250);
+    lv_anim_set_ready_cb(&a, hide_anim_done_cb);
+    lv_anim_start(&a);
+
     s_visible = false;
-    ESP_LOGI(TAG, "шторка скрыта");
+    ESP_LOGI(TAG, "шторка уезжает");
 }
 
 bool refuel_panel_is_visible(void)

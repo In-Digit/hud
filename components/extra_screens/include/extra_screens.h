@@ -1,0 +1,37 @@
+/*
+ * extra_screens — дополнительные экраны и шторки-заглушки.
+ *
+ * Пока это пустые экраны с названием по центру: нужны, чтобы проверить
+ * механику листания и жестов. Наполним позже.
+ *
+ * ПРОКРУТКИ НЕТ: всё содержимое должно помещаться целиком.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+#pragma once
+
+#include "lvgl.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/** Экран настроек (заглушка). */
+lv_obj_t *create_settings_screen(void);
+
+/** Экран логов / диагностики (14 живых строк). */
+lv_obj_t *logs_screen_create(void);
+
+/** Обновить экран логов. Вызывать раз в секунду из LVGL-таймера. */
+void logs_screen_update(void);
+
+/** Шторка «детали поездки» (заглушка, открывается свайпом вниз). */
+lv_obj_t *create_trip_details_curtain(void);
+
+/** Показать её с анимацией: выезжает сверху (движение за пальцем). */
+void trip_details_curtain_show(void);
+
+#ifdef __cplusplus
+}
+#endif

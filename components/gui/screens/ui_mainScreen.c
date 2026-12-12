@@ -1493,11 +1493,15 @@ void ui_mainScreen_screen_init(void) {
     lv_obj_set_style_arc_width(ui_ArcVolume, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_add_flag(ui_ArcVolume, LV_OBJ_FLAG_HIDDEN);
     lv_obj_set_style_opa(ui_ArcVolume, LV_OPA_0, LV_PART_MAIN);
+    /* Не перехватывать жесты: арк занимает 400x400 в центре и иначе
+     * съедает свайпы навигации. */
+    lv_obj_remove_flag(ui_ArcVolume, LV_OBJ_FLAG_GESTURE_BUBBLE);
     lv_obj_add_event_cb(ui_ArcVolume, ui_event_volume_changed, LV_EVENT_VALUE_CHANGED, NULL);
 
-    // Делаем кота кликабельным
-    lv_obj_add_flag(ui_ImageCat, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_add_event_cb(ui_ImageCat, ui_event_cat_click, LV_EVENT_CLICKED, NULL);
+    /* Кот НЕ кликабелен (2026-12-12): клик по нему показывал арк
+     * громкости, который занимал 400x400 в центре и перехватывал свайпы
+     * навигации. Вызов громкости будет другим способом. */
+    lv_obj_remove_flag(ui_ImageCat, LV_OBJ_FLAG_CLICKABLE);
 
     // Прозрачные клик-зоны
     ui_ContainerReFuel = lv_obj_create(ui_mainScreen);

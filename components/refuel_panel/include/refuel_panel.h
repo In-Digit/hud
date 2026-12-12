@@ -46,6 +46,9 @@ void refuel_panel_show(void);
 /** Скрыть. */
 void refuel_panel_hide(void);
 
+/** Поднять панель поверх остальных объектов верхнего слоя. */
+void refuel_panel_raise(void);
+
 /** Видима ли сейчас. */
 bool refuel_panel_is_visible(void);
 

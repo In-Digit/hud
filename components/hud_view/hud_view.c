@@ -28,14 +28,12 @@ static bool s_inited    = false;
 #define ZONE_H        90
 #define DOUBLE_TAP_MS 400
 
-static lv_obj_t *s_zone          = NULL;
 static lv_obj_t *s_lbl_indication = NULL;
 static void (*s_cb_gps)(void)    = NULL;
 static lv_timer_t *s_click_timer = NULL;
 static void (*s_cb_single)(void) = NULL;
 static void (*s_cb_double)(void) = NULL;
 
-static void zone_click_cb(lv_event_t *e);
 static void gps_click_cb(lv_event_t *e);
 static void wifi_click_cb(lv_event_t *e);
 static void (*s_cb_wifi)(void) = NULL;
@@ -68,20 +66,15 @@ void hud_view_init(void)
         ESP_LOGE(TAG, "ui_mainScreen == NULL!");
     }
 
-    /* ---- Зона в центре: коты/стрелки и переключение режимов ----
-     * Отдельный прозрачный объект: коты скрываются (мотор заглушен),
-     * а зона должна оставаться кликабельной всегда.
+    /* ---- Зона в центре (коты/стрелки) ----
+     * Раньше клик по ней переключал режим зеркала. Это было временным
+     * решением — УБРАНО (2026-12-12): зеркало будет вызываться иначе,
+     * а весь экран должен быть свободен под свайпы навигации.
+     *
+     * Зону больше не создаём вовсе: она была нужна только для клика,
+     * а будучи на верхнем слое ещё и перехватывала бы жесты.
      */
-    /* На верхнем слое: зона должна работать и на полном, и на
-     * облегчённом экране — они переключаются, а зона остаётся. */
-    s_zone = lv_obj_create(lv_layer_top());
-    lv_obj_remove_style_all(s_zone);
-    lv_obj_set_size(s_zone, ZONE_W, ZONE_H);
-    lv_obj_set_pos(s_zone, ZONE_X, ZONE_Y);
-    lv_obj_add_flag(s_zone, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_add_event_cb(s_zone, zone_click_cb, LV_EVENT_CLICKED, NULL);
-    /* Поднять над котами, чтобы клики доходили. */
-    lv_obj_move_foreground(s_zone);
+    (void)ZONE_W; (void)ZONE_H; (void)ZONE_X; (void)ZONE_Y;
 
     /* ---- Строка индикации: под расходом, зелёная, без прокрутки ----
      * Ширина по содержимому, текст по центру. Сюда идёт город/маршрут
@@ -117,35 +110,6 @@ void hud_view_set_cat_visible(bool visible)
 }
 
 /* Сработал одиночный клик (после таймаута ожидания второго). */
-static void single_click_timer_cb(lv_timer_t *t)
-{
-    lv_timer_delete(t);
-    s_click_timer = NULL;
-    if (s_cb_single) {
-        s_cb_single();
-    }
-}
-
-static void zone_click_cb(lv_event_t *e)
-{
-    if (lv_event_get_code(e) != LV_EVENT_CLICKED) {
-        return;
-    }
-
-    /* Двойной тап: второй клик пришёл, пока тикал таймер ожидания. */
-    if (s_click_timer != NULL) {
-        lv_timer_delete(s_click_timer);
-        s_click_timer = NULL;
-        if (s_cb_double) {
-            s_cb_double();
-        }
-        return;
-    }
-
-    /* Первый клик: ждём DOUBLE_TAP_MS, не придёт ли второй. */
-    s_click_timer = lv_timer_create(single_click_timer_cb, DOUBLE_TAP_MS, NULL);
-}
-
 void hud_view_set_zone_cbs(void (*on_single)(void), void (*on_double)(void))
 {
     s_cb_single = on_single;

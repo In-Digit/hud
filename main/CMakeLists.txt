@@ -29,6 +29,8 @@ idf_component_register(
         udp_cmd
         stations
         splash
+        nav
+        extra_screens
         ftp_server
         refuel_flow
         json
