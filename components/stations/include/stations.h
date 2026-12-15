@@ -27,6 +27,11 @@ extern "C" {
 #define STATIONS_MAX        16      /* сколько алиасов помним */
 #define STATIONS_ALIAS_LEN  64      /* длина одного алиаса */
 
+/* Список АЗС живёт на SD-карте (правится с ПК), NVS — его зеркало.
+ * Выбранная АЗС — в NVS (алиасом, а не индексом: список на карте могут
+ * переставить, и индекс указал бы на другую запись). */
+#define STATIONS_FILE       "/sdcard/STATIONS.CSV"
+
 /** Загрузить список из NVS (при первом запуске создаёт дефолтный). */
 esp_err_t stations_init(void);
 
@@ -47,6 +52,12 @@ esp_err_t stations_add(const char *alias);
  * @return индекс или -1
  */
 int stations_find(const char *needle);
+
+/** Запомнить выбранную АЗС (в NVS, алиасом). */
+void stations_set_selected(int idx);
+
+/** Индекс выбранной АЗС (0, если не сохранена или алиаса больше нет). */
+int stations_get_selected(void);
 
 #ifdef __cplusplus
 }

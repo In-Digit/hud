@@ -29,6 +29,8 @@
 #include "refuel_flow.h"
 #include "logger.h"
 #include "trip.h"
+#include "ota_update.h"
+#include "data_source.h"
 
 static const char *TAG = "SETTINGS";
 
@@ -62,6 +64,9 @@ static lv_obj_t *s_lbl_hud    = NULL;
 static lv_obj_t *s_lbl_gps    = NULL;
 static lv_obj_t *s_lbl_pend   = NULL;
 static lv_obj_t *s_lbl_log    = NULL;
+static lv_obj_t *s_lbl_fw     = NULL;
+static lv_obj_t *s_btn_ota    = NULL;
+static lv_obj_t *s_bar_ota    = NULL;
 static lv_obj_t *s_box_liters = NULL;
 static lv_obj_t *s_lbl_liters = NULL;
 static lv_obj_t *s_box_odo    = NULL;
@@ -177,6 +182,22 @@ static void refresh(void)
         snprintf(buf, sizeof(buf), "%lu", (unsigned long)s_init_odo);
         lv_label_set_text(s_lbl_odo, buf);
     }
+    if (s_lbl_fw && !ota_update_is_running()) {
+        uint32_t fw_sz = ota_update_file_size();
+        if (fw_sz > 0) {
+            if (fw_sz > 1024 * 1024) {
+                snprintf(buf, sizeof(buf), "FW.BIN  %.1f МБ", (double)fw_sz / (1024.0 * 1024.0));
+            } else {
+                snprintf(buf, sizeof(buf), "FW.BIN  %lu КБ", (unsigned long)(fw_sz / 1024));
+            }
+            lv_label_set_text(s_lbl_fw, buf);
+            lv_obj_set_style_text_color(s_lbl_fw, lv_color_hex(C_ACCENT), LV_PART_MAIN);
+        } else {
+            lv_label_set_text(s_lbl_fw, "FW.BIN нет");
+            lv_obj_set_style_text_color(s_lbl_fw, lv_color_hex(C_DIM), LV_PART_MAIN);
+        }
+    }
+
     if (s_lbl_log) {
         long sz = logger_file_size();
         if (sz < 0) {
@@ -442,6 +463,70 @@ static void on_init_apply(lv_event_t *e)
 /*  Сбросы                                                                   */
 /* ========================================================================= */
 
+/* Обновление прошивки: старт OTA из файла на карте. */
+static void on_ota_start(lv_event_t *e)
+{
+    if (lv_event_get_code(e) != LV_EVENT_CLICKED) {
+        return;
+    }
+
+    /* Скорость — чтобы не шить на ходу. */
+    hud_telemetry_t tel;
+    int speed = 0;
+    if (data_source_get(&tel) && tel.valid_speed) {
+        speed = tel.speed_kmh;
+    }
+
+    esp_err_t err = ota_update_start(speed);
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "OTA не запущено: %s", esp_err_to_name(err));
+    } else {
+        ESP_LOGW(TAG, "OTA запущено");
+    }
+    refresh();
+}
+
+/* Периодическое обновление индикатора прошивки (200 мс). */
+static void ota_tick_cb(lv_timer_t *t)
+{
+    (void)t;
+    ota_progress_t p;
+    ota_update_get_progress(&p);
+
+    if (s_bar_ota == NULL) {
+        return;
+    }
+
+    if (p.state == OTA_IDLE || p.state == OTA_FAILED) {
+        /* Ничего не идёт или ошибка — кнопка снова доступна (можно
+         * повторить), полосу скрываем. При ошибке текст остаётся. */
+        if (s_btn_ota && lv_obj_has_flag(s_btn_ota, LV_OBJ_FLAG_HIDDEN)) {
+            lv_obj_remove_flag(s_btn_ota, LV_OBJ_FLAG_HIDDEN);
+        }
+        if (!lv_obj_has_flag(s_bar_ota, LV_OBJ_FLAG_HIDDEN)) {
+            lv_obj_add_flag(s_bar_ota, LV_OBJ_FLAG_HIDDEN);
+        }
+        if (p.state == OTA_FAILED && s_lbl_fw) {
+            lv_label_set_text(s_lbl_fw, p.message);
+            lv_obj_set_style_text_color(s_lbl_fw, lv_color_hex(C_WARN_FG), LV_PART_MAIN);
+        }
+        return;
+    }
+
+    /* Идёт или завершено — прячем кнопку, показываем полосу. */
+    if (s_btn_ota) {
+        lv_obj_add_flag(s_btn_ota, LV_OBJ_FLAG_HIDDEN);
+    }
+    lv_obj_remove_flag(s_bar_ota, LV_OBJ_FLAG_HIDDEN);
+    lv_bar_set_value(s_bar_ota, p.percent, LV_ANIM_OFF);
+
+    if (s_lbl_fw) {
+        lv_label_set_text(s_lbl_fw, p.message);
+        uint32_t col = (p.state == OTA_FAILED) ? C_WARN_FG : C_ACCENT;
+        lv_obj_set_style_text_color(s_lbl_fw, lv_color_hex(col), LV_PART_MAIN);
+    }
+}
+
 /* Сброс лога на карте: файл растёт постоянно, иногда надо начать заново. */
 static void on_log_reset(lv_event_t *e)
 {
@@ -560,8 +645,30 @@ lv_obj_t *settings_screen_create(void)
     mk_button(s_scr, "СБРОСИТЬ ЛОГИ", 30, 502, 220, 58,
               C_WARN, C_WARN_FG, on_log_reset, NULL);
 
-    mk_button(s_scr, "СБРОСИТЬ ПОЕЗДКУ", 280, 502, 260, 58,
+    mk_button(s_scr, "СБРОСИТЬ ПОЕЗДКУ", 280, 502, 230, 58,
               C_WARN, C_WARN_FG, on_trip_reset, NULL);
+
+    /* ================= ПРОШИВКА (нижняя правая часть) ================= */
+
+    mk_label(s_scr, "ПРОШИВКА", 530, 476, &ui_font_BaseFont16, C_TEXT);
+    s_lbl_fw = mk_label(s_scr, "—", 630, 476, &ui_font_BaseFont16, C_DIM);
+
+    s_btn_ota = mk_button(s_scr, "ОБНОВИТЬ ПРОШИВКУ", 530, 502, 460, 58,
+                          C_OK, C_OK_FG, on_ota_start, NULL);
+
+    /* Полоса прогресса — на месте кнопки, скрыта по умолчанию. */
+    s_bar_ota = lv_bar_create(s_scr);
+    lv_obj_set_pos(s_bar_ota, 530, 502);
+    lv_obj_set_size(s_bar_ota, 460, 58);
+    lv_obj_set_style_bg_color(s_bar_ota, lv_color_hex(C_FIELD), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(s_bar_ota, LV_OPA_COVER, LV_PART_MAIN);
+    lv_obj_set_style_bg_color(s_bar_ota, lv_color_hex(C_ACCENT), LV_PART_INDICATOR);
+    lv_obj_set_style_bg_opa(s_bar_ota, LV_OPA_COVER, LV_PART_INDICATOR);
+    lv_bar_set_range(s_bar_ota, 0, 100);
+    lv_obj_add_flag(s_bar_ota, LV_OBJ_FLAG_HIDDEN);
+
+    /* Таймер прогресса прошивки. */
+    lv_timer_create(ota_tick_cb, 200, NULL);
 
     /* ================= КЛАВИАТУРА (поверх, скрыта) ================= */
 

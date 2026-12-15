@@ -256,6 +256,21 @@ static void on_clear(lv_event_t *e)
     input_clear();
 }
 
+/* Выбор АЗС в списке — запоминаем (в NVS, алиасом). */
+static void on_station_changed(lv_event_t *e)
+{
+    if (lv_event_get_code(e) != LV_EVENT_VALUE_CHANGED) {
+        return;
+    }
+    if (s_dd_station == NULL) {
+        return;
+    }
+    uint32_t sel = lv_dropdown_get_selected(s_dd_station);
+    s_station_idx = (int)sel;
+    stations_set_selected(s_station_idx);
+    ESP_LOGI(TAG, "выбрана АЗС: %s", stations_get(s_station_idx));
+}
+
 static void on_select_liters(lv_event_t *e)
 {
     if (lv_event_get_code(e) != LV_EVENT_CLICKED) return;
@@ -527,6 +542,13 @@ esp_err_t refuel_panel_create(void)
          * который точно есть. */
         lv_dropdown_set_symbol(s_dd_station, "v");
 
+        /* Выбор запоминается в NVS (алиасом) и поднимается при следующем
+         * открытии шторки. */
+        s_station_idx = stations_get_selected();
+        lv_dropdown_set_selected(s_dd_station, (uint32_t)s_station_idx);
+        lv_obj_add_event_cb(s_dd_station, on_station_changed,
+                            LV_EVENT_VALUE_CHANGED, NULL);
+
         lv_obj_t *dd_list = lv_dropdown_get_list(s_dd_station);
         if (dd_list != NULL) {
             lv_obj_set_style_text_font(dd_list, &ui_font_BaseFont16, LV_PART_MAIN);
@@ -600,6 +622,20 @@ esp_err_t refuel_panel_create(void)
     return ESP_OK;
 }
 
+/* Выбранная в шторке АЗС (алиас). Пустая строка — не выбрана. */
+const char *refuel_panel_station(void)
+{
+    static char out[STATIONS_ALIAS_LEN];
+    int n = stations_count();
+    int idx = s_station_idx;
+    if (idx < 0 || idx >= n) {
+        out[0] = 0;
+        return out;
+    }
+    snprintf(out, sizeof(out), "%s", stations_get(idx));
+    return out;
+}
+
 void refuel_panel_show(void)
 {
     if (s_panel == NULL) {
@@ -629,6 +665,7 @@ void refuel_panel_show(void)
         }
         lv_dropdown_set_options(s_dd_station, s_station_opts);
         if (s_station_idx >= n) s_station_idx = 0;
+        s_station_idx = stations_get_selected();
         lv_dropdown_set_selected(s_dd_station, (uint32_t)s_station_idx);
     }
 

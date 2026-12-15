@@ -30,6 +30,8 @@ idf_component_register(
         stations
         tires
         trip
+        ota_update
+        refuel_log
         splash
         nav
         extra_screens

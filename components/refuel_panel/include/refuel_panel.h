@@ -43,6 +43,9 @@ esp_err_t refuel_panel_create(void);
 /** Показать (выезд снизу). */
 void refuel_panel_show(void);
 
+/** Выбранная в шторке АЗС (алиас) или "" — для журнала заправок. */
+const char *refuel_panel_station(void);
+
 /** Скрыть. */
 void refuel_panel_hide(void);
 

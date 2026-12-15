@@ -14,4 +14,5 @@ idf_component_register(
         udp_cmd
         refuel_flow
         trip
+        ota_update
 )

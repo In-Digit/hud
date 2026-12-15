@@ -87,6 +87,9 @@ static uint64_t s_fuel_ml = 0;
 static uint64_t s_dist_m  = 0;
 static bool     s_counters_ok = false;
 
+/* Пауза записи в NVS (на время обновления прошивки). */
+static volatile bool s_paused = false;
+
 /* ---- Время ----
  * trip_tick вызывается из таймера приборки (100 мс), а НЕ раз в секунду.
  * Раньше каждый вызов прибавлял +1 сек — время раздувалось в 10 раз:
@@ -440,9 +443,11 @@ void trip_tick(bool engine, int speed,
 
     s_st.engine = engine;
 
-    /* Периодическое сохранение — чтобы перезагрузка не потеряла накопленное. */
+    /* Периодическое сохранение — чтобы перезагрузка не потеряла накопленное.
+     * На время OTA запись в NVS приостановлена (s_paused). */
     int64_t now = esp_timer_get_time();
-    if (need_save || (s_st.active && (now - s_last_save_us) > TRIP_SAVE_PERIOD_MS * 1000LL)) {
+    if (!s_paused &&
+        (need_save || (s_st.active && (now - s_last_save_us) > TRIP_SAVE_PERIOD_MS * 1000LL))) {
         save();
     }
 
@@ -574,6 +579,12 @@ void trip_finish_manual(void)
 bool trip_is_manual(void)
 {
     return s_st.manual;
+}
+
+void trip_set_paused(bool paused)
+{
+    s_paused = paused;
+    ESP_LOGI(TAG, "запись в NVS %s", paused ? "приостановлена" : "возобновлена");
 }
 
 void trip_set_fuel_price(float price_per_l)

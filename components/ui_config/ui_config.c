@@ -168,7 +168,19 @@ esp_err_t ui_config_load(hud_state_t *st, bool create_if_missing)
     get_i32(root, "LPH_MAX",   &st->lphMax);
     get_f32(root, "LPH_STEP",  &st->lphStep);
 
+    /* ---- Миграция: ключа REFUEL_URL может ещё не быть ----
+     * В уже существующем файле его нет (ключ появился 2026-12-15).
+     * Дописываем дефолт, чтобы было что править с ПК. Значения только
+     * что прочитаны из файла — перезапись их не меняет. */
+    bool need_url = !cJSON_IsString(
+        cJSON_GetObjectItemCaseSensitive(root, "REFUEL_URL"));
+
     cJSON_Delete(root);
+
+    if (need_url) {
+        ESP_LOGI(TAG, "в файле нет REFUEL_URL — дописываю дефолт");
+        ui_config_save(st);
+    }
 
     ESP_LOGI(TAG, "настройки загружены из %s", UI_CONFIG_PATH);
     return ESP_OK;
@@ -177,6 +189,46 @@ esp_err_t ui_config_load(hud_state_t *st, bool create_if_missing)
 /* ------------------------------------------------------------------------- */
 /*  Запись                                                                   */
 /* ------------------------------------------------------------------------- */
+
+esp_err_t ui_config_get_refuel_url(char *out, size_t out_len)
+{
+    if (out == NULL || out_len == 0) {
+        return ESP_ERR_INVALID_ARG;
+    }
+
+    snprintf(out, out_len, "%s", UI_CONFIG_REFUEL_URL_DEFAULT);
+
+    FILE *f = fopen(UI_CONFIG_PATH, "rb");
+    if (f == NULL) {
+        ESP_LOGI(TAG, "ui_config нет — REFUEL_URL беру дефолтный");
+        return ESP_ERR_NOT_FOUND;
+    }
+
+    char buf[4096];
+    size_t n = fread(buf, 1, sizeof(buf) - 1, f);
+    fclose(f);
+    buf[n] = '\0';
+
+    cJSON *root = cJSON_Parse(buf);
+    if (root == NULL) {
+        ESP_LOGW(TAG, "ui_config битый — REFUEL_URL дефолтный");
+        return ESP_ERR_NOT_FOUND;
+    }
+
+    cJSON *url = cJSON_GetObjectItemCaseSensitive(root, "REFUEL_URL");
+    esp_err_t ret = ESP_ERR_NOT_FOUND;
+    if (cJSON_IsString(url) && url->valuestring != NULL &&
+        url->valuestring[0] != 0 &&
+        strncmp(url->valuestring, "http", 4) == 0) {
+        snprintf(out, out_len, "%s", url->valuestring);
+        ret = ESP_OK;
+    } else {
+        ESP_LOGW(TAG, "REFUEL_URL пуст или не http — беру дефолтный");
+    }
+
+    cJSON_Delete(root);
+    return ret;
+}
 
 esp_err_t ui_config_save(const hud_state_t *st)
 {
@@ -249,6 +301,10 @@ esp_err_t ui_config_save(const hud_state_t *st)
     cJSON_AddNumberToObject(root, "LPH_MIN",    st->lphMin);
     cJSON_AddNumberToObject(root, "LPH_MAX",    st->lphMax);
     cJSON_AddNumberToObject(root, "LPH_STEP",   st->lphStep);
+
+    /* Адрес сервера чеков. В созданный файл пишем дефолт, чтобы было
+     * что править; дальше читается из файла (см. ui_config_get_refuel_url). */
+    cJSON_AddStringToObject(root, "REFUEL_URL", UI_CONFIG_REFUEL_URL_DEFAULT);
 
     char *text = cJSON_Print(root);
     cJSON_Delete(root);

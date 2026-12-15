@@ -68,6 +68,9 @@
 #include "stations.h"
 #include "tires.h"
 #include "trip.h"
+#include "ota_update.h"
+#include "refuel_log.h"
+#include "refuel_panel.h"
 #include "splash.h"
 #include "nav.h"
 #include "extra_screens.h"
@@ -369,6 +372,16 @@ static void on_refuel_confirm(refuel_mode_t mode, float liters,
         snprintf(buf, sizeof(buf), "заправка +%.0f л", liters);
     }
     triplog_event(buf);
+
+    /* Журнал заправок на карте: ручной ввод тоже факт заправки. */
+    {
+        const char *st = refuel_panel_station();
+        uint32_t odo_km = 0;
+        if (g_state.validOdo) {
+            odo_km = g_state.odoKm;
+        }
+        refuel_log_add(0, liters, price, st, true, odo_km);
+    }
 }
 
 /* ------------------------------------------------------------------------- */
@@ -1042,6 +1055,26 @@ static bool clock_sync_from_internet(void);
 
 static void view_timer_cb(lv_timer_t *t)
 {
+    /* ---- Подтверждение прошивки после OTA ----
+     * Загрузчик с rollback держит новый образ в PENDING_VERIFY. Если
+     * приложение не пометит его валидным — следующий ребут вернёт
+     * прошлый слот. Ждём 10 секунд успешной работы (интерфейс жив,
+     * таймеры идут), затем помечаем. Привязываться к сети НЕЛЬЗЯ:
+     * роутер может быть выключен, и тогда хорошая прошивка откатится. */
+    {
+        static int64_t s_ota_verify_us = 0;
+        static bool    s_ota_verified  = false;
+
+        if (!s_ota_verified) {
+            if (s_ota_verify_us == 0) {
+                s_ota_verify_us = esp_timer_get_time();
+            } else if ((esp_timer_get_time() - s_ota_verify_us) >= 10LL * 1000000LL) {
+                s_ota_verified = true;   /* один раз */
+                ota_mark_running_valid();
+            }
+        }
+    }
+
     (void)t;
 
     /* Сервисный режим: экран заморожен, приборку не трогаем —
@@ -1682,7 +1715,6 @@ static bool ap_list_has(const wifi_ap_record_t *recs, uint16_t n, const char *ss
  * ручной ввод. Чек только добавляет литры.
  */
 
-#define AUTO_REFUEL_HP_URL    "http://46.32.72.79:8506/v1/fuel/latest"
 #define AUTO_REFUEL_POLL_MS   (10 * 60 * 1000)
 #define REFUEL_NVS_NS         "hud"
 #define REFUEL_NVS_VER        "refuel_ver"
@@ -1714,8 +1746,18 @@ static void refuel_version_save(int32_t v)
 /* GET чека с HP. Возвращает ESP_OK; NOT_FOUND — свежих нет. */
 static esp_err_t refuel_fetch_latest(int32_t *out_version, float *out_liters)
 {
+    /* Адрес берём из ui_config.json (ключ REFUEL_URL) КАЖДЫЙ раз —
+     * правка на карте подхватывается без перезагрузки. Нет ключа/файла —
+     * используется дефолт из ui_config.h. */
+    static char url[160];
+    if (ui_config_get_refuel_url(url, sizeof(url)) != ESP_OK) {
+        ESP_LOGI(TAG, "[refuel] адрес сервера: дефолтный");
+    } else {
+        ESP_LOGI(TAG, "[refuel] адрес сервера: из ui_config.json");
+    }
+
     esp_http_client_config_t cfg = {
-        .url = AUTO_REFUEL_HP_URL,
+        .url = url,
         .method = HTTP_METHOD_GET,
         .timeout_ms = 8000,
     };
@@ -1791,6 +1833,18 @@ static bool refuel_try_fetch(float current_fuel_l)
         return false;
     }
 
+    /* ---- ЗАЩИТА ОТ ДУБЛЕЙ ----
+     * Номер чека хранится в NVS. Если NVS обнулится (перепрошивка, сбой),
+     * приложение применит тот же чек заново и нальёт в бак лишние литры.
+     * Журнал на карте переживает сброс NVS: ищем номер в нём. */
+    if (refuel_log_has_version(version)) {
+        ESP_LOGW(TAG, "[refuel] чек %ld уже в журнале — пропускаю, "
+                      "восстанавливаю номер в NVS", (long)version);
+        refuel_version_save(version);
+        s_refuel_seen_version = version;
+        return false;
+    }
+
     esp_err_t err = refuel_flow_on_receipt(liters, current_fuel_l);
     if (err != ESP_OK) {
         ESP_LOGW(TAG, "[refuel] чек %ld не применён: %s",
@@ -1808,6 +1862,17 @@ static bool refuel_try_fetch(float current_fuel_l)
     char ev[96];
     snprintf(ev, sizeof(ev), "заправка по чеку %.2f л", liters);
     triplog_event(ev);
+
+    /* Журнал на карте: история + защита от дублей после сброса NVS.
+     * АЗС в чеке пока не приходит — задел на будущее. */
+    {
+        uint32_t odo_km = 0;
+        if (g_state.validOdo) {
+            odo_km = g_state.odoKm;
+        }
+        refuel_log_add(version, liters, s_refuel_price_per_l, "", false, odo_km);
+    }
+
     ESP_LOGI(TAG, "[refuel] чек %.2f л применён (version %ld)", liters, (long)version);
     return true;
 }
@@ -2398,6 +2463,7 @@ void app_main(void)
          * номер догоним повторным GET. Опрос — раз в 10 минут. */
         refuel_version_load();
         refuel_flow_init();
+        refuel_log_init();
     }
 
     /* ---- STAGE 8: финализация ---- */

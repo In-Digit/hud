@@ -204,6 +204,37 @@ void logger_flush(void)
     fclose(f);
 }
 
+size_t logger_drain(uint32_t max_chunks)
+{
+    if (!s_sd_ready) {
+        return 0;
+    }
+
+    /* Паузу НЕ снимаем: штатная задача сброса не должна лезть на карту
+     * одновременно с нами (два fopen на один файл при FS_LOCK=0).
+     * Пишем сами, по кускам, пока буфер не опустеет. */
+    size_t total = 0;
+    for (uint32_t i = 0; i < max_chunks; i++) {
+        char chunk[1024];
+        size_t n = ring_pop(chunk, sizeof(chunk));
+        if (n == 0) {
+            break;   /* буфер пуст — готово */
+        }
+
+        FILE *f = fopen(LOG_FILE, "ab");
+        if (f == NULL) {
+            ESP_LOGW(TAG, "drain: не открыть %s (errno=%d)", LOG_FILE, errno);
+            return total;
+        }
+        fwrite(chunk, 1, n, f);
+        fclose(f);
+        total += n;
+    }
+
+    ESP_LOGI(TAG, "drain: слито %u байт на карту", (unsigned)total);
+    return total;
+}
+
 static void flush_task(void *arg)
 {
     (void)arg;

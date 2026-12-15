@@ -26,6 +26,13 @@ extern "C" {
 
 #define UI_CONFIG_PATH "/sdcard/ui_config.json"
 
+/* Адрес домашнего сервера, отдающего последний чек (GET).
+ * Правьте в ui_config.json — ключ REFUEL_URL. Переезд сервера на
+ * другой адрес не требует пересборки прошивки.
+ * Если ключа нет или файла нет — используется этот дефолт. */
+#define UI_CONFIG_REFUEL_URL_DEFAULT \
+    "http://46.32.72.79:8506/v1/fuel/latest"
+
 /**
  * Загрузить настройки в структуру.
  *
@@ -39,6 +46,17 @@ esp_err_t ui_config_load(hud_state_t *st, bool create_if_missing);
 
 /** Записать текущие настройки из структуры в файл. */
 esp_err_t ui_config_save(const hud_state_t *st);
+
+/**
+ * Прочитать адрес сервера чеков из ui_config.json (ключ REFUEL_URL).
+ * Читается каждый раз — правка на карте подхватывается без перезагрузки.
+ *
+ * @param out     буфер для адреса
+ * @param out_len размер буфера
+ * @return ESP_OK — взят из файла; ESP_ERR_NOT_FOUND — использован дефолт
+ *         (файла/ключа нет или значение пустое/битое)
+ */
+esp_err_t ui_config_get_refuel_url(char *out, size_t out_len);
 
 #ifdef __cplusplus
 }

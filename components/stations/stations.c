@@ -18,8 +18,9 @@
 
 static const char *TAG = "STATIONS";
 
-#define NVS_NS   "hud"
-#define NVS_KEY  "stations"
+#define NVS_NS       "hud"
+#define NVS_KEY      "stations"
+#define NVS_KEY_SEL  "station_sel"
 
 /* Дефолтный список: первая запись из реального чека Алексея. */
 static const char *DEFAULT_STATION =
@@ -55,8 +56,67 @@ static void save(void)
     }
 }
 
+/* ---- SD-файл: список АЗС (источник правды) ---- */
+
+static void save_to_file(void)
+{
+    FILE *f = fopen(STATIONS_FILE, "w");
+    if (f == NULL) {
+        ESP_LOGW(TAG, "не открыть %s для записи", STATIONS_FILE);
+        return;
+    }
+
+    fprintf(f, "# алиас АЗС; один на строку, # — комментарий\n");
+    for (int i = 0; i < s_count; i++) {
+        fprintf(f, "%s\n", s_list[i]);
+    }
+    fclose(f);
+    ESP_LOGI(TAG, "список АЗС сохранён на карту (%d)", s_count);
+}
+
+/* Загрузить из файла. true — файл был и что-то дал. */
+static bool load_from_file(void)
+{
+    FILE *f = fopen(STATIONS_FILE, "r");
+    if (f == NULL) {
+        return false;
+    }
+
+    s_count = 0;
+    char line[STATIONS_ALIAS_LEN * 2];
+    while (fgets(line, sizeof(line), f) != NULL && s_count < STATIONS_MAX) {
+        if (line[0] == '#' || line[0] == '\n' || line[0] == '\r') {
+            continue;
+        }
+        /* Убрать перевод строки. */
+        size_t len = strlen(line);
+        while (len > 0 && (line[len - 1] == '\n' || line[len - 1] == '\r')) {
+            line[--len] = 0;
+        }
+        if (len == 0) {
+            continue;
+        }
+        normalize(line, s_list[s_count], STATIONS_ALIAS_LEN);
+        s_count++;
+    }
+    fclose(f);
+
+    if (s_count == 0) {
+        return false;
+    }
+    ESP_LOGI(TAG, "список АЗС прочитан с карты (%d)", s_count);
+    return true;
+}
+
 static void load(void)
 {
+    /* Приоритет: карта (правится с ПК) -> NVS (зеркало) -> дефолт. */
+    if (load_from_file()) {
+        /* Карта — источник правды; обновляем зеркало в NVS. */
+        save();
+        return;
+    }
+
     s_count = 0;
 
     nvs_handle_t h;
@@ -88,6 +148,10 @@ static void load(void)
         save();
         ESP_LOGI(TAG, "список пуст — создан дефолтный: %s", s_list[0]);
     }
+
+    /* Карты нет или файл пуст — переносим список на карту, чтобы было
+     * что править с ПК. */
+    save_to_file();
 }
 
 /* ------------------------------------------------------------------------- */
@@ -170,10 +234,55 @@ esp_err_t stations_add(const char *alias)
     normalize(alias, s_list[s_count], STATIONS_ALIAS_LEN);
     s_count++;
     save();
+    save_to_file();
     if (s_mutex) xSemaphoreGive(s_mutex);
 
     ESP_LOGI(TAG, "добавлен алиас АЗС: %s", alias);
     return ESP_OK;
+}
+
+void stations_set_selected(int idx)
+{
+    if (s_mutex) xSemaphoreTake(s_mutex, portMAX_DELAY);
+    if (idx < 0 || idx >= s_count) {
+        if (s_mutex) xSemaphoreGive(s_mutex);
+        return;
+    }
+
+    nvs_handle_t h;
+    if (nvs_open(NVS_NS, NVS_READWRITE, &h) == ESP_OK) {
+        nvs_set_str(h, NVS_KEY_SEL, s_list[idx]);
+        nvs_commit(h);
+        nvs_close(h);
+    }
+    if (s_mutex) xSemaphoreGive(s_mutex);
+}
+
+int stations_get_selected(void)
+{
+    char alias[STATIONS_ALIAS_LEN] = "";
+
+    nvs_handle_t h;
+    if (nvs_open(NVS_NS, NVS_READONLY, &h) == ESP_OK) {
+        size_t len = sizeof(alias);
+        nvs_get_str(h, NVS_KEY_SEL, alias, &len);
+        nvs_close(h);
+    }
+
+    if (alias[0] == 0) {
+        return 0;
+    }
+
+    if (s_mutex) xSemaphoreTake(s_mutex, portMAX_DELAY);
+    int idx = 0;
+    for (int i = 0; i < s_count; i++) {
+        if (strcmp(s_list[i], alias) == 0) {
+            idx = i;
+            break;
+        }
+    }
+    if (s_mutex) xSemaphoreGive(s_mutex);
+    return idx;
 }
 
 int stations_find(const char *needle)
