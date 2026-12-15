@@ -24,6 +24,14 @@ from tkinter import filedialog, messagebox, ttk
 # Корень FTP на HUD. Сервер стартует в /sdcard (см. components/ftp_server).
 REMOTE_ROOT = "/sdcard"
 
+# Прошивка HUD: путь ЖЁСТКО привязан к дереву проекта.
+# build/fiona_hud.bin лежит рядом с tools/ — поднимаемся на уровень выше.
+FIRMWARE_LOCAL = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                              "build", "fiona_hud.bin")
+
+# Имя на карте: 8.3-совместимое (см. components/ota_update).
+FIRMWARE_REMOTE = REMOTE_ROOT + "/FW.BIN"
+
 # Конфиг рядом со скриптом — чтобы IP и папка запоминались.
 CONFIG_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                            "fiona_ftp_config.json")
@@ -33,7 +41,7 @@ class FionaSync:
     def __init__(self, root):
         self.root = root
         self.root.title("Fiona HUD — файлы по FTP")
-        self.root.geometry("680x460")
+        self.root.geometry("680x540")
         self.ftp = None
         self.cfg = self._load_cfg()
 
@@ -82,6 +90,10 @@ class FionaSync:
 
         tk.Button(acts, text="⬆  ЗАЛИТЬ ПАПКУ на SD-карту", height=2,
                   bg="#e8a09e", command=self.upload_all).pack(fill="x")
+
+        tk.Button(acts, text="⬆  ЗАЛИТЬ ПРОШИВКУ (FW.BIN)", height=2,
+                  bg="#f0c674", command=self.upload_firmware).pack(
+            fill="x", pady=(6, 0))
 
         # ---------- Прогресс ----------
         self.progress = ttk.Progressbar(root, mode="indeterminate")
@@ -306,6 +318,125 @@ class FionaSync:
             messagebox.showinfo("Готово", "Заливка завершена")
         except Exception as e:
             self.progress.stop()
+            messagebox.showerror("Ошибка заливки", f"{type(e).__name__}: {e}")
+
+    # ---------------------------------------------------------------- прошивка
+    def _check_firmware(self, path):
+        """Проверки образа до отправки — те же, что делает HUD.
+
+        Заголовок esp_app_desc_t лежит по смещению 0x20:
+          [0x20] магия 0xABCD5432
+          [+16]  версия (32 байта)
+          [+48]  имя проекта (32 байта)
+          [+80]  время сборки (16 байт)
+          [+96]  дата сборки (16 байт)
+
+        Возвращает (ok, описание) — описание идёт в лог.
+        """
+        import struct
+
+        try:
+            with open(path, "rb") as f:
+                head = f.read(0x20 + 112)
+                size = os.path.getsize(path)
+        except OSError as e:
+            return False, f"не открыть файл: {e}"
+
+        if len(head) < 0x20 + 112:
+            return False, "файл слишком мал — это не образ прошивки"
+
+        magic = struct.unpack_from("<I", head, 0x20)[0]
+        if magic != 0xABCD5432:
+            return False, f"магия не та: 0x{magic:08X} (ждали 0xABCD5432)"
+
+        def _str(off, ln):
+            return head[off:off + ln].split(b"\x00", 1)[0].decode(
+                "utf-8", errors="replace")
+
+        project = _str(0x20 + 48, 32)
+        version = _str(0x20 + 16, 32)
+        date    = _str(0x20 + 96, 16)
+        time    = _str(0x20 + 80, 16)
+
+        if project != "fiona_hud":
+            return False, f"чужой проект: '{project}' (ждали 'fiona_hud')"
+
+        # Слот OTA — 0x7F0000 байт.
+        if size > 0x7F0000:
+            return False, f"образ {size} байт больше слота OTA (0x7F0000)"
+
+        return True, (f"проект={project} версия={version} "
+                      f"собран {date} {time} размер={size} байт")
+
+    def upload_firmware(self):
+        """Залить build/fiona_hud.bin на карту как FW.BIN.
+
+        Дальше на HUD: Настройки -> ОБНОВИТЬ ПРОШИВКУ.
+        Путь к прошивке жёсткий (FIRMWARE_LOCAL) — никаких полей выбора.
+        """
+        if not self.ftp:
+            messagebox.showerror("Ошибка", "Сначала подключитесь к FTP")
+            return
+
+        path = FIRMWARE_LOCAL
+        self.log("=== заливка прошивки ===")
+        self.log(f"  файл: {path}")
+
+        if not os.path.isfile(path):
+            self.log("  ✗ файла нет — сначала собери прошивку (./idf55.sh build)")
+            messagebox.showerror("Нет прошивки",
+                                 f"Не найден файл:\n{path}\n\n"
+                                 "Соберите прошивку: ./idf55.sh build")
+            return
+
+        ok, desc = self._check_firmware(path)
+        self.log(f"  проверка: {'ОК' if ok else 'ОТКАЗ'} — {desc}")
+        if not ok:
+            messagebox.showerror("Образ не подходит", desc)
+            return
+
+        size = os.path.getsize(path)
+        sent = 0
+
+        try:
+            self.progress.config(mode="determinate", maximum=size, value=0)
+            self.progress.start(50)
+
+            def _cb(block):
+                nonlocal sent
+                sent += len(block)
+                self.progress.config(value=sent)
+                self.root.update_idletasks()
+
+            with open(path, "rb") as f:
+                self.ftp.storbinary(f"STOR {FIRMWARE_REMOTE}", f, 1024, _cb)
+
+            self.progress.stop()
+            self.progress.config(mode="indeterminate")
+
+            # Контроль размера: что легло на карту = что отправляли.
+            remote_size = self.ftp.size(FIRMWARE_REMOTE)
+            self.log(f"  отправлено {sent} байт, на карте {remote_size} байт")
+
+            if remote_size != size:
+                self.log("  ✗ размер на карте не совпал с локальным — повторите")
+                messagebox.showwarning(
+                    "Размер не совпал",
+                    f"Локально {size} байт, на карте {remote_size}.\n"
+                    "Повторите заливку.")
+                return
+
+            self.log("  ✓ прошивка на карте: " + FIRMWARE_REMOTE)
+            self.log("  Дальше на HUD: Настройки -> ОБНОВИТЬ ПРОШИВКУ")
+            messagebox.showinfo(
+                "Готово",
+                "Прошивка залита на карту как FW.BIN.\n\n"
+                "На HUD: Настройки -> ОБНОВИТЬ ПРОШИВКУ.\n"
+                "Машина должна стоять.")
+        except Exception as e:
+            self.progress.stop()
+            self.progress.config(mode="indeterminate")
+            self.log(f"  ✗ ошибка заливки: {type(e).__name__}: {e}")
             messagebox.showerror("Ошибка заливки", f"{type(e).__name__}: {e}")
 
     def _upload_tree(self, local_dir, remote_dir):
