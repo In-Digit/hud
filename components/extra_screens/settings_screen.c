@@ -440,22 +440,15 @@ static void on_init_apply(lv_event_t *e)
      *   если задан одометр — шлём REFUEL(0 л, odo), он обновит одометр;
      *   бак ставим отдельной командой init.
      */
-    if (s_init_l > 0) {
-        esp_err_t err = udp_cmd_tank_init((float)s_init_l);
-        if (err == ESP_OK) {
-            ESP_LOGI(TAG, "бак инициализирован: %lu л", (unsigned long)s_init_l);
-        } else {
-            ESP_LOGW(TAG, "бак не инициализирован: %s", esp_err_to_name(err));
-        }
-    }
-
-    if (s_init_odo > 0) {
-        esp_err_t err = udp_cmd_refuel(0.0f, false, s_init_odo, 0.0f);
-        if (err == ESP_OK) {
-            ESP_LOGI(TAG, "одометр отправлен: %lu миль", (unsigned long)s_init_odo);
-        } else {
-            ESP_LOGW(TAG, "одометр не отправлен: %s", esp_err_to_name(err));
-        }
+    /* ОДНА команда: бак + одометр. Раньше одометр шёл отдельным REFUEL
+     * с is_full=false — роутер в этой ветке его не обрабатывал, мили
+     * терялись, и на приборке оставался старый пробег. */
+    esp_err_t err = udp_cmd_tank_init((float)s_init_l, s_init_odo);
+    if (err == ESP_OK) {
+        ESP_LOGI(TAG, "инициализация отправлена: бак %lu л, одометр %lu миль",
+                 (unsigned long)s_init_l, (unsigned long)s_init_odo);
+    } else {
+        ESP_LOGW(TAG, "инициализация не отправлена: %s", esp_err_to_name(err));
     }
 }
 

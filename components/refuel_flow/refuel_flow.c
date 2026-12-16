@@ -159,7 +159,7 @@ esp_err_t refuel_flow_on_receipt(float liters, float current_fuel_l)
         float need_down = taken - liters;
         float target = current_fuel_l - need_down;
         if (target < 0.0f) target = 0.0f;
-        err = udp_cmd_tank_init(target);
+        err = udp_cmd_tank_init(target, 0);
         ESP_LOGI(TAG, "чек %.2f л < занятых %.2f: бак инициализирую в %.1f л "
                       "(было %.1f, минус %.1f)",
                  liters, taken, target, current_fuel_l, need_down);
@@ -190,11 +190,8 @@ esp_err_t refuel_flow_on_manual(float liters, bool is_full, bool is_init,
      * и одометр никогда не обновлялся (бит 34 оставался сентинелом). */
     esp_err_t err;
     if (is_init) {
-        /* init ставит бак точно; одометр (если задан) — отдельной командой. */
-        err = udp_cmd_tank_init(liters);
-        if (odo_miles > 0) {
-            udp_cmd_refuel(0.0f, false, odo_miles, 0.0f);
-        }
+        /* init ставит бак точно И обновляет одометр одной командой. */
+        err = udp_cmd_tank_init(liters, odo_miles);
     } else {
         err = udp_cmd_refuel(liters, is_full, odo_miles, 0.0f);
     }

@@ -73,7 +73,12 @@ esp_err_t udp_cmd_refuel(float liters, bool is_full,
  * Установить бак РОВНО в liters (инициализация, не «полный бак»).
  * Используется «виртуальной канистрой»: поправить бак на известное значение.
  */
-esp_err_t udp_cmd_tank_init(float liters);
+/**
+ * Инициализация бака: поставить РОВНО liters.
+ * @param odo_miles одометр в милях (0 = не менять). Роутер сам переведёт
+ *                  в километры и запомнит репер.
+ */
+esp_err_t udp_cmd_tank_init(float liters, uint32_t odo_miles);
 
 /**
  * Отправить калибровку масштаба резины.
