@@ -126,6 +126,11 @@ static lv_obj_t * tach_shadow_lines[4];
 static lv_obj_t * event_indicator_speed = NULL;
 static lv_obj_t * event_indicator_tach = NULL;
 
+/* Четыре диагонали вокруг шкалы топлива — индикатор передачи АКПП.
+ * Порядок «слева направо»: внешняя левая, внутренняя левая,
+ * внутренняя правая, внешняя правая. */
+static lv_obj_t * gear_lines[4];
+
 static lv_timer_t * hide_timer = NULL;
 static lv_anim_t volume_anim;
 
@@ -892,6 +897,61 @@ void fiona_set_coolant_temp(int16_t temp) {
     update_coolant_temp_indicator();
 }
 void fiona_set_fan_speed(uint8_t speed) { cur_fan = speed; update_fan_speed_indicator(); }
+
+/* ---- Индикатор передачи АКПП ----
+ * Четыре диагонали вокруг шкалы топлива, слева направо: 1-я...4-я.
+ * Цвет — цвет тахометра (передаёт hud_view). Неясная передача
+ * (confidence < 60) — 50% яркости, N/P или нет передачи — погашены. */
+void fiona_set_gear(uint8_t gear, uint8_t confidence, uint32_t color)
+{
+    lv_color_t c = lv_color_hex(color);
+    bool lit = (gear >= 1 && gear <= 4);
+    bool certain = (confidence >= 60);
+
+    for (int i = 0; i < 4; i++) {
+        lv_obj_t *ln = gear_lines[i];
+        if (!ln) continue;
+        if (lit && i < gear) {
+            lv_obj_set_style_line_color(ln, c, LV_PART_MAIN);
+            lv_obj_set_style_line_opa(ln, certain ? LV_OPA_COVER : LV_OPA_50, LV_PART_MAIN);
+        } else {
+            lv_obj_set_style_line_opa(ln, LV_OPA_0, LV_PART_MAIN);
+        }
+    }
+}
+
+/* ---- Индикатор усталости (справа, зеркально ОЖ) ----
+ * Шкала: ratio = накопленные часы / порог DEMAND текущих условий.
+ * Подпись: время поездки H:MM. show=false — мигание на DEMAND. */
+void fiona_set_fatigue(float ratio, uint32_t color, uint32_t trip_sec, bool show)
+{
+    lv_color_t c = lv_color_hex(color);
+    if (ratio < 0.0f) ratio = 0.0f;
+    if (ratio > 1.0f) ratio = 1.0f;
+
+    if (ind_fan_speed_line) {
+        float start_x = IND_FAN_SPEED_LEFT_X, start_y = IND_FAN_SPEED_Y_LEFT;
+        float end_x = IND_FAN_SPEED_LEFT_X +
+                      (IND_FAN_SPEED_RIGHT_X - IND_FAN_SPEED_LEFT_X) * ratio;
+        float end_y = IND_FAN_SPEED_Y_LEFT +
+                      (IND_FAN_SPEED_Y_RIGHT - IND_FAN_SPEED_Y_LEFT) * ratio;
+        update_indicator_line(ind_fan_speed_line, start_x, start_y,
+                              end_x, end_y, (float)LINE_W_INDICATOR_BRIGHT);
+        lv_obj_set_style_line_color(ind_fan_speed_line, c, LV_PART_MAIN);
+        lv_obj_set_style_line_opa(ind_fan_speed_line,
+                                  show ? LV_OPA_COVER : LV_OPA_0, LV_PART_MAIN);
+    }
+
+    if (ui_LabelVentPWM) {
+        char buf[16];
+        snprintf(buf, sizeof(buf), "%lu:%02lu",
+                 (unsigned long)(trip_sec / 3600),
+                 (unsigned long)((trip_sec / 60) % 60));
+        lv_label_set_text(ui_LabelVentPWM, buf);
+        lv_obj_set_style_text_color(ui_LabelVentPWM, c, LV_PART_MAIN);
+        lv_obj_set_style_text_opa(ui_LabelVentPWM, show ? 255 : 0, LV_PART_MAIN);
+    }
+}
 void fiona_set_instant_fuel(uint8_t rate) { if (rate > FIONA_INST_FUEL_MAX) rate = FIONA_INST_FUEL_MAX; cur_fuel_rate = rate; update_instant_fuel_indicator(); }
 
 void fiona_set_fuel_level(uint16_t level_liters) {
@@ -1295,6 +1355,11 @@ void ui_mainScreen_screen_init(void) {
     create_line(ui_mainScreen, 608.0f,513.0f, 891.0f,513.0f, &style_contour_dim);
     event_indicator_speed = create_line(ui_mainScreen, 496.0f,391.0f, 416.0f,513.0f, &style_contour_dim);
     event_indicator_tach  = create_line(ui_mainScreen, 528.0f,391.0f, 608.0f,513.0f, &style_contour_dim);
+
+    gear_lines[0] = speed_shadow_lines[3];
+    gear_lines[1] = event_indicator_speed;
+    gear_lines[2] = event_indicator_tach;
+    gear_lines[3] = tach_shadow_lines[3];
 
     create_line(ui_mainScreen, 29.25f,67.25f, 79.0f,35.25f, &style_top);
     create_line(ui_mainScreen, 79.0f,35.0f, 274.0f,8.0f, &style_top);

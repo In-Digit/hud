@@ -70,6 +70,12 @@ float fatigue_hours(void);
 /** Текущий уровень. */
 fatigue_level_t fatigue_level(void);
 
+/**
+ * Порог DEMAND (часы) для ТЕКУЩИХ условий: 9 ч комфортно, 5 ч некомфортно.
+ * Нужен шкале усталости на приборке: она заполняется до этого порога.
+ */
+float fatigue_demand_hours(void);
+
 /** Идёт ли сейчас некомфортный режим. */
 bool fatigue_is_uncomfortable(void);
 

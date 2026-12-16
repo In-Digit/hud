@@ -322,6 +322,14 @@ void hud_view_update(const hud_state_t *st)
         fiona_set_rpm((uint16_t)st->rpmValue);
         fiona_set_rpm_digit_color(hud_color_rpm(st));
     }
+
+    /* ---- Передача АКПП: четыре диагонали вокруг шкалы топлива ----
+     * Цвет — цвет тахометра. Нет передачи / N-P — погашены. */
+    {
+        uint8_t gear = st->validGear ? (uint8_t)st->gearValue : 0;
+        uint8_t conf = st->validGear ? (uint8_t)st->gearConfidence : 0;
+        fiona_set_gear(gear, conf, hud_color_rpm(st));
+    }
     if (st->validTemp) {
         fiona_set_coolant_temp((int16_t)st->tempValue);
         fiona_set_coolant_temp_digit_color(hud_color_temp(st));

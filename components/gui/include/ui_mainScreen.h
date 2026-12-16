@@ -175,6 +175,14 @@ void fiona_set_speed_shadow_color(uint32_t color);
 void fiona_set_tach_shadow_color(uint32_t color);
 void fiona_set_event_indicators(bool on);
 
+/** Индикатор передачи АКПП: 4 диагонали вокруг шкалы топлива.
+ *  color — цвет тахометра; confidence<60 -> 50% яркости; gear 0 -> погашены. */
+void fiona_set_gear(uint8_t gear, uint8_t confidence, uint32_t color);
+
+/** Индикатор усталости (правый, зеркально ОЖ).
+ *  ratio = часы/порог DEMAND; trip_sec — время поездки; show — мигание. */
+void fiona_set_fatigue(float ratio, uint32_t color, uint32_t trip_sec, bool show);
+
 void fiona_set_time_digit(const char * time_str);
 void fiona_set_instant_fuel_text(uint8_t rate_lh, uint8_t rate_l100);
 void fiona_set_status_down(const char * text);

@@ -1368,6 +1368,45 @@ static void view_timer_cb(lv_timer_t *t)
         trip_tick(engine, spd, g_state.fuelConsumedMl, g_state.distanceM,
                   data_source_get_age_ms() < DATA_STALE_MS);
 
+        /* ---- Индикатор усталости (справа, зеркально ОЖ) ----
+         * Шкала — накопленные часы до порога DEMAND текущих условий
+         * (9 ч комфортно / 5 ч некомфортно), заполняется плавно по
+         * минутам. Цвет — по уровню. Подпись — время поездки H:MM.
+         * На DEMAND (время превышено) мигаем 1 Гц. */
+        {
+            float limit = fatigue_demand_hours();
+            float ratio = (limit > 0.5f) ? (fatigue_hours() / limit) : 0.0f;
+            if (ratio < 0.0f) ratio = 0.0f;
+            if (ratio > 1.0f) ratio = 1.0f;
+
+            uint32_t col;
+            if (flv >= FATIGUE_DEMAND)      col = g_state.colorRed;
+            else if (flv >= FATIGUE_STOP)   col = g_state.colorOrange;
+            else if (flv >= FATIGUE_REST)   col = g_state.colorYellow;
+            else                            col = g_state.colorGreen;
+
+            uint32_t trip_sec = 0;
+            trip_stats_t fts;
+            trip_get_stats(&fts);
+            if (fts.valid) {
+                trip_sec = fts.duration_sec;
+            }
+
+            bool show = true;
+            if (flv >= FATIGUE_DEMAND) {
+                static uint32_t s_fat_blink_ms = 0;
+                static bool s_fat_blink = false;
+                uint32_t now_ms = lv_tick_get();
+                if (now_ms - s_fat_blink_ms >= 500) {
+                    s_fat_blink_ms = now_ms;
+                    s_fat_blink = !s_fat_blink;
+                }
+                show = s_fat_blink;
+            }
+
+            fiona_set_fatigue(ratio, col, trip_sec, show);
+        }
+
         /* Шторка поездки обновляем раз в секунду, пока видна. */
         {
             static int64_t s_trip_ui_us = 0;

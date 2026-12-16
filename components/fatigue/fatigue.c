@@ -370,6 +370,11 @@ fatigue_level_t fatigue_level(void)
     return level_for(s_acc_hours, is_uncomfortable());
 }
 
+float fatigue_demand_hours(void)
+{
+    return is_uncomfortable() ? THR_U_DEMAND : THR_C_DEMAND;
+}
+
 bool fatigue_is_uncomfortable(void) { return is_uncomfortable(); }
 
 uint32_t fatigue_last_stop_sec(void) { return s_last_stop_sec; }
