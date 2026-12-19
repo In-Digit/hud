@@ -23,6 +23,7 @@
 #include "esp_log.h"
 
 #include "gui_assets.h"
+#include "ui_common.h"
 #include "trip.h"
 
 static const char *TAG = "TRIPCURT";
@@ -91,6 +92,7 @@ static lv_obj_t *mk_text_button(lv_obj_t *parent, const char *text,
     if (cb) {
         lv_obj_add_event_cb(btn, cb, LV_EVENT_CLICKED, NULL);
     }
+    ui_common_apply_pressed(btn);
 
     lv_obj_t *lbl = lv_label_create(btn);
     lv_label_set_text(lbl, text);

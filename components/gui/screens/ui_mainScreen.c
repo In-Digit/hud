@@ -7,6 +7,7 @@
 
 #include "ui_mainScreen.h"
 #include "gui_assets.h"
+#include "ui_common.h"
 #include <math.h>
 #include "esp_attr.h"
 #include "esp_heap_caps.h"
@@ -1515,10 +1516,12 @@ void ui_mainScreen_screen_init(void) {
     lv_obj_set_pos(ui_ImageWiFi, 0, 5);
     lv_obj_set_style_image_opa(ui_ImageWiFi, 128, LV_PART_MAIN);
     lv_obj_add_flag(ui_ImageWiFi, LV_OBJ_FLAG_CLICKABLE);
+    ui_common_apply_pressed_image(ui_ImageWiFi);
     lv_obj_add_event_cb(ui_ImageWiFi, ui_event_wifi_click, LV_EVENT_CLICKED, NULL);
 
     // GPS
     ui_ImageGPS = lv_image_create(ui_mainScreen);
+    ui_common_apply_pressed_image(ui_ImageGPS);
     lv_image_set_src(ui_ImageGPS, &ui_img_gps_png);
     lv_obj_set_pos(ui_ImageGPS, 970, 5);
     lv_obj_set_style_image_opa(ui_ImageGPS, 128, LV_PART_MAIN);
@@ -1529,6 +1532,7 @@ void ui_mainScreen_screen_init(void) {
     lv_obj_set_pos(ui_ImageServerOn, 930, 500);
     lv_obj_set_style_image_opa(ui_ImageServerOn, 128, LV_PART_MAIN);
     lv_obj_add_flag(ui_ImageServerOn, LV_OBJ_FLAG_CLICKABLE);
+    ui_common_apply_pressed_image(ui_ImageServerOn);
     lv_obj_add_event_cb(ui_ImageServerOn, ui_event_server_click, LV_EVENT_CLICKED, NULL);
 
     // Кот

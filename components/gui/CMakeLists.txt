@@ -22,4 +22,5 @@ idf_component_register(
     SRCS ${SRCS}
     INCLUDE_DIRS "include" "screens"
     REQUIRES lvgl__lvgl
+        ui_common
 )

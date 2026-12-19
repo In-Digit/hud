@@ -34,6 +34,7 @@
 #include "lvgl.h"
 
 #include "gui_assets.h"
+#include "ui_common.h"
 #include "esp_http_client.h"
 #include "udp_cmd.h"
 #include "stations.h"
@@ -435,6 +436,7 @@ static lv_obj_t *make_key(lv_obj_t *parent, const char *text, int x, int y,
     if (cb) {
         lv_obj_add_event_cb(btn, cb, LV_EVENT_CLICKED, user);
     }
+    ui_common_apply_pressed(btn);
     return btn;
 }
 
@@ -453,6 +455,7 @@ static lv_obj_t *make_field(lv_obj_t *parent, int x, int y, int w, int h,
     lv_obj_set_style_border_color(box, lv_color_hex(0x203040), LV_PART_MAIN);
     lv_obj_set_style_radius(box, 10, LV_PART_MAIN);
     lv_obj_add_event_cb(box, cb, LV_EVENT_CLICKED, NULL);
+    ui_common_apply_pressed(box);
 
     lv_obj_t *cap = lv_label_create(box);
     lv_label_set_text(cap, caption);

@@ -23,6 +23,7 @@
 #include "esp_log.h"
 
 #include "gui_assets.h"
+#include "ui_common.h"
 #include "sound.h"
 #include "tires.h"
 #include "udp_cmd.h"
@@ -121,6 +122,7 @@ static lv_obj_t *mk_button(lv_obj_t *parent, const char *text,
     if (cb) {
         lv_obj_add_event_cb(btn, cb, LV_EVENT_CLICKED, user);
     }
+    ui_common_apply_pressed(btn);
     return btn;
 }
 
@@ -148,6 +150,7 @@ static lv_obj_t *mk_field(lv_obj_t *parent, int x, int y, int w, int h,
     if (cb) {
         lv_obj_add_event_cb(box, cb, LV_EVENT_CLICKED, user);
     }
+    ui_common_apply_pressed(box);
     if (out_lbl) {
         *out_lbl = lbl;
     }

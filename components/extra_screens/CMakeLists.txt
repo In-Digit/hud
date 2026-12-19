@@ -15,4 +15,5 @@ idf_component_register(
         refuel_flow
         trip
         ota_update
+        ui_common
 )
