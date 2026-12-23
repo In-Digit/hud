@@ -107,6 +107,11 @@ static double  s_acc_d_engine = 0.0;
 static double  s_acc_d_moving = 0.0;
 static double  s_acc_d_idle   = 0.0;
 
+/* Аккумулятор простоя мотора. off_sec — целые секунды в NVS, но dt между
+ * тиками (100 мс) равен ~0.1, и (int32_t)0.1 = 0 — off_sec НИКОГДА не рос,
+ * поездка не закрывалась. Копим дробно, как engine/moving/idle. */
+static double  s_acc_off      = 0.0;
+
 /* Максимальная дельта одного тика: если пауза больше (сервисный режим,
  * подвисание) — считаем не более 5 сек, чтобы не наврать. */
 #define TRIP_MAX_DT_SEC  5.0
@@ -189,6 +194,7 @@ static void load(void)
             s_acc_d_engine = (double)s_st.drive_engine_sec;
             s_acc_d_moving = (double)s_st.drive_moving_sec;
             s_acc_d_idle   = (double)s_st.drive_idle_sec;
+            s_acc_off      = (double)s_st.off_sec;
 
             ESP_LOGI(TAG, "состояние восстановлено: поездка #%lu, заезд %lu",
                      (unsigned long)s_st.number, (unsigned long)s_st.drive_no);
@@ -292,9 +298,11 @@ static void start_trip_locked(void)
     s_st.stops         = 0;
     s_st.active        = true;
     s_st.bases_valid   = true;
+    s_st.off_sec       = 0;
     s_acc_engine = 0.0;
     s_acc_moving = 0.0;
     s_acc_idle   = 0.0;
+    s_acc_off    = 0.0;
 
     s_st.drive_no = 0;
 
@@ -348,6 +356,8 @@ static void close_trip_locked(void)
     s_st.drive_bases_valid = false;
     s_st.in_drive      = false;
     s_st.manual        = false;
+    s_st.off_sec       = 0;
+    s_acc_off          = 0.0;
 
     save();
 }
@@ -428,7 +438,8 @@ void trip_tick(bool engine, int speed,
             /* off_sec тоже копим реальной дельтой: раньше +1 за вызов
              * (100 мс) превращало 15 минут простоя в 1.5 минуты —
              * поездка закрывалась в 10 раз раньше срока. */
-            s_st.off_sec += (int32_t)dt_sec;
+            s_acc_off += dt_sec;          /* дробно! */
+            s_st.off_sec = (int32_t)s_acc_off;
 
             /* Мотор молчал 15 минут — поездка закончена.
              * НО: РУЧНУЮ поездку автоматически не закрываем никогда.
@@ -630,6 +641,7 @@ void trip_reset(void)
     s_st.max_speed  = 0;
     s_st.stops      = 0;
     s_st.off_sec    = 0;
+    s_acc_off       = 0.0;
 
     s_st.drive_engine_sec = 0;
     s_st.drive_moving_sec = 0;

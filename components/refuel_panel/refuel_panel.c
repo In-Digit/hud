@@ -511,7 +511,7 @@ esp_err_t refuel_panel_create(void)
                               on_select_liters, &s_lbl_liters);
     s_box_odo    = make_field(s_panel, 30, 158, 420, 60, "ОДОМЕТР (МИЛИ)",
                               on_select_odo, &s_lbl_odo);
-    s_box_price  = make_field(s_panel, 30, 226, 420, 60, "ЦЕНА (₽/л)",
+    s_box_price  = make_field(s_panel, 30, 226, 420, 60, "ЦЕНА (руб/л)",
                               on_select_price, &s_lbl_price);
 
     /* Выпадающий список АЗС: алиасы из чеков («АЗС 10029 — Петергоф, ...»).

@@ -34,9 +34,12 @@ typedef struct {
 extern lv_obj_t *settings_screen_create(void);
 extern void settings_screen_refresh(void);
 extern lv_obj_t *logs_screen_create(void);
+extern lv_obj_t *trip_screen_create(void);
+extern void trip_screen_update(void);
 
 static const nav_screen_def_t NAV_SCREENS[] = {
     { "ПРИБОРКА",  NULL },                    /* home, передаётся в nav_init */
+    { "ПОЕЗДКА",   trip_screen_create },
     { "НАСТРОЙКИ", settings_screen_create },
     { "ЛОГИ",      logs_screen_create    },
 };
@@ -46,8 +49,9 @@ static const nav_screen_def_t NAV_SCREENS[] = {
 /* =========================================================================
  *  ШТОРКИ (оверлеи на верхнем слое)
  * ========================================================================= */
-extern lv_obj_t *create_trip_details_curtain(void);
-extern void trip_curtain_show(void);
+extern lv_obj_t *create_media_curtain(void);
+extern void media_curtain_show(void);
+extern void media_curtain_hide(void);
 extern void refuel_panel_raise(void);
 
 typedef struct {
@@ -58,7 +62,7 @@ typedef struct {
 
 static nav_curtain_def_t NAV_CURTAINS[] = {
     { LV_DIR_TOP,    NULL },                  /* вверх: шторка заправки (своя) */
-    { LV_DIR_BOTTOM, create_trip_details_curtain },
+    { LV_DIR_BOTTOM, create_media_curtain },
 };
 
 #define NAV_CURTAIN_COUNT ((int)(sizeof(NAV_CURTAINS) / sizeof(NAV_CURTAINS[0])))
@@ -117,8 +121,8 @@ void nav_curtain_close(void)
         /* Шторка заправки — своя логика скрытия. */
         extern void refuel_panel_hide(void);
         refuel_panel_hide();
-    } else if (c->obj != NULL) {
-        lv_obj_add_flag(c->obj, LV_OBJ_FLAG_HIDDEN);
+    } else {
+        media_curtain_hide();
     }
 
     ESP_LOGI(TAG, "шторка закрыта (%s)", c->dir == LV_DIR_TOP ? "верх" : "низ");
@@ -149,7 +153,7 @@ static void curtain_open(lv_dir_t dir)
             }
             /* Показ с анимацией: шторка выезжает сверху (свайп вниз),
              * позицию и видимость выставляет сама. */
-            trip_curtain_show();
+            media_curtain_show();
         }
 
         /* Холст НЕ ТРОГАЕМ.

@@ -53,7 +53,7 @@ static lv_obj_t *dbg_row(lv_obj_t *parent, const char *caption)
     lv_obj_set_style_text_color(cap, lv_color_hex(0x88AACC), LV_PART_MAIN);
 
     lv_obj_t *val = lv_label_create(row);
-    lv_label_set_text(val, "—");
+    lv_label_set_text(val, "-");
     lv_obj_set_style_text_font(val, &ui_font_BaseFont16, LV_PART_MAIN);
     lv_obj_set_style_text_color(val, lv_color_hex(0x00FF66), LV_PART_MAIN);
 
@@ -117,7 +117,7 @@ void logs_screen_update(void)
     /* IP / RSSI */
     char ip[16] = "";
     wifi_manager_get_ip(ip, sizeof(ip));
-    snprintf(buf, sizeof(buf), "%s  %d dBm", ip[0] ? ip : "—",
+    snprintf(buf, sizeof(buf), "%s  %d dBm", ip[0] ? ip : "-",
              (int)wifi_manager_get_rssi());
     lv_label_set_text(s_val[1], buf);
 
@@ -166,7 +166,7 @@ void logs_screen_update(void)
     }
 
     /* Сервисный режим */
-    lv_label_set_text(s_val[8], "—");
+    lv_label_set_text(s_val[8], "-");
 
     /* SD-лог */
     lv_label_set_text(s_val[9], logger_sd_ready() ? "на карте" : "нет карты");

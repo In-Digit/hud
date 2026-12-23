@@ -814,7 +814,7 @@ static lv_obj_t *make_row(lv_obj_t *parent, const char *name)
     lv_obj_set_style_text_font(left, &lv_font_montserrat_20, LV_PART_MAIN);
 
     lv_obj_t *right = lv_label_create(row);
-    lv_label_set_text(right, "—");
+    lv_label_set_text(right, "-");
     lv_obj_set_style_text_color(right, lv_color_hex(COL_TEXT), LV_PART_MAIN);
     lv_obj_set_style_text_font(right, &lv_font_montserrat_20, LV_PART_MAIN);
 
@@ -1413,7 +1413,7 @@ static void view_timer_cb(lv_timer_t *t)
             int64_t now_us = esp_timer_get_time();
             if (now_us - s_trip_ui_us >= 1000000LL) {
                 s_trip_ui_us = now_us;
-                trip_curtain_update();
+                trip_screen_update();
             }
         }
 
@@ -1521,7 +1521,7 @@ static void tick_timer_cb(lv_timer_t *t)
         snprintf(buf, sizeof(buf), "%d dBm", rssi);
         set_row(s_lbl_rssi, buf, (rssi > -67) ? COL_OK : (rssi > -80) ? COL_WARN : COL_ERR);
     } else {
-        set_row(s_lbl_rssi, "—", COL_TEXT);
+        set_row(s_lbl_rssi, "-", COL_TEXT);
     }
 
     /* ---- Источник данных ---- */
@@ -1540,14 +1540,14 @@ static void tick_timer_cb(lv_timer_t *t)
             snprintf(buf, sizeof(buf), "%u km/h", (unsigned)tel.speed_kmh);
             set_row(s_lbl_speed, buf, COL_TITLE);
         } else {
-            set_row(s_lbl_speed, "—", COL_TEXT);
+            set_row(s_lbl_speed, "-", COL_TEXT);
         }
 
         if (tel.valid_rpm) {
             snprintf(buf, sizeof(buf), "%u", (unsigned)tel.rpm);
             set_row(s_lbl_rpm, buf, COL_TITLE);
         } else {
-            set_row(s_lbl_rpm, "—", COL_TEXT);
+            set_row(s_lbl_rpm, "-", COL_TEXT);
         }
 
         if (tel.valid_coolant) {
@@ -1555,7 +1555,7 @@ static void tick_timer_cb(lv_timer_t *t)
             set_row(s_lbl_coolant, buf,
                     (tel.coolant_c > 105) ? COL_ERR : COL_OK);
         } else {
-            set_row(s_lbl_coolant, "—", COL_TEXT);
+            set_row(s_lbl_coolant, "-", COL_TEXT);
         }
 
         if (tel.valid_voltage) {
@@ -1563,14 +1563,14 @@ static void tick_timer_cb(lv_timer_t *t)
             set_row(s_lbl_voltage, buf,
                     (tel.voltage_v < 11.0f) ? COL_ERR : COL_OK);
         } else {
-            set_row(s_lbl_voltage, "—", COL_TEXT);
+            set_row(s_lbl_voltage, "-", COL_TEXT);
         }
 
         if (tel.valid_fuel_rate) {
             snprintf(buf, sizeof(buf), "%.1f l/h", tel.fuel_rate_lph);
             set_row(s_lbl_fuel, buf, COL_TEXT);
         } else {
-            set_row(s_lbl_fuel, "—", COL_TEXT);
+            set_row(s_lbl_fuel, "-", COL_TEXT);
         }
 
         /* --- поля потока мозга --- */
@@ -1580,21 +1580,21 @@ static void tick_timer_cb(lv_timer_t *t)
             snprintf(buf, sizeof(buf), "%.0f l", tel.fuel_liters);
             set_row(s_lbl_fuel_lvl, buf, c);
         } else {
-            set_row(s_lbl_fuel_lvl, "—", COL_TEXT);
+            set_row(s_lbl_fuel_lvl, "-", COL_TEXT);
         }
 
         if (tel.valid_range_km) {
             snprintf(buf, sizeof(buf), "%u km", (unsigned)tel.range_km);
             set_row(s_lbl_range, buf, COL_TEXT);
         } else {
-            set_row(s_lbl_range, "—", COL_TEXT);
+            set_row(s_lbl_range, "-", COL_TEXT);
         }
 
         if (tel.valid_odo_km) {
             snprintf(buf, sizeof(buf), "%lu km", (unsigned long)tel.odo_km);
             set_row(s_lbl_odo, buf, COL_TEXT);
         } else {
-            set_row(s_lbl_odo, "—", COL_TEXT);
+            set_row(s_lbl_odo, "-", COL_TEXT);
         }
 
         if (tel.valid_drive_mode) {
@@ -1602,7 +1602,7 @@ static void tick_timer_cb(lv_timer_t *t)
                      (unsigned)tel.drive_mode, (unsigned)tel.driving_style);
             set_row(s_lbl_mode, buf, COL_TEXT);
         } else {
-            set_row(s_lbl_mode, "—", COL_TEXT);
+            set_row(s_lbl_mode, "-", COL_TEXT);
         }
     } else {
         set_row(s_lbl_source, "нет данных", COL_WARN);

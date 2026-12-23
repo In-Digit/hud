@@ -637,7 +637,7 @@ lv_obj_t *settings_screen_create(void)
     /* ================= СБРОСЫ (нижняя полоса) ================= */
 
     mk_label(s_scr, "ЛОГ", 30, 476, &ui_font_BaseFont16, C_TEXT);
-    s_lbl_log = mk_label(s_scr, "—", 80, 476, &ui_font_BaseFont16, C_DIM);
+    s_lbl_log = mk_label(s_scr, "-", 80, 476, &ui_font_BaseFont16, C_DIM);
     mk_button(s_scr, "СБРОСИТЬ ЛОГИ", 30, 502, 220, 58,
               C_WARN, C_WARN_FG, on_log_reset, NULL);
 
@@ -647,7 +647,7 @@ lv_obj_t *settings_screen_create(void)
     /* ================= ПРОШИВКА (нижняя правая часть) ================= */
 
     mk_label(s_scr, "ПРОШИВКА", 530, 476, &ui_font_BaseFont16, C_TEXT);
-    s_lbl_fw = mk_label(s_scr, "—", 630, 476, &ui_font_BaseFont16, C_DIM);
+    s_lbl_fw = mk_label(s_scr, "-", 630, 476, &ui_font_BaseFont16, C_DIM);
 
     s_btn_ota = mk_button(s_scr, "ОБНОВИТЬ ПРОШИВКУ", 530, 502, 460, 58,
                           C_OK, C_OK_FG, on_ota_start, NULL);
